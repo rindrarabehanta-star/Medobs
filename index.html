@@ -526,8 +526,23 @@
               </div>
               <textarea id="atcd-med-free" rows="2" placeholder="✎ Précisions médicales..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
             </div>
+            <!-- D. ANTÉCÉDENTS GYNÉCO-OBSTÉTRICAUX (SI SEXE = F) -->
+            <div id="atcd-gyneco-block" class="hidden p-3 bg-rose-50/50 rounded-xl border border-rose-200 space-y-2.5 text-xs">
+              <div class="tags-group flex flex-wrap gap-1.5 items-center">
+                <span class="tag-title font-bold text-rose-800 w-full">
+                  <i class="fa-solid fa-venus text-rose-600 mr-1"></i> D. Antécédents Gynéco-Obstétricaux :
+                </span>
+                <button type="button" class="chip bg-white text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-rose-100 transition-colors" onclick="addGynecoTag('Cycles réguliers, RAS')">+ Cycles réguliers</button>
+                <button type="button" class="chip bg-white text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-rose-100 transition-colors" onclick="addGynecoTag('Ménarche : RAS')">+ Ménarche</button>
+                <button type="button" class="chip bg-white text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-rose-100 transition-colors" onclick="addGynecoTag('Gestité / Parité : à préciser')">+ Gestité / Parité</button>
+                <button type="button" class="chip bg-white text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-rose-100 transition-colors" onclick="addGynecoTag('Pas de grossesse en cours')">+ Pas de grossesse en cours</button>
+                <button type="button" class="chip bg-white text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-rose-100 transition-colors" onclick="addGynecoTag('Contraception : à préciser')">+ Contraception</button>
+                <button type="button" class="chip bg-white text-rose-700 border border-rose-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-rose-100 transition-colors" onclick="addGynecoTag('Ménopause : RAS')">+ Ménopause</button>
+              </div>
+              <textarea id="atcd-gyneco-free" rows="2" placeholder="G... P... (avortement, fausse couche, césarienne), cycles, DDR, contraception, grossesse en cours..." class="w-full p-2 border border-rose-200 rounded-lg bg-white"></textarea>
+            </div>
           </div>
-
+          
           <!-- LABELS BIOGRAPHIQUES + CHAMPS REMPLISSABLES SOUS CHAQUE SECTION -->
 <div class="space-y-3 text-xs">
   <!-- 1. Grossesse et naissance -->
@@ -1130,6 +1145,7 @@
       generateObservationText, generateObservationWithAI,
       generateEvolutionText, generateEvolutionWithAI,
       toggleToxDetails, checkToxNone, checkPsyNone, checkMedNone,
+      toggleGynecoBlock, addGynecoTag,
       generateStaffReport, addTag, exportToWordDocx,
       setRoomFilter, renderRoomsView, selectRoomPatient, selectBedSlot,
       createRoomFromUI, addBedToRoomFromUI, addQuickNumberedBeds,
@@ -1146,6 +1162,11 @@
       if (rLabel) rLabel.innerText = todayStr;
       const evoDateEl = document.getElementById('evo-date-display');
       if (evoDateEl) evoDateEl.innerText = new Date().toLocaleDateString('fr-FR');
+      const sexeEl = document.getElementById('field-sexe');
+      if (sexeEl) {
+  sexeEl.addEventListener('change', toggleGynecoBlock);
+  toggleGynecoBlock();
+}
       syncRoomsCatalogWithPatients();
       renderGroupOptions();
       updatePatientCount();
@@ -1731,6 +1752,27 @@ RÈGLES ABSOLUES À RESPECTER :
     function checkToxNone(cb) { if(cb.checked) { document.querySelectorAll('.atcd-tox-chip').forEach(c => c.checked = false); document.getElementById('tox-extra-fields').classList.add('hidden'); } }
     function checkPsyNone(cb) { if(cb.checked) document.querySelectorAll('.atcd-psy-chip').forEach(c => c.checked = false); }
     function checkMedNone(cb) { if(cb.checked) document.querySelectorAll('.atcd-med-chip').forEach(c => c.checked = false); }
+    function toggleGynecoBlock() {
+  const sexeEl = document.getElementById('field-sexe');
+  const block = document.getElementById('atcd-gyneco-block');
+  if (!sexeEl || !block) return;
+
+  const isFemale = sexeEl.value === 'F';
+  block.classList.toggle('hidden', !isFemale);
+
+  if (!isFemale) {
+    const freeEl = document.getElementById('atcd-gyneco-free');
+    if (freeEl) freeEl.value = '';
+  }
+}
+
+function addGynecoTag(text) {
+  const textarea = document.getElementById('atcd-gyneco-free');
+  if (!textarea) return;
+  textarea.value = textarea.value.trim().length > 0
+    ? textarea.value.trim() + ', ' + text
+    : text;
+}
     function toggleAutoPsyOM(cb) { document.querySelectorAll('.om-pres-chip, .om-inst-chip, .om-pens-chip, .om-aff-chip').forEach(c => c.checked = cb.checked); }
     function toggleAutoPsyEvo(cb) { document.querySelectorAll('.evo-pres-chip, .evo-inst-chip, .evo-pens-chip, .evo-aff-chip').forEach(c => c.checked = cb.checked); }
     function toggleAutoPhyEvo(cb) { document.querySelectorAll('.evo-phy-chip').forEach(c => c.checked = cb.checked); }
