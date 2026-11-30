@@ -1497,73 +1497,6 @@ function copyPresentationFull() {
     if (typeof showToast === 'function') showToast("Présentation complète copiée !");
   }).catch(() => {});
 }
-
-function extendEvolutionHistory(days = 7) {
-  historyDaysSpan += days;
-  renderEvolutionChronology();
-}
-
-// <-- COLLE refreshPresentationTab() ET refreshPresentationEvolutionPreview() ICI
-
-function getGeneratedObservationSource() {
-  // Cherche dans les zones de sortie d'observation existantes ou dans le brouillon strict
-  const candidates = [
-    document.getElementById('obs-output')?.value,
-    document.getElementById('obs-output')?.innerText,
-    document.getElementById('generated-observation')?.value,
-    document.getElementById('generated-observation')?.innerText,
-    window.lastGeneratedObservation
-  ];
-
-  for (const val of candidates) {
-    if (typeof val === 'string' && val.trim().length > 0) {
-      return val.trim();
-    }
-  }
-
-  if (typeof collectFormDataForSkeleton === 'function' && typeof buildStrictObservationDraft === 'function') {
-    try {
-      const data = collectFormDataForSkeleton();
-      return buildStrictObservationDraft(data).trim();
-    } catch (_) {
-      // Ignore si un champ n'est pas encore initialisé
-    }
-  }
-  return '';
-}
-
-function refreshPresentationTab() {
-  const titleEl = document.getElementById('pres-patient-title');
-  const metaEl = document.getElementById('pres-patient-meta');
-  const dateBadge = document.getElementById('pres-active-date-badge');
-  const obsEl = document.getElementById('pres-obs-output');
-
-  const patient = typeof getCurrentPatient === 'function' ? getCurrentPatient() : null;
-  if (titleEl) {
-    titleEl.textContent = patient?.nom || patient?.name || 'Présentation clinique';
-  }
-  if (metaEl) {
-    const infos = [
-      patient?.age ? `${patient.age} ans` : '',
-      patient?.sexe === 'F' ? 'Femme' : patient?.sexe === 'M' ? 'Homme' : '',
-      patient?.salle || patient?.room ? `Salle ${patient.salle || patient.room}` : '',
-      patient?.lit || patient?.bed ? `Lit ${patient.lit || patient.bed}` : ''
-    ].filter(Boolean);
-    metaEl.textContent = infos.length > 0 ? infos.join(' · ') : 'Dossier courant';
-  }
-  if (dateBadge) {
-    const d = typeof activeEvoDate === 'string' && activeEvoDate ? activeEvoDate : getTodayISO();
-    dateBadge.textContent = d === getTodayISO() ? `Date : Aujourd'hui (${d})` : `Date : ${d}`;
-  }
-  if (obsEl) {
-    const obsText = getGeneratedObservationSource();
-    obsEl.textContent = obsText || 'Aucune observation rédigée pour le moment.';
-  }
-
-  if (typeof refreshPresentationEvolutionPreview === 'function') {
-    refreshPresentationEvolutionPreview();
-  }
-}
     Object.assign(window, {
       handleLogin, handleSignUp, handleLogout, bypassAuth,
       toggleAutoPsyOM, toggleAutoPsyEvo, toggleAutoPhyEvo,
@@ -1641,6 +1574,15 @@ function refreshPresentationTab() {
 
     if (auth) {
       onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          const authScr = document.getElementById('auth-screen');
+          const appCont = document.getElementById('app-container');
+          if (authScr && !authScr.classList.contains('hidden')) {
+            authScr.classList.add('hidden');
+            if (appCont) appCont.classList.remove('hidden');
+            switchView('rooms');
+          }
+        }
         if (user && db) {
           await syncUserProfile(user);
           let ownDocs = [];
