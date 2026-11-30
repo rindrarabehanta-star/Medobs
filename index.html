@@ -1241,7 +1241,7 @@ Tu es un clinicien senior en psychiatrie et neurologie. Tu dois rédiger une obs
 2. RÈGLES DE FORMATAGE & SORTIE PROPRE (STRICT) :
 - Sortie directe uniquement : Commence immédiatement par la première rubrique de l'observation. N'ajoute aucun texte d'introduction, de politesse, de commentaire final, ni de note pédagogique (supprime systématiquement tout préambule de type "NB : le choix du plan suivi...").
 - Suppression des guides internes du modèle : Ne recopie jamais les consignes, indications de tri, points d'interrogation ou listes d'options destinées à guider le remplissage.
-- Gestion des champs non renseignés : N'écris jamais "[À renseigner]". Remplace toute donnée manquante par "-".
+- Gestion des champs non renseignés : N'écris jamais "[À renseigner]". laisse le champs vide pour les informations non saisi.Enleve les point d'interrogation dans le biographie mer juste des champs vide si elle n'a pas été remplis 
 - Aucune balise markdown \`\`\`.
 
 3. POINT D'HONNEUR : HISTOIRE DE LA MALADIE (HdM) :
@@ -1254,7 +1254,7 @@ Tu es un clinicien senior en psychiatrie et neurologie. Tu dois rédiger une obs
 - Dans Conclusion, rédige le résumé syndromique en suivant strictement cette trame :
   "Il s'agit d'un(e) homme/femme de __ ans entré(e) pour ... le ... Actuellement à J... d'hospitalisation, il/elle présente un [résumé syndromique] chez un(e) patient(e) ayant comme antécédents [antécédents dans l'ordre : médicaux, chirurgicaux, psychiatriques, toxiques, autres, familiaux], nous évoque les hypothèses diagnostiques suivantes :/"
 - Poursuit ensuite avec les hypothèses diagnostiques (arguments POUR et CONTRE pour chaque hypothèse), les examens paracliniques et résultats attendus, la Conduite à tenir, l'Évolution, la Surveillance et le Pronostic (ou "-" si non renseigné).
-
+- Chronologie (du plus récent au plus ancien avant l'hospitalisation, sans termes médicaux) dans l'histoire de la maladie 
 Identité :
 - Nom : {{nom}}
 - Prénom : {{prenom}}
@@ -1321,9 +1321,6 @@ Biographie (Recueillie auprès de : [À renseigner]) :
   • Réaction aux frustrations, aux contraintes : [À renseigner]
 
 Histoire de la maladie :
-- Début : [À renseigner]
-- Facteurs déclenchants : [À renseigner]
-- Chronologie (du plus récent au plus ancien avant l'hospitalisation, sans termes médicaux) :
 {{hdm}}
 - Evolution de l'état actuel : [À renseigner]
 
