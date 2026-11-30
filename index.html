@@ -528,13 +528,109 @@
             </div>
           </div>
 
-          <!-- BIOGRAPHIE & PARCOURS DE VIE -->
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-2">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-              <i class="fa-solid fa-book-open"></i> Biographie & Parcours de Vie
-            </h4>
-            <textarea id="field-biographie" rows="3" placeholder="Notes biographiques, parcours de vie, scolarité, événements marquants..." class="w-full p-2 border rounded-lg text-xs bg-slate-50"></textarea>
-          </div>
+          <!-- LABELS BIOGRAPHIQUES + CHAMPS REMPLISSABLES SOUS CHAQUE SECTION -->
+<div class="space-y-3 text-xs">
+  <!-- 1. Grossesse et naissance -->
+  <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
+    <div class="tags-group flex flex-wrap gap-1.5 items-center">
+      <span class="tag-title font-bold text-slate-700 w-full">Grossesse et naissance :</span>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Grossesse : RAS')">+ Grossesse RAS</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Déroulement de la grossesse : RAS')">+ Déroulement grossesse RAS</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Déroulement de l\'accouchement : RAS')">+ Accouchement RAS</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Accouchement par voie basse')">+ Voie basse</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Césarienne')">+ Césarienne</button>
+    </div>
+    <input type="text" id="bio-grossesse-naissance" placeholder="Précisions grossesse, déroulement, accouchement..." class="w-full p-2 border rounded-lg bg-white">
+  </div>
+
+  <!-- 2. Développement psychomoteur -->
+  <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
+    <div class="tags-group flex flex-wrap gap-1.5 items-center">
+      <span class="tag-title font-bold text-slate-700 w-full">Développement psychomoteur :</span>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Allaitement maternel : RAS')">+ Allaitement maternel</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Diversification alimentaire : RAS')">+ Diversification alimentaire</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Position assise : RAS')">+ Position assise</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Début de la parole : RAS')">+ Début parole</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Marche (18 mois) : RAS')">+ Marche (18 mois)</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Circoncision : RAS')">+ Circoncision</button>
+    </div>
+    <input type="text" id="bio-dev-psychomoteur" placeholder="Allaitement, diversification, position assise, parole, marche, circoncision..." class="w-full p-2 border rounded-lg bg-white">
+  </div>
+
+  <!-- 3. Vie scolaire -->
+  <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
+    <div class="tags-group flex flex-wrap gap-1.5 items-center">
+      <span class="tag-title font-bold text-slate-700 w-full">Vie scolaire :</span>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Début scolarité : RAS')">+ Début</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Élève : RAS')">+ Élève</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Relation avec ses camarades : RAS')">+ Camarades</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Relation avec ses professeurs : RAS')">+ Professeurs</button>
+    </div>
+    <input type="text" id="bio-vie-scolaire" placeholder="Début, niveau/élève, relations camarades et professeurs..." class="w-full p-2 border rounded-lg bg-white">
+  </div>
+
+  <!-- 4. Puberté et vie affective / sexuelle -->
+  <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
+    <div class="tags-group flex flex-wrap gap-1.5 items-center">
+      <span class="tag-title font-bold text-slate-700 w-full">Puberté et scolarité / vie affective :</span>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Âge de la puberté : RAS')">+ Âge de la puberté</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Premier rapport sexuel : RAS')">+ 1er rapport sexuel</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Début des relations amoureuses : RAS')">+ Relations amoureuses</button>
+    </div>
+    <input type="text" id="bio-puberte-affectif" placeholder="Âge de la puberté, 1er rapport sexuel, début des relations amoureuses..." class="w-full p-2 border rounded-lg bg-white">
+  </div>
+
+  <!-- 5. Vie professionnelle -->
+  <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
+    <div class="tags-group flex flex-wrap gap-1.5 items-center">
+      <span class="tag-title font-bold text-slate-700 w-full">Vie professionnelle :</span>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Vie professionnelle : RAS')">+ Vie professionnelle RAS</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Sans activité professionnelle')">+ Sans activité</button>
+    </div>
+    <input type="text" id="bio-vie-professionnelle" placeholder="Parcours professionnel, emploi, stabilité..." class="w-full p-2 border rounded-lg bg-white">
+  </div>
+
+  <!-- 6. Personnalité -->
+  <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
+    <div class="tags-group flex flex-wrap gap-1.5 items-center">
+      <span class="tag-title font-bold text-slate-700 w-full">Personnalité :</span>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Personnalité : RAS')">+ Personnalité RAS</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Sociable')">+ Sociable</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Réservé / introverti')">+ Réservé</button>
+      <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Irritable / susceptible')">+ Irritable</button>
+    </div>
+    <input type="text" id="bio-personnalite" placeholder="Traits de personnalité, relations familiales et sociales..." class="w-full p-2 border rounded-lg bg-white">
+  </div>
+
+  <!-- Zone globale de synthèse biographique -->
+  <textarea id="field-biographie" rows="3" placeholder="Notes biographiques globales..." class="w-full p-2.5 border rounded-lg bg-slate-50"></textarea>
+</div>
+
+<script>
+  function addBioTag(text) {
+    const textarea = document.getElementById('field-biographie');
+    if (!textarea) return;
+    textarea.value = textarea.value.trim().length > 0
+      ? textarea.value.trim() + ', ' + text
+      : text;
+  }
+</script>
+          <!-- 7. Personnalité du malade et entourage socio-économique -->
+<div class="p-3 bg-slate-50 rounded-xl border space-y-2 text-xs">
+  <div class="tags-group flex flex-wrap gap-1.5 items-center">
+    <span class="tag-title font-bold text-slate-700 w-full">Personnalité du malade et entourage socio-économique :</span>
+    <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Fratrie : RAS')">+ Fratrie</button>
+    <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Relations avec les parents et les frères : RAS')">+ Parents & frères</button>
+    <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Amitiés : RAS')">+ Amitiés</button>
+    <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Nombre d\'amis : à préciser')">+ Nombre d\'amis</button>
+    <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Capacité d\'établir des liens durables : RAS')">+ Liens durables</button>
+    <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Capacité de maintenir des relations stables : RAS')">+ Relations stables</button>
+    <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Hygiène corporelle et vestimentaire : RAS')">+ Hygiène</button>
+    <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Faculté d\'adaptation aux changements de lieux (voyages) : RAS')">+ Adaptation / voyages</button>
+    <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Réaction aux frustrations, aux contraintes : RAS')">+ Frustrations / contraintes</button>
+  </div>
+  <input type="text" id="bio-personnalite-entourage" placeholder="Fratrie, relations familiales/amicales, liens, hygiène, voyages, frustrations..." class="w-full p-2 border rounded-lg bg-white">
+</div>
 
           <!-- HISTOIRE DE LA MALADIE (HDM) AVEC SAISIE RAPIDE -->
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
