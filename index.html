@@ -1238,8 +1238,264 @@
     window.selectedBedSlot = null;
     window.roomFilter = 'all';
 
-    function jumpToTodayEvolution() {
+    let activeEvoDate = getTodayISO();
+let historyDaysSpan = 14;
+
+function getTodayISO() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function getCurrentPatient() {
+  const id = window.currentPatientId || window.selectedRoomPatientId;
+  if (!id || !Array.isArray(window.patients)) return null;
+  return window.patients.find(p => p.id === id) || null;
+}
+
+function getEvolutionsList() {
+  const p = getCurrentPatient();
+  if (p && Array.isArray(p.evolutions)) return p.evolutions;
+  return Array.isArray(window.currentEvolutions) ? window.currentEvolutions : [];
+}
+
+function getAllTimelineDates() {
+  const set = new Set();
+  const today = getTodayISO();
+  const [y, m, d] = today.split('-').map(Number);
+
+  for (let i = 0; i <= historyDaysSpan; i++) {
+    const dt = new Date(y, m - 1, d - i);
+    set.add(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`);
+  }
+
+  getEvolutionsList().forEach(ev => {
+    const iso = (ev.dateISO || ev.date || ev.createdAt || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) set.add(iso);
+  });
+
+  return Array.from(set).sort((a, b) => b.localeCompare(a));
+}
+
+function formatDateBadge(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return {
+    dayName: iso === getTodayISO() ? "Auj." : dt.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', ''),
+    dayNum: String(d).padStart(2, '0'),
+    monthName: dt.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')
+  };
+}
+
+function renderEvolutionChronology() {
+  const datesBar = document.getElementById('evo-dates-bar');
+  const cardsStream = document.getElementById('evo-cards-stream');
+  if (!datesBar || !cardsStream) return;
+
+  const dates = getAllTimelineDates();
+  const evolutions = getEvolutionsList();
+
+  const mapByDate = {};
+  evolutions.forEach(ev => {
+    const iso = (ev.dateISO || ev.date || ev.createdAt || '').slice(0, 10);
+    if (!iso) return;
+    if (!mapByDate[iso]) mapByDate[iso] = [];
+    mapByDate[iso].push(ev);
+  });
+
+  datesBar.innerHTML = dates.map(iso => {
+    const { dayName, dayNum, monthName } = formatDateBadge(iso);
+    const selected = iso === activeEvoDate;
+    const count = (mapByDate[iso] || []).length;
+
+    return `
+      <button
+        type="button"
+        onclick="focusEvolutionDate('${iso}')"
+        class="shrink-0 min-w-[78px] px-3 py-2.5 rounded-2xl border flex flex-col items-center gap-0.5 cursor-pointer transition-all ${
+          selected
+            ? 'bg-sky-600 text-white border-sky-700 shadow-sm'
+            : 'bg-white text-slate-800 border-slate-200 hover:bg-sky-50'
+        }"
+      >
+        <span class="text-[11px] font-bold uppercase ${selected ? 'text-sky-100' : 'text-slate-400'}">${dayName}</span>
+        <span class="text-lg font-extrabold leading-tight">${dayNum}</span>
+        <span class="text-[11px] font-medium ${selected ? 'text-sky-100' : 'text-slate-500'}">${monthName}</span>
+        <span class="mt-0.5 text-[10px] px-1.5 rounded-full font-bold ${
+          count > 0
+            ? (selected ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700')
+            : 'opacity-0'
+        }">${count || 0}</span>
+      </button>
+    `;
+  }).join('');
+
+  cardsStream.innerHTML = dates.map(iso => {
+    const { dayName, dayNum, monthName } = formatDateBadge(iso);
+    const items = mapByDate[iso] || [];
+    const isSelected = iso === activeEvoDate;
+
+    const bodyHtml = items.length > 0
+      ? items.map((ev, i) => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-700 whitespace-pre-line leading-relaxed">
+            <div class="text-[11px] font-bold text-slate-400 mb-1">${ev.jour || `Note #${i + 1}`}</div>
+            ${ev.presentation || ev.resume || ev.text || ev.content || ''}
+            ${ev.cat ? `<div class="text-[11px] text-slate-500 mt-1"><strong>CAT :</strong> ${ev.cat}</div>` : ''}
+          </div>
+        `).join('')
+      : `<div class="text-xs text-slate-400 italic py-4 text-center">Aucune évolution saisie pour cette date.</div>`;
+
+    return `
+      <div
+        id="evo-card-${iso}"
+        onclick="focusEvolutionDate('${iso}')"
+        class="snap-start shrink-0 w-[290px] sm:w-[340px] bg-white rounded-2xl border p-3.5 flex flex-col gap-2.5 transition-all cursor-pointer ${
+          isSelected ? 'border-sky-500 ring-2 ring-sky-500/20' : 'border-slate-200'
+        }"
+      >
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <div>
+            <div class="text-xs font-extrabold text-slate-800">${dayName} ${dayNum} ${monthName}</div>
+            <div class="text-[11px] text-slate-400">${iso}</div>
+          </div>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+            items.length > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'
+          }">
+            ${items.length > 0 ? `${items.length} entrée${items.length > 1 ? 's' : ''}` : 'Vide'}
+          </span>
+        </div>
+        <div class="space-y-2 max-h-56 overflow-y-auto pr-0.5">
+          ${bodyHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  refreshPresentationEvolutionPreview();
+}
+
+function focusEvolutionDate(iso) {
+  activeEvoDate = iso;
+  renderEvolutionChronology();
+  const card = document.getElementById(`evo-card-${iso}`);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+  const dateBadge = document.getElementById('pres-active-date-badge');
+  if (dateBadge) {
+    dateBadge.textContent = iso === getTodayISO() ? `Date : Aujourd'hui (${iso})` : `Date : ${iso}`;
+  }
+}
+
+function jumpToTodayEvolution() {
   focusEvolutionDate(getTodayISO());
+}
+
+function extendEvolutionHistory(days = 7) {
+  historyDaysSpan += days;
+  renderEvolutionChronology();
+}
+
+function getGeneratedObservationSource() {
+  const candidates = [
+    document.getElementById('field-obs-medicale')?.value,
+    window.lastGeneratedObservation
+  ];
+
+  for (const val of candidates) {
+    if (typeof val === 'string' && val.trim().length > 0) {
+      return val.trim();
+    }
+  }
+
+  if (typeof collectFormDataForSkeleton === 'function' && typeof buildStrictObservationDraft === 'function') {
+    try {
+      const data = collectFormDataForSkeleton();
+      return buildStrictObservationDraft(data).trim();
+    } catch (_) {}
+  }
+  return '';
+}
+
+function refreshPresentationEvolutionPreview() {
+  const evoEl = document.getElementById('pres-evo-output');
+  if (!evoEl) return;
+
+  const list = getEvolutionsList();
+  const targetDate = activeEvoDate || getTodayISO();
+  const matching = list.filter(ev => (ev.dateISO || ev.date || ev.createdAt || '').slice(0, 10) === targetDate);
+
+  if (matching.length > 0) {
+    evoEl.textContent = matching
+      .map((ev, i) => {
+        const head = [ev.jour, ev.date].filter(Boolean).join(' · ') || `Note #${i + 1}`;
+        const body = [
+          ev.resume ? `Résumé : ${ev.resume}` : '',
+          ev.presentation || ev.text || ev.content || '',
+          ev.cat ? `CAT : ${ev.cat}` : ''
+        ].filter(Boolean).join('\n');
+        return `--- ${head} ---\n${body}`;
+      })
+      .join('\n\n');
+    return;
+  }
+
+  if (list.length > 0) {
+    const first = list[0];
+    const txt = (first.presentation || first.resume || first.text || first.content || '').trim();
+    const header = [first.jour, first.date].filter(Boolean).join(' — ');
+    evoEl.textContent = txt ? (header ? `[${header}]\n${txt}` : txt) : 'Aucune évolution rédigée pour le moment.';
+    return;
+  }
+
+  evoEl.textContent = 'Aucune évolution rédigée pour le moment.';
+}
+
+function refreshPresentationTab() {
+  const titleEl = document.getElementById('pres-patient-title');
+  const metaEl = document.getElementById('pres-patient-meta');
+  const dateBadge = document.getElementById('pres-active-date-badge');
+  const obsEl = document.getElementById('pres-obs-output');
+
+  const patient = getCurrentPatient();
+  if (titleEl) {
+    const fullName = [patient?.nom, patient?.prenom].filter(Boolean).join(' ').trim();
+    titleEl.textContent = fullName || 'Présentation clinique';
+  }
+  if (metaEl) {
+    const infos = [
+      patient?.age ? `${patient.age} ans` : '',
+      patient?.sexe === 'F' ? 'Femme' : patient?.sexe === 'M' ? 'Homme' : '',
+      patient?.salle ? `Salle ${patient.salle}` : '',
+      patient?.lit ? `Lit ${patient.lit}` : ''
+    ].filter(Boolean);
+    metaEl.textContent = infos.length > 0 ? infos.join(' · ') : 'Dossier courant';
+  }
+  if (dateBadge) {
+    const d = activeEvoDate || getTodayISO();
+    dateBadge.textContent = d === getTodayISO() ? `Date : Aujourd'hui (${d})` : `Date : ${d}`;
+  }
+  if (obsEl) {
+    const obsText = getGeneratedObservationSource();
+    obsEl.textContent = obsText || 'Aucune observation rédigée pour le moment.';
+  }
+
+  refreshPresentationEvolutionPreview();
+}
+
+function copyElementText(elementId) {
+  const el = document.getElementById(elementId);
+  const text = (el?.innerText || '').trim();
+  if (!text) return;
+  navigator.clipboard?.writeText(text).then(() => {
+    if (typeof showToast === 'function') showToast("Copié dans le presse-papiers !");
+  }).catch(() => {});
+}
+
+function copyPresentationFull() {
+  const obs = (document.getElementById('pres-obs-output')?.innerText || '').trim();
+  const evo = (document.getElementById('pres-evo-output')?.innerText || '').trim();
+  const combined = ['=== ÉVOLUTION ===', evo, '', '=== OBSERVATION MÉDICALE ===', obs].join('\n');
+  navigator.clipboard?.writeText(combined).then(() => {
+    if (typeof showToast === 'function') showToast("Présentation complète copiée !");
+  }).catch(() => {});
 }
 
 function extendEvolutionHistory(days = 7) {
@@ -1976,17 +2232,27 @@ function addGynecoTag(text) {
       if (viewName === 'rooms') renderRoomsView();
     }
 
-    function switchFormTab(tab) {
+    
+function switchFormTab(tab) {
       document.getElementById('tab-content-obs').classList.toggle('hidden', tab !== 'obs');
       document.getElementById('tab-content-evo').classList.toggle('hidden', tab !== 'evo');
-      document.getElementById('tab-content-fiche').classList.toggle('hidden', tab !== 'fiche');
-      
+      const presSec = document.getElementById('tab-content-presentation');
+      if (presSec) presSec.classList.toggle('hidden', tab !== 'presentation');
+
       document.getElementById('tab-btn-obs').className = tab === 'obs' ? "py-2 rounded-lg text-center bg-white text-medical-700 font-bold shadow" : "py-2 rounded-lg text-center text-slate-600 hover:text-slate-900 font-semibold";
       document.getElementById('tab-btn-evo').className = tab === 'evo' ? "py-2 rounded-lg text-center bg-white text-medical-700 font-bold shadow" : "py-2 rounded-lg text-center text-slate-600 hover:text-slate-900 font-semibold";
-      document.getElementById('tab-btn-fiche').className = tab === 'fiche' ? "py-2 rounded-lg text-center bg-white text-medical-700 font-bold shadow" : "py-2 rounded-lg text-center text-slate-600 hover:text-slate-900 font-semibold";
-      if(tab === 'fiche') generateStaffReport();
-    }
+      const presBtn = document.getElementById('tab-btn-presentation');
+      if (presBtn) {
+        presBtn.className = tab === 'presentation'
+          ? "py-2 rounded-lg text-center bg-white text-medical-700 font-bold shadow"
+          : "py-2 rounded-lg text-center text-slate-600 hover:text-slate-900 font-semibold";
+      }
 
+      if (tab === 'presentation') {
+        if (typeof renderEvolutionChronology === 'function') renderEvolutionChronology();
+        if (typeof refreshPresentationTab === 'function') refreshPresentationTab();
+      }
+    }
     function startNewPatient() {
       window.currentPatientId = 'patient_' + Date.now();
       document.querySelectorAll('#view-form input, #view-form textarea').forEach(el => {
