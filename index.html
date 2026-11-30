@@ -1494,6 +1494,9 @@ RÈGLES ABSOLUES À RESPECTER :
       const origine = document.getElementById('field-origine').value || '';
       const nationalite = document.getElementById('field-nationalite').value || 'Malagasy';
       const motif = document.getElementById('field-motif').value || '';
+      const atcdGyneco = sexe === 'F'
+      ? (document.getElementById('atcd-gyneco-free')?.value || '').trim()
+      : '';
       const biographie = document.getElementById('field-biographie').value || '';
       const hdm = document.getElementById('field-hdm').value || '';
 
@@ -1526,7 +1529,7 @@ RÈGLES ABSOLUES À RESPECTER :
       return {
         nom, prenom, age, sexe, etatcivil, profession, nse, scolarite, religion,
         fratrie, origine, nationalite, motif, biographie, hdm,
-        atcdPsy: psy, atcdTox: tox, atcdMed: med,
+        atcdPsy: psy, atcdTox: tox, atcdMed: med,atcdGyneco,
         constantes, phyCardio, phyPulmo, phyNeuro, examenPhy,
         psyPres, psyInst, psyPens, psyAff, traitement
       };
@@ -1551,7 +1554,7 @@ RÈGLES ABSOLUES À RESPECTER :
         .replace('{{atcdMed}}', f(data.atcdMed))
         .replace('{{atcdPsy}}', f(data.atcdPsy))
         .replace(/\{\{atcdTox\}\}/g, f(data.atcdTox))
-        .replace('{{atcdGyneco}}', data.sexe === 'F' ? '[À renseigner]' : 'Non applicable (sexe masculin)')
+        .replace('{{atcdGyneco}}', data.sexe === 'F' ? f(data.atcdGyneco) : 'Non applicable (sexe masculin)')
         .replace('{{biographie}}', f(data.biographie))
         .replace('{{circoncision}}', data.sexe === 'M' ? '[À renseigner]' : 'Non applicable (sexe féminin)')
         .replace('{{hdm}}', f(data.hdm))
@@ -1808,6 +1811,9 @@ function addGynecoTag(text) {
       document.querySelectorAll('#view-form input, #view-form textarea').forEach(el => {
         if (el.type === 'checkbox') el.checked = false;
         else if (el.id !== 'openrouter-api-key') el.value = '';
+        const gynecoFree = document.getElementById('atcd-gyneco-free');
+        if (gynecoFree) gynecoFree.value = '';
+    toggleGynecoBlock();
       });
       document.getElementById('field-sexe').value = 'M';
       document.getElementById('field-nationalite').value = 'Malagasy';
@@ -1899,6 +1905,9 @@ function addGynecoTag(text) {
       document.getElementById('field-prenom').value = p.prenom || '';
       document.getElementById('field-age').value = p.age || '';
       document.getElementById('field-sexe').value = p.sexe || 'M';
+      const gynecoFree = document.getElementById('atcd-gyneco-free');
+      if (gynecoFree) gynecoFree.value = p.atcdGyneco || '';
+      toggleGynecoBlock();
       document.getElementById('field-etatcivil').value = p.etatcivil || '';
       document.getElementById('field-profession').value = p.profession || '';
       document.getElementById('field-nse').value = p.nse || '';
