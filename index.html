@@ -674,7 +674,7 @@
           <!-- EXAMEN PHYSIQUE & SOMATIQUE INITIAL (MODÈLE COMPLET INTÉGRÉ) -->
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
             <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-              <i class="fa-solid fa-stethoscope"></i> Examen Physique & Somatique Initial Complet
+              <i class="fa-solid fa-stethoscope"></i> Examen Physique 
             </h4>
 
             <!-- 1. État Général -->
@@ -969,26 +969,129 @@
         </div>
 
         <!-- TAB 3: FICHE DE PRÉSENTATION -->
-        <div id="tab-content-fiche" class="hidden space-y-4">
-          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-6 text-sm leading-relaxed">
-            <div class="flex items-center justify-between border-b pb-3">
-              <div>
-                <h3 class="font-bold text-medical-700 text-base flex items-center gap-2">
-                  <i class="fa-solid fa-file-medical-alt"></i> Fiche d'Évolution Clinique Rédigée (Staff)
-                </h3>
-                <p class="text-xs text-slate-500">Modèle quotidien formalisé prêt pour la tournée des lits</p>
-              </div>
-              <button onclick="generateStaffReport()" class="px-3 py-1.5 bg-sky-600 text-white rounded-xl text-xs font-bold hover:bg-sky-700 shadow touch-btn">
-                <i class="fa-solid fa-rotate"></i> Actualiser la Fiche
-              </button>
-            </div>
-            <div id="staff-report-output" class="space-y-4 text-xs text-slate-700 font-normal">
-              <p class="text-slate-400 italic text-center py-6">Cliquez sur "Actualiser la Fiche" pour afficher la présentation rédigée du patient.</p>
-            </div>
-          </div>
-        </div>
+        <section id="tab-content-presentation" class="hidden space-y-4 pres-page">
 
-      </section>
+  <!-- 1. EN-TÊTE PATIENT & ACTIONS RAPIDES -->
+  <div class="pres-hero rounded-2xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="space-y-0.5">
+      <div class="flex items-center gap-2">
+        <span class="pres-badge text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+          Mode Présentation
+        </span>
+        <span id="pres-active-date-badge" class="text-xs font-bold text-slate-500"></span>
+      </div>
+      <h2 id="pres-patient-title" class="text-base sm:text-lg font-extrabold text-slate-900">
+        Présentation clinique
+      </h2>
+      <p id="pres-patient-meta" class="text-xs text-slate-500">
+        Aucun patient sélectionné
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onclick="refreshPresentationTab()"
+        class="pres-btn text-xs px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer"
+      >
+        Actualiser
+      </button>
+      <button
+        type="button"
+        onclick="copyPresentationFull()"
+        class="pres-btn-primary text-xs px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer"
+      >
+        Tout copier
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. MENU TOURNANT : DATES + FLUX DES ÉVOLUTIONS -->
+  <div class="pres-card pres-timeline rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+      <div class="text-xs font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-sky-600"></i>
+        <span>Historique tournant (aujourd'hui → passé)</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          onclick="extendEvolutionHistory(7)"
+          class="pres-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+        >
+          +7j en arrière
+        </button>
+        <button
+          type="button"
+          onclick="jumpToTodayEvolution()"
+          class="pres-btn-primary text-xs px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer"
+        >
+          Aujourd'hui
+        </button>
+      </div>
+    </div>
+
+    <!-- Barre de dates horizontale -->
+    <div id="evo-dates-bar" class="flex gap-2 overflow-x-auto pb-1.5 scroll-smooth"></div>
+
+    <!-- Cartes d'évolution horizontales -->
+    <div id="evo-cards-stream" class="flex gap-3 overflow-x-auto pb-2 snap-x scroll-smooth"></div>
+  </div>
+
+  <!-- 3. ZONE DE LECTURE PRINCIPALE : RÉDACTION D'ÉVOLUTION + OBSERVATION MÉDICALE -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+
+    <!-- Bloc gauche : Rédaction / Évolution de la date sélectionnée -->
+    <div class="pres-card rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Bloc A · Suivi</span>
+          <h3 class="text-sm font-extrabold text-slate-800">Rédaction d'évolution</h3>
+        </div>
+        <button
+          type="button"
+          onclick="copyElementText('pres-evo-output')"
+          class="pres-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+        >
+          Copier
+        </button>
+      </div>
+
+      <div
+        id="pres-evo-output"
+        class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 min-h-[220px] max-h-[460px] overflow-y-auto"
+      >
+        Aucune évolution rédigée pour le moment.
+      </div>
+    </div>
+
+    <!-- Bloc droit : Observation médicale rédigée -->
+    <div class="pres-card rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Bloc B · Dossier</span>
+          <h3 class="text-sm font-extrabold text-slate-800">Observation médicale rédigée</h3>
+        </div>
+        <button
+          type="button"
+          onclick="copyElementText('pres-obs-output')"
+          class="pres-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
+        >
+          Copier
+        </button>
+      </div>
+
+      <div
+        id="pres-obs-output"
+        class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 min-h-[220px] max-h-[460px] overflow-y-auto"
+      >
+        Aucune observation rédigée pour le moment.
+      </div>
+    </div>
+
+  </div>
+
+</section>
 
     </main>
 
@@ -1113,7 +1216,7 @@
     } catch(e) {
       console.warn("Mode local de secours activé :", e);
     }
-
+    
     const DEFAULT_ROOMS = [
       { id: 'room_a', name: 'Salle A', beds: ['Lit 1', 'Lit 2', 'Lit 3', 'Lit 4'] },
       { id: 'room_b', name: 'Salle B', beds: ['Lit 1', 'Lit 2', 'Lit 3', 'Lit 4'] }
@@ -1135,6 +1238,76 @@
     window.selectedBedSlot = null;
     window.roomFilter = 'all';
 
+    function jumpToTodayEvolution() {
+  focusEvolutionDate(getTodayISO());
+}
+
+function extendEvolutionHistory(days = 7) {
+  historyDaysSpan += days;
+  renderEvolutionChronology();
+}
+
+// <-- COLLE refreshPresentationTab() ET refreshPresentationEvolutionPreview() ICI
+
+function getGeneratedObservationSource() {
+  // Cherche dans les zones de sortie d'observation existantes ou dans le brouillon strict
+  const candidates = [
+    document.getElementById('obs-output')?.value,
+    document.getElementById('obs-output')?.innerText,
+    document.getElementById('generated-observation')?.value,
+    document.getElementById('generated-observation')?.innerText,
+    window.lastGeneratedObservation
+  ];
+
+  for (const val of candidates) {
+    if (typeof val === 'string' && val.trim().length > 0) {
+      return val.trim();
+    }
+  }
+
+  if (typeof collectFormDataForSkeleton === 'function' && typeof buildStrictObservationDraft === 'function') {
+    try {
+      const data = collectFormDataForSkeleton();
+      return buildStrictObservationDraft(data).trim();
+    } catch (_) {
+      // Ignore si un champ n'est pas encore initialisé
+    }
+  }
+  return '';
+}
+
+function refreshPresentationTab() {
+  const titleEl = document.getElementById('pres-patient-title');
+  const metaEl = document.getElementById('pres-patient-meta');
+  const dateBadge = document.getElementById('pres-active-date-badge');
+  const obsEl = document.getElementById('pres-obs-output');
+
+  const patient = typeof getCurrentPatient === 'function' ? getCurrentPatient() : null;
+  if (titleEl) {
+    titleEl.textContent = patient?.nom || patient?.name || 'Présentation clinique';
+  }
+  if (metaEl) {
+    const infos = [
+      patient?.age ? `${patient.age} ans` : '',
+      patient?.sexe === 'F' ? 'Femme' : patient?.sexe === 'M' ? 'Homme' : '',
+      patient?.salle || patient?.room ? `Salle ${patient.salle || patient.room}` : '',
+      patient?.lit || patient?.bed ? `Lit ${patient.lit || patient.bed}` : ''
+    ].filter(Boolean);
+    metaEl.textContent = infos.length > 0 ? infos.join(' · ') : 'Dossier courant';
+  }
+  if (dateBadge) {
+    const d = typeof activeEvoDate === 'string' && activeEvoDate ? activeEvoDate : getTodayISO();
+    dateBadge.textContent = d === getTodayISO() ? `Date : Aujourd'hui (${d})` : `Date : ${d}`;
+  }
+  if (obsEl) {
+    const obsText = getGeneratedObservationSource();
+    obsEl.textContent = obsText || 'Aucune observation rédigée pour le moment.';
+  }
+
+  if (typeof refreshPresentationEvolutionPreview === 'function') {
+    refreshPresentationEvolutionPreview();
+  }
+}
     Object.assign(window, {
       handleLogin, handleSignUp, handleLogout, bypassAuth,
       toggleAutoPsyOM, toggleAutoPsyEvo, toggleAutoPhyEvo,
@@ -1153,8 +1326,16 @@
       prefillExistingPatientForBed, openFullFormForSelectedBed,
       saveRoomBedFromPanel, validateRoomEvolutionToday,
       jumpToEditorTemplate, copyRoomObservationAtoZ,
-      openGroupsModal, closeGroupsModal, handleCreateGroup
-    });
+      openGroupsModal, closeGroupsModal, handleCreateGroup,
+      refreshPresentationTab,
+      refreshPresentationEvolutionPreview,
+     renderEvolutionChronology,
+      focusEvolutionDate,
+      jumpToTodayEvolution,
+      extendEvolutionHistory,
+      copyPresentationFull,
+      copyElementText 
+     });
 
     document.addEventListener("DOMContentLoaded", () => {
       const todayStr = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
