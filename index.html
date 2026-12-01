@@ -2511,7 +2511,6 @@ function switchFormTab(tab) {
       if (window.selectedRoomPatientId === p.id) selectRoomPatient(p.id);
       showToast("Évolution supprimée");
     }
-    }
 
     function loadPatientIntoForm(patientId) {
       const p = window.patients.find(p => p.id === patientId);
@@ -3368,5 +3367,18 @@ function switchFormTab(tab) {
       }, 2500);
     }
   </script>
+
+  <script>
+    window.addEventListener('error', function(e) {
+      console.warn('Erreur détectée sur la page :', e.message);
+    });
+    function forceOpenMedObsApp() {
+      var authScr = document.getElementById('auth-screen');
+      var appCont = document.getElementById('app-container');
+      if (authScr) authScr.classList.add('hidden');
+      if (appCont) appCont.classList.remove('hidden');
+    }
+  </script>
+
 </body>
 </html>
