@@ -252,9 +252,14 @@
                   </div>
                   <p class="text-xs text-slate-500 mt-0.5">Remplissez cette fiche directement pour affecter un patient à ce lit ou créer un nouveau dossier de rédaction.</p>
                 </div>
-                <button type="button" onclick="openFullFormForSelectedBed()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow touch-btn">
-                  <i class="fa-solid fa-up-right-from-square"></i> Ouvrir Observation Complète
-                </button>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="openFullFormForSelectedBed()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow touch-btn">
+                    <i class="fa-solid fa-up-right-from-square"></i> Ouvrir Observation Complète
+                  </button>
+                  <button type="button" onclick="openFreeBedPresentation()" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow touch-btn">
+                    <i class="fa-solid fa-file-lines"></i> Voir la Présentation
+                  </button>
+                </div>
               </div>
 
               <div class="space-y-3 text-xs">
@@ -332,12 +337,15 @@
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <button onclick="jumpToEditorTemplate('evo', true)" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <button type="button" onclick="jumpToEditorTemplate('evo', true)" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
                     <i class="fa-solid fa-wand-magic-sparkles"></i> Modifier l'Évolution (Template + IA)
                   </button>
-                  <button onclick="jumpToEditorTemplate('obs', true)" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
+                  <button type="button" onclick="jumpToEditorTemplate('obs', true)" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
                     <i class="fa-solid fa-file-pen"></i> Modifier l'Observation (Template + IA)
+                  </button>
+                  <button type="button" onclick="openRoomPresentation()" class="py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
+                    <i class="fa-solid fa-file-lines"></i> Voir la Présentation
                   </button>
                 </div>
               </div>
@@ -621,15 +629,7 @@
   <textarea id="field-biographie" rows="3" placeholder="Notes biographiques globales..." class="w-full p-2.5 border rounded-lg bg-slate-50"></textarea>
 </div>
 
-<script>
-  function addBioTag(text) {
-    const textarea = document.getElementById('field-biographie');
-    if (!textarea) return;
-    textarea.value = textarea.value.trim().length > 0
-      ? textarea.value.trim() + ', ' + text
-      : text;
-  }
-</script>
+
           <!-- 7. Personnalité du malade et entourage socio-économique -->
 <div class="p-3 bg-slate-50 rounded-xl border space-y-2 text-xs">
   <div class="tags-group flex flex-wrap gap-1.5 items-center">
@@ -1516,6 +1516,7 @@ function copyPresentationFull() {
       saveRoomBedFromPanel, validateRoomEvolutionToday,
       jumpToEditorTemplate, copyRoomObservationAtoZ,
       openGroupsModal, closeGroupsModal, handleCreateGroup,
+      addBioTag, openRoomPresentation, openFreeBedPresentation, openRoomTodayEvolution,
       refreshPresentationTab,
       refreshPresentationEvolutionPreview,
      renderEvolutionChronology,
@@ -1692,35 +1693,7 @@ function copyPresentationFull() {
     // SQUELETTE STRICT DE L'OBSERVATION EN PSYCHIATRIE
     // =========================================================================
     const PSYCHIATRIE_SKELETON_TEMPLATE = `L'observation en psychiatrie
-NB: le choix du plan suivi pour l'énumération des différents questions à poser et des différents fonctions à examiner est arbitraire. Il est impossible de suivre d'une façon ordonnée au cours d'un entretien, sa présentation a un but purement didactique.
-Tu es un clinicien senior en psychiatrie et neurologie. Tu dois rédiger une observation clinique complète et fidèle à partir du modèle et des données fournies, en respectant strictement les règles ci-dessous.
 
-1. RÈGLE ANTI-COPIE & FIDÉLITÉ :
-- N'utilise les exemples ou modèles fournis que comme référence de structure, de méthode et de style. Ne recopie jamais mot pour mot les exemples ni les tournures d'un autre dossier.
-- Rédige un texte original adapté uniquement au patient de la fiche actuelle.
-- ZÉRO INVENTION : N'ajoute aucun fait, antécédent, symptôme, constante, médicament ou élément absent des données du patient. Si une information est absente ou non fournie, laisse les champs vide sans combler les trous par supposition. pour les examen psychiatrique met toute les signe Normal en signe negatif (ex: pas d'hallucinations)
-- Mets en valeur l'absence de signes pertinents uniquement lorsqu'elle est mentionnée dans les données (ex. absence de fièvre, absence de perte de connaissance, absence d'antécédent psychiatrique connu).
-
-2. RÈGLES DE FORMATAGE & SORTIE PROPRE (STRICT) :
-- Sortie directe uniquement : Commence immédiatement par la première rubrique de l'observation. N'ajoute aucun texte d'introduction, de politesse, de commentaire final, ni de note pédagogique (supprime systématiquement tout préambule de type "NB : le choix du plan suivi...").
-- Suppression des guides internes du modèle : Ne recopie jamais les consignes, indications de tri, points d'interrogation ou listes d'options destinées à guider le remplissage.
-- Gestion des champs non renseignés : N'écris jamais "[À renseigner]". laisse le champs vide pour les informations non saisi.Enleve les point d'interrogation dans le biographie mer juste des champs vide si elle n'a pas été remplis 
-- Aucune balise markdown \`\`\`.
-
-3. POINT D'HONNEUR : HISTOIRE DE LA MALADIE (HdM) :
-- Rédige l'HdM en un seul paragraphe fluide, détaillé et fidèle aux faits rapportés, en conservant le ton narratif et concret des notes (paroles rapportées, comportements observables, sommeil, alimentation, entourage, prise ou refus de soins/toxiques).
-- Évite d'y introduire du jargon sémiologique ou médical savant à la place des faits décrits ; restitue l'enchaînement des événements de façon claire et cohérente sans inventer de dates manquantes.
-- Conserve fidèlement les repères temporels tels qu'ils figurent dans les notes et garde les paroles rapportées et scènes concrètes au plus près du texte d'origine.
-
-4. EXAMENS, HYPOTHÈSES, PARACLINIQUE & CONCLUSION :
-- Rédige l'examen psychiatrique et l'examen physique/somatique de façon claire et structurée à partir des éléments fournis.
-- Dans Conclusion, rédige le résumé syndromique en suivant strictement cette trame :
-  "Il s'agit d'un(e) homme/femme de __ ans entré(e) pour ... le ... Actuellement à J... d'hospitalisation, il/elle présente un [résumé syndromique] chez un(e) patient(e) ayant comme antécédents [antécédents dans l'ordre : médicaux, chirurgicaux, psychiatriques, toxiques, autres, familiaux], nous évoque les hypothèses diagnostiques suivantes :/"
-- Poursuit ensuite avec les hypothèses diagnostiques (arguments POUR et CONTRE pour chaque hypothèse), les examens paracliniques et résultats attendus, la Conduite à tenir, l'Évolution, la Surveillance et le Pronostic (ou "-" si non renseigné).
-- Chronologie (du plus récent au plus ancien avant l'hospitalisation, sans termes médicaux) dans l'histoire de la maladie 
-5. EXAMEN PSYCHIATRIQUE (SIGNES NÉGATIFS POUR CE QUI EST NORMAL) :
-   - Rédige l'examen psychiatrique de manière claire et structurée à partir des éléments fournis.
-   - Pour tout élément psychiatrique normal ou noté absent/normal dans les données, exprime-le systématiquement en signe négatif ("pas de ...") lorsque cela s'applique (ex. : "pas d'hallucinations", "pas de boulimie", "pas d'agitation", "pas de barrage", "pas d'anxiété").
 Identité :
 - Nom : {{nom}}
 - Prénom : {{prenom}}
@@ -1740,85 +1713,71 @@ Motif d'hospitalisation :
 ATCD :
 ➡ Personnels :
   • Médicaux : {{atcdMed}}
-  • Chirurgicaux : [À renseigner]
+  • Chirurgicaux : 
   • Psychiatriques : hospitalisations antérieures et suivi : {{atcdPsy}}
   • Habitudes toxiques : quantité et durée : {{atcdTox}}
   • Gyneco-obstetricaux : si femme : {{atcdGyneco}}
-  • Juridiques : [À renseigner]
-➡ Familiaux : [À renseigner]
+  • Juridiques : 
+➡ Familiaux : 
 
-Biographie (Recueillie auprès de : [À renseigner]) :
+Biographie :
 {{biographie}}
 
 - Personnalité du malade et entourage socio-économique :
   • Fratrie : {{fratrie}}
-  • Relations avec les parents et les frères : [À renseigner]
-  • Amitiés : [À renseigner]
-  • Nombre d'amis : [À renseigner]
-  • Capacité d'établir des liens durables : [À renseigner]
-  • Capacité de maintenir des relations stables : [À renseigner]
-  • Hygiène corporelle et vestimentaire : [À renseigner]
-  • Faculté d'adaptation aux changements de lieux (voyages) : [À renseigner]
-  • Réaction aux frustrations, aux contraintes : [À renseigner]
+  • Relations avec les parents et les frères : 
+  • Amitiés : 
+  • Nombre d'amis : 
+  • Capacité d'établir des liens durables : 
+  • Capacité de maintenir des relations stables : 
+  • Hygiène corporelle et vestimentaire : 
+  • Faculté d'adaptation aux changements de lieux (voyages) : 
+  • Réaction aux frustrations, aux contraintes : 
 
 Histoire de la maladie :
 {{hdm}}
 
 Examen psychiatrique :
-- TROUBLE DE LA PRESENTATION/
+- TROUBLE DE LA PRESENTATION
   • {{psyPres}}
 - TROUBLES DES CONDUITES INSTINCTUELLES
   • Contrôle sphinctérien de la miction et de la défécation : {{psyInst}}
-  • Sommeil : insomnie, somnolence diurne, hypersomnie, perturbation de l'activité onirique : {{psyInst}}
-  • Conduites alimentaires (Restrictions alimentaires, Refus alimentaires, Excès alimentaires et excès de boissons) : {{psyInst}}
-  • Comportement sexuel et relations amoureuses : masturbation, impuissance... : [À renseigner]
+  • Sommeil : {{psyInst}}
+  • Conduites alimentaires : {{psyInst}}
+  • Comportement sexuel et relations amoureuses : 
 - TROUBLES DES CONDUITES SOCIALES
-  • Suicide, tentative de suicide, équivalents suicidaires : [À renseigner]
-  • Les fugues : [À renseigner]
-  • Les vols pathologiques : [À renseigner]
-  • Les attentats aux mœurs : [À renseigner]
-  • L'homicide : [À renseigner]
-- CONDUITES ADDICCTIVES
+  • Suicide, tentative de suicide, équivalents suicidaires : 
+  • Les fugues : 
+  • Les vols pathologiques : 
+  • Les attentats aux mœurs : 
+  • L'homicide : 
+- CONDUITES ADDICTIVES
   • {{atcdTox}}
-  
 - TROUBLES DES FONCTIONS SUPERIEURES
-  • Troubles du Langage :
-    - Logorrhée, mutisme, mutacisme, bégaiement, palilalie : [À renseigner]
-    - Aphasies : [À renseigner]
-    - Dans sa fonction : sémantique, linguistique, paralogisme, néologisme : [À renseigner]
-  • Troubles de la mémoire :
-    - Déficit mnésique : amnésie de fixation, antéro-retrograde, psychogène ou affective : [À renseigner]
-    - Paramnésies : [À renseigner]
-    - Illusions de la mémoire : [À renseigner]
-  • Troubles du fonctionnement de la pensée et du jugement :
-    - Troubles du cours de la pensée (Tachy-bradypsychie, Cohérence des idées, Coq à l'ane) : {{psyPens}}
-    - Troubles du contenu de la pensée (Pensée déréelle, Idées fixes / obsédantes / délirantes / dépressives, Mythomanie, Phobies, idées délirantes) : [À renseigner]
-    - Distorsion globale de la pensée (Autistique, Magique, Paralogique, Rationalisme morbide) : [À renseigner]
-    - Troubles du jugement (Facilitation du jugement, Carence du jugement, Distorsion du jugement) : [À renseigner]
-  • Troubles des activités perceptives :
-    - Illusions, hallucinations (Psychosensorielles, Psychiques, Absence de subjectivité, Absence de sensorialité, Sd d'influence, Sd d'automatisme mental, Phénomène de dédoublement, Triple automatisme moteur, idéique et idéoverbal, Echo de la pensée) : [À renseigner]
-  • Conscience du soi et de l'environnement :
-    - Troubles de la vigilance (Conscience, attention, orientation temporo-spaciale, Hypo ou hyper vigilance, Etats crépusculaires, Etats seconds, Etats oniroïdes) : [À renseigner]
-    - Troubles de la conscience de soi (Trouble du schéma et de l'éprouvé corporel, Dépersonnalisation, Déréalisation, Sensation de mi fantôme) : [À renseigner]
+  • Troubles du Langage : 
+  • Troubles de la mémoire : 
+  • Troubles du fonctionnement de la pensée et du jugement : {{psyPens}}
+  • Troubles des activités perceptives : 
+  • Conscience du soi et de l'environnement : 
 - Trouble de l'expression des affects :
-  • Hyperémotivité, Défaut d'émotivité, Inadéquation : {{psyAff}}
-  • Troubles de l'humeur : Dépressive, Expansive, Athymique : {{psyAff}}
+  • Expression émotionnelle : {{psyAff}}
+  • Troubles de l'humeur : {{psyAff}}
   • Troubles anxieux : {{psyAff}}
 
 Examen physique :
-- Constantes hémodynamiques : {{constantes}} 
+- Constantes hémodynamiques : {{constantes}}
 - Cardiovasculaire : {{phyCardio}}
 - Pulmonaire : {{phyPulmo}}
 - Neurologique : {{phyNeuro}}
 - Compléments somatiques (État général, Abdomen, Aires ganglionnaires) : {{examenPhy}}
 
 Conclusion :
-- Résumé syndromique : [À renseigner]
-- Discussion diagnostique : [À renseigner]
+- Résumé syndromique : 
+- Discussion diagnostique : 
 - Conduite à tenir : {{traitement}}
-- Évolution : [À renseigner]
-- Surveillance : [À renseigner]
-- pronostic : [À renseigner]`;
+- Évolution : 
+- Surveillance : 
+- Pronostic : `;
 
     const AI_FEW_SHOT_EXAMPLES = [
       {
@@ -1835,6 +1794,8 @@ Ta mission est de rédiger une observation médicale hospitalière en suivant À
 
 RÈGLES ABSOLUES À RESPECTER :
 1. FORME DU SQUELETTE : Conserve strictement toutes les rubriques et sous-rubriques dans l'ordre exact du modèle ("L'observation en psychiatrie" -> Identité -> Motif d'hospitalisation -> ATCD -> Biographie -> Histoire de la maladie -> Examen psychiatrique -> Examen physique -> Conclusion).
+   - ZÉRO INVENTION : N'ajoute aucun fait, antécédent, symptôme, constante, médicament ou élément absent des données du patient. Laisse vide après ":" si non renseigné (n'écris jamais "[À renseigner]" ni de note pédagogique NB).
+   - EXAMEN PSYCHIATRIQUE : Exprime tout élément normal ou absent en signe négatif ("pas de ...", ex. : "pas d'hallucinations", "pas d'agitation", "pas de barrage", "pas d'anxiété").
 2. HISTOIRE DE LA MALADIE (HDM) :
    - Le clinicien saisit des mots-clés médicaux (ex: "insomnie totale", "hallucinations", "anorexie", "apyrétique").
    - INTERDICTION FORMELLE D'UTILISER DES TERMES MÉDICAUX OU SÉMIOLOGIQUES dans l'Histoire de la maladie (n'écris JAMAIS "insomnie", "hallucination", "délire", "anorexie", "apyrétique", "asthénie", etc.). Traduis chaque symptôme en faits concrets observables, paroles rapportées et comportements vécus au conditionnel ("aurait...", "disait que...", "n'aurait pas du tout dormi la nuit...").
@@ -1914,8 +1875,27 @@ RÈGLES ABSOLUES À RESPECTER :
       };
     }
 
+    function addBioTag(text) {
+      const textarea = document.getElementById('field-biographie');
+      if (!textarea) return;
+      textarea.value = textarea.value.trim().length > 0
+        ? textarea.value.trim() + ', ' + text
+        : text;
+    }
+
+    function sanitizeGeneratedObservation(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/^```[a-z]*\n?/i, '')
+        .replace(/\n?```$/i, '')
+        .replace(/^NB\s*:.*(?:\r?\n)+/gim, '')
+        .replace(/^Tu es un clinicien senior[\s\S]*?(?=Identité\s*:)/im, "L'observation en psychiatrie\n\n")
+        .replace(/\[À renseigner\]/g, '')
+        .trim();
+    }
+
     function buildStrictObservationDraft(data) {
-      const f = (v) => (v && String(v).trim()) ? String(v).trim() : '[À renseigner]';
+      const f = (v) => (v && String(v).trim()) ? String(v).trim() : '';
 
       return PSYCHIATRIE_SKELETON_TEMPLATE
         .replace('{{nom}}', f(data.nom))
@@ -1933,9 +1913,8 @@ RÈGLES ABSOLUES À RESPECTER :
         .replace('{{atcdMed}}', f(data.atcdMed))
         .replace('{{atcdPsy}}', f(data.atcdPsy))
         .replace(/\{\{atcdTox\}\}/g, f(data.atcdTox))
-        .replace('{{atcdGyneco}}', data.sexe === 'F' ? f(data.atcdGyneco) : 'Non applicable (sexe masculin)')
+        .replace('{{atcdGyneco}}', data.sexe === 'F' ? f(data.atcdGyneco) : '')
         .replace('{{biographie}}', f(data.biographie))
-        .replace('{{circoncision}}', data.sexe === 'M' ? '[À renseigner]' : 'Non applicable (sexe féminin)')
         .replace('{{hdm}}', f(data.hdm))
         .replace(/\{\{psyPres\}\}/g, f(data.psyPres))
         .replace(/\{\{psyInst\}\}/g, f(data.psyInst))
@@ -2021,7 +2000,7 @@ RÈGLES ABSOLUES À RESPECTER :
         throw new Error("Réponse vide ou format inattendu de l'API.");
       }
 
-      return aiText.replace(/^```[a-z]*\n?/i, '').replace(/\n?```$/i, '').trim();
+      return sanitizeGeneratedObservation(aiText);
     }
 
     async function generateObservationWithAI() {
@@ -2257,9 +2236,13 @@ function switchFormTab(tab) {
         origine: document.getElementById('field-origine').value,
         nationalite: document.getElementById('field-nationalite').value,
         motif,
+        atcdGyneco: document.getElementById('atcd-gyneco-free')?.value || '',
+        atcdMedFree: document.getElementById('atcd-med-free')?.value || '',
+        atcdPsyFree: document.getElementById('atcd-psy-free')?.value || '',
+        atcdToxFree: document.getElementById('atcd-tox-free')?.value || '',
         biographie: document.getElementById('field-biographie').value,
         hdm: document.getElementById('field-hdm').value,
-        obs_medicale: document.getElementById('field-obs-medicale').value,
+        obs_medicale: sanitizeGeneratedObservation(document.getElementById('field-obs-medicale').value),
         traitement: document.getElementById('field-traitement').value,
         updatedAt: new Date().toISOString(),
         evolutions: existingPatient ? (existingPatient.evolutions || []) : []
@@ -2273,16 +2256,24 @@ function switchFormTab(tab) {
       updatePatientCount();
       renderPatientsList();
       renderRoomsView();
-      showToast("Dossier enregistré !");
-      switchView('list');
 
       if (db && window.colRef) {
-        try {
-          await setDoc(doc(db, "patients_medobs", pId), patientData, { merge: true });
-        } catch (e) {
-          console.warn("Écriture Cloud échouée :", e);
+        if (!auth || !auth.currentUser) {
+          showToast("Enregistré en local uniquement (connectez-vous pour synchroniser Firebase)");
+        } else {
+          try {
+            await setDoc(doc(db, "patients_medobs", pId), patientData, { merge: true });
+            showToast("Dossier enregistré sur Firebase & Local !");
+          } catch (e) {
+            console.error("Écriture Cloud échouée :", e);
+            alert("Sauvegardé en local, mais erreur Firebase Firestore : " + (e.message || e.code));
+          }
         }
+      } else {
+        showToast("Dossier enregistré en local !");
       }
+
+      switchView('list');
     }
 
     function loadPatientIntoForm(patientId) {
@@ -2414,8 +2405,15 @@ function switchFormTab(tab) {
       document.getElementById('room-ws-lit').value = p.lit || '';
 
       const statusBadge = document.getElementById('room-ws-status');
-      statusBadge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
-      statusBadge.innerText = done ? 'Évolution du jour validée' : 'Évolution du jour à faire';
+      statusBadge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800 cursor-pointer hover:bg-amber-200'}`;
+      statusBadge.innerText = done ? 'Évolution du jour validée' : "Rédiger l'évolution";
+      statusBadge.onclick = done ? null : () => {
+        const input = document.getElementById('room-evo-jour');
+        if (input) {
+          input.focus();
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      };
 
       const sortedEvos = [...(p.evolutions || [])].sort((a, b) =>
         String(b.dateISO || b.date || '').localeCompare(String(a.dateISO || a.date || ''))
@@ -2436,7 +2434,7 @@ function switchFormTab(tab) {
         `).join('');
 
       const obsFull = (p.obs_medicale && p.obs_medicale.trim())
-        ? p.obs_medicale
+        ? sanitizeGeneratedObservation(p.obs_medicale)
         : buildStrictObservationDraft(p);
       document.getElementById('room-full-obs-text').innerText = obsFull;
     }
@@ -2488,10 +2486,13 @@ function switchFormTab(tab) {
       p.updatedAt = now.toISOString();
       localStorage.setItem('medobs_patients_local', JSON.stringify(window.patients));
 
-      if (db && window.colRef) {
+      if (db && window.colRef && auth && auth.currentUser) {
         try {
           await setDoc(doc(db, "patients_medobs", p.id), { evolutions: updatedEvolutions, updatedAt: p.updatedAt }, { merge: true });
-        } catch (_) {}
+        } catch (e) {
+          console.error("Erreur Firestore évolution :", e);
+          alert("Évolution enregistrée en local, mais erreur Firebase : " + (e.message || e.code));
+        }
       }
 
       document.getElementById('room-evo-jour').value = '';
@@ -2513,6 +2514,34 @@ function switchFormTab(tab) {
       } else if (runAI && tab === 'evo' && document.getElementById('openrouter-api-key')?.value.trim()) {
         generateEvolutionWithAI();
       }
+    }
+
+    function openRoomPresentation() {
+      if (!window.selectedRoomPatientId) return;
+      loadPatientIntoForm(window.selectedRoomPatientId);
+      switchFormTab('presentation');
+    }
+
+    function openFreeBedPresentation() {
+      openFullFormForSelectedBed();
+      switchFormTab('presentation');
+    }
+
+    function openRoomTodayEvolution(patientId) {
+      const p = window.patients.find(x => x.id === patientId);
+      if (!p) return;
+      if (p.salle && p.lit) {
+        selectBedSlot(p.salle, p.lit);
+      } else {
+        selectRoomPatient(p.id);
+      }
+      setTimeout(() => {
+        const input = document.getElementById('room-evo-jour');
+        if (input) {
+          input.focus();
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 60);
     }
 
     function copyRoomObservationAtoZ() {
@@ -2698,8 +2727,8 @@ function switchFormTab(tab) {
               <div onclick="selectBedSlot('${roomName.replace(/'/g, "\\'")}', '${bedName.replace(/'/g, "\\'")}')" class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer touch-btn ${isSelected ? 'border-medical-600 bg-sky-50' : 'border-slate-200 bg-slate-50/70 hover:border-sky-300'}">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-xs font-extrabold text-slate-800"><i class="fa-solid fa-bed text-medical-600 mr-1"></i>${bedName}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                    ${done ? '✓ Validée' : '• À faire'}
+                  <span onclick="event.stopPropagation(); openRoomTodayEvolution('${occupant.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">
+                    ${done ? '✓ Validée' : "✎ Rédiger l'évolution"}
                   </span>
                 </div>
                 <div class="text-xs font-semibold text-slate-900 mt-1">${occupant.nom || 'Patient'} ${occupant.prenom || ''}</div>
@@ -2839,14 +2868,25 @@ function switchFormTab(tab) {
       else window.patients.push(patientObj);
 
       localStorage.setItem('medobs_patients_local', JSON.stringify(window.patients));
+      let bedCloudMsg = `Rédaction enregistrée en local sur ${roomName} — ${bedName}`;
       if (db && window.colRef) {
-        try { await setDoc(doc(db, "patients_medobs", pId), patientObj, { merge: true }); } catch (_) {}
+        if (!auth || !auth.currentUser) {
+          bedCloudMsg = `Enregistré en local sur ${roomName} — ${bedName} (non connecté à Firebase)`;
+        } else {
+          try {
+            await setDoc(doc(db, "patients_medobs", pId), patientObj, { merge: true });
+            bedCloudMsg = `Rédaction enregistrée sur Firebase & Local (${roomName} — ${bedName})`;
+          } catch (e) {
+            console.error("Erreur Firestore lit :", e);
+            alert("Enregistré en local, mais erreur Firebase Firestore : " + (e.message || e.code));
+          }
+        }
       }
 
       updatePatientCount();
       renderPatientsList();
       renderRoomsView();
-      showToast(`Rédaction enregistrée sur ${roomName} — ${bedName}`);
+      showToast(bedCloudMsg);
 
       if (goToFullForm) {
         loadPatientIntoForm(pId);
