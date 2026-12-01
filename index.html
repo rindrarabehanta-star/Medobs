@@ -47,6 +47,202 @@
     }
     .animate-pulse-subtle { animation: pulse-subtle 3s infinite ease-in-out; }
   </style>
+
+  <style id="medobs-bento-obsidian-theme">
+    :root { color-scheme: light; }
+    html.dark-theme { color-scheme: dark; }
+
+    /* Transitions douces et chiffres alignés */
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .bento-card {
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+    @media (hover: hover) {
+      .bento-card:hover {
+        transform: translateY(-1px);
+      }
+    }
+
+    /* Mode Clair Tactile Bento (par défaut) */
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+    body > header,
+    #app-container > header {
+      background-color: rgba(3, 105, 161, 0.92) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    #app-container > footer {
+      background-color: rgba(255, 255, 255, 0.9) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Mode Sombre & Contrasté (Obsidian / Night Ward) */
+    html.dark-theme body,
+    html.dark-theme #app-container {
+      background-color: #070d19 !important;
+      color: #e2e8f0 !important;
+    }
+    html.dark-theme #app-container > header {
+      background-color: rgba(11, 19, 36, 0.9) !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    html.dark-theme #app-container > footer {
+      background-color: rgba(11, 19, 36, 0.92) !important;
+      border-top-color: #1e293b !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    html.dark-theme #app-container > footer button.text-medical-600 {
+      background-color: rgba(56, 189, 248, 0.14) !important;
+      color: #7dd3fc !important;
+    }
+    html.dark-theme #app-container > footer button.text-slate-500 {
+      color: #94a3b8 !important;
+    }
+
+    html.dark-theme #app-container section .bg-white,
+    html.dark-theme #app-container .bg-white.p-3,
+    html.dark-theme #app-container .bg-white.p-3\.5,
+    html.dark-theme #app-container .bg-white.p-4,
+    html.dark-theme #app-container .bg-white.p-5,
+    html.dark-theme #app-container .bg-white.p-8,
+    html.dark-theme #account-modal > div,
+    html.dark-theme #groups-modal > div,
+    html.dark-theme #messenger-window {
+      background-color: #111b2e !important;
+      color: #e2e8f0 !important;
+      border-color: #24344d !important;
+    }
+
+    html.dark-theme #app-container .bg-slate-50,
+    html.dark-theme #app-container .bg-slate-50\/70,
+    html.dark-theme #app-container .bg-slate-50\/80,
+    html.dark-theme #app-container .bg-slate-100,
+    html.dark-theme #account-modal .bg-slate-50,
+    html.dark-theme #groups-modal .bg-slate-50,
+    html.dark-theme #messenger-window .bg-slate-50,
+    html.dark-theme #messenger-window .bg-slate-100 {
+      background-color: #0b1324 !important;
+      color: #e2e8f0 !important;
+      border-color: #1f2e46 !important;
+    }
+
+    html.dark-theme #app-container .bg-slate-200 {
+      background-color: #1a273e !important;
+      color: #cbd5e1 !important;
+    }
+
+    html.dark-theme #app-container .bg-sky-50,
+    html.dark-theme #app-container .bg-sky-50\/60,
+    html.dark-theme #app-container .bg-sky-50\/70,
+    html.dark-theme #app-container .bg-indigo-50,
+    html.dark-theme #app-container .bg-indigo-50\/60,
+    html.dark-theme #app-container .bg-indigo-50\/70 {
+      background-color: rgba(14, 165, 233, 0.11) !important;
+      border-color: rgba(56, 189, 248, 0.25) !important;
+    }
+
+    html.dark-theme #app-container .bg-emerald-50,
+    html.dark-theme #app-container .bg-emerald-50\/90 {
+      background-color: rgba(16, 185, 129, 0.12) !important;
+      border-color: rgba(52, 211, 153, 0.28) !important;
+    }
+
+    html.dark-theme #app-container .bg-amber-50,
+    html.dark-theme #app-container .bg-amber-50\/70 {
+      background-color: rgba(245, 158, 11, 0.12) !important;
+      border-color: rgba(251, 191, 36, 0.28) !important;
+    }
+
+    html.dark-theme #app-container .bg-rose-50,
+    html.dark-theme #app-container .bg-rose-50\/50 {
+      background-color: rgba(244, 63, 94, 0.12) !important;
+      border-color: rgba(251, 113, 133, 0.28) !important;
+    }
+
+    html.dark-theme #app-container input,
+    html.dark-theme #app-container textarea,
+    html.dark-theme #app-container select,
+    html.dark-theme #account-modal input,
+    html.dark-theme #groups-modal input,
+    html.dark-theme #messenger-window textarea {
+      background-color: #09101f !important;
+      color: #f1f5f9 !important;
+      border-color: #263854 !important;
+    }
+
+    html.dark-theme #app-container input::placeholder,
+    html.dark-theme #app-container textarea::placeholder {
+      color: #64748b !important;
+    }
+
+    html.dark-theme #app-container .text-slate-900,
+    html.dark-theme #app-container .text-slate-800,
+    html.dark-theme #app-container .text-slate-700,
+    html.dark-theme #account-modal .text-slate-800,
+    html.dark-theme #groups-modal .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+
+    html.dark-theme #app-container .text-slate-600,
+    html.dark-theme #app-container .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+
+    html.dark-theme #app-container .text-medical-600,
+    html.dark-theme #app-container .text-medical-700,
+    html.dark-theme #app-container .text-sky-700,
+    html.dark-theme #app-container .text-sky-800 {
+      color: #7dd3fc !important;
+    }
+
+    html.dark-theme #app-container .text-indigo-700,
+    html.dark-theme #app-container .text-indigo-800 {
+      color: #a5b4fc !important;
+    }
+
+    html.dark-theme #app-container .text-emerald-700,
+    html.dark-theme #app-container .text-emerald-800,
+    html.dark-theme #app-container .text-emerald-950 {
+      color: #6ee7b7 !important;
+    }
+
+    html.dark-theme #app-container .text-amber-700,
+    html.dark-theme #app-container .text-amber-800,
+    html.dark-theme #app-container .text-amber-900 {
+      color: #fcd34d !important;
+    }
+
+    html.dark-theme #app-container .border-slate-200,
+    html.dark-theme #app-container .border-slate-300,
+    html.dark-theme #app-container .border-slate-100 {
+      border-color: #22324b !important;
+    }
+
+    html.dark-theme pre#room-full-obs-text {
+      background-color: #080f1d !important;
+      color: #e2e8f0 !important;
+      border-color: #22324b !important;
+    }
+
+    /* Amélioration de la lecture et de la rédaction */
+    .clinical-prose {
+      font-family: 'Inter', sans-serif;
+      line-height: 1.65;
+      letter-spacing: -0.005em;
+    }
+    .clinical-editor {
+      line-height: 1.6;
+    }
+  </style>
+
 </head>
 <body class="h-full font-sans text-slate-800 antialiased flex flex-col justify-between select-none relative overflow-x-hidden">
 
@@ -138,7 +334,11 @@
             <span class="hidden sm:inline">Dossiers</span>
             <span>(<span id="patient-count">0</span>)</span>
           </button>
-          <button onclick="openAccountModal()" id="header-account-btn" class="px-2 py-1.5 bg-sky-800/80 hover:bg-sky-700 text-white rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition touch-btn" title="Gestion du compte">
+          <button type="button" onclick="toggleThemeMode()" id="header-theme-btn" class="px-2 py-1.5 bg-sky-800/80 hover:bg-sky-700 text-white rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition touch-btn" title="Basculer entre mode clair Bento et mode sombre Obsidian">
+            <i id="header-theme-icon" class="fa-solid fa-moon text-sky-200"></i>
+            <span id="header-theme-label" class="hidden xl:inline">Sombre</span>
+          </button>
+          <button onclick="openAccountModal()"  id="header-account-btn" class="px-2 py-1.5 bg-sky-800/80 hover:bg-sky-700 text-white rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition touch-btn" title="Gestion du compte">
             <i class="fa-solid fa-user-doctor text-sky-200"></i>
             <span id="header-account-label" class="max-w-[90px] sm:max-w-[140px] truncate">Compte</span>
           </button>
@@ -200,7 +400,12 @@
             <p class="text-xs text-slate-500" id="rooms-today-label"></p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span id="rooms-stats-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 / 0 validés</span>
+            <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+              <span id="rooms-stats-badge" class="text-xs font-extrabold text-slate-800 tabular-nums">0 / 0 validés</span>
+              <div class="w-16 h-2 bg-slate-300/80 rounded-full overflow-hidden">
+                <div id="rooms-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
             <button onclick="startNewPatient()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow touch-btn">
               <i class="fa-solid fa-user-plus"></i> Nouveau Patient
             </button>
@@ -1134,7 +1339,7 @@
 
       <div
         id="pres-evo-output"
-        class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 min-h-[220px] max-h-[460px] overflow-y-auto"
+        class="clinical-prose text-xs sm:text-sm text-slate-800 whitespace-pre-line bg-slate-50 rounded-xl p-4 border border-slate-200/80 min-h-[240px] max-h-[500px] overflow-y-auto"
       >
         Aucune évolution rédigée pour le moment.
       </div>
@@ -1158,7 +1363,7 @@
 
       <div
         id="pres-obs-output"
-        class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 min-h-[220px] max-h-[460px] overflow-y-auto"
+        class="clinical-prose text-xs sm:text-sm text-slate-800 whitespace-pre-line bg-slate-50 rounded-xl p-4 border border-slate-200/80 min-h-[240px] max-h-[500px] overflow-y-auto"
       >
         Aucune observation rédigée pour le moment.
       </div>
@@ -1258,7 +1463,8 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="handlePasswordResetFromAccount()" class="py-2 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl font-bold flex items-center justify-center gap-1.5 touch-btn">
+        <button type="button" onclick="handlePasswordResetFromAccount,
+      toggleThemeMode()" class="py-2 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl font-bold flex items-center justify-center gap-1.5 touch-btn">
           <i class="fa-solid fa-key"></i> Réinitialiser mot de passe
         </button>
         <button type="button" onclick="switchToLoginScreen()" class="py-2 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-xl font-bold flex items-center justify-center gap-1.5 touch-btn">
@@ -1636,6 +1842,51 @@ function copyPresentationFull() {
     if (typeof showToast === 'function') showToast("Présentation complète copiée !");
   }).catch(() => {});
 }
+    
+    const THEME_STORAGE_KEY = 'medobs_ui_theme_mode';
+
+    function applyThemeMode(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark-theme', isDark);
+      const icon = document.getElementById('header-theme-icon');
+      const label = document.getElementById('header-theme-label');
+      if (icon) {
+        icon.className = isDark ? 'fa-solid fa-sun text-amber-300' : 'fa-solid fa-moon text-sky-200';
+      }
+      if (label) {
+        label.innerText = isDark ? 'Clair' : 'Sombre';
+      }
+    }
+
+    function toggleThemeMode() {
+      const next = document.documentElement.classList.contains('dark-theme') ? 'light' : 'dark';
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+      applyThemeMode(next);
+      showToast(next === 'dark' ? 'Mode Obsidian activé' : 'Mode Tactile Bento activé');
+    }
+
+    function updateTourProgress(doneCount, totalCount) {
+      const bar = document.getElementById('rooms-progress-bar');
+      if (!bar) return;
+      const pct = totalCount > 0 ? Math.min(100, Math.round((doneCount / totalCount) * 100)) : 0;
+      bar.style.width = pct + '%';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+      applyThemeMode(savedTheme);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        const formSec = document.getElementById('view-form');
+        if (formSec && !formSec.classList.contains('hidden')) {
+          e.preventDefault();
+          if (typeof saveCurrentPatient === 'function') saveCurrentPatient(true);
+        }
+      }
+    });
+
     Object.assign(window, {
       handleLogin, handleSignUp, handleLogout, bypassAuth,
       toggleAutoPsyOM, toggleAutoPsyEvo, toggleAutoPhyEvo,
@@ -3393,6 +3644,7 @@ function switchFormTab(tab) {
       const q = (document.getElementById('room-search-input')?.value || '').toLowerCase().trim();
       const doneCount = window.patients.filter(isEvolutionValidatedToday).length;
       if (statsEl) statsEl.innerText = `${doneCount} / ${window.patients.length} validés`;
+      if (typeof updateTourProgress === 'function') updateTourProgress(doneCount, window.patients.length);
 
       const roomMap = new Map();
       (window.roomsCatalog || []).forEach(r => {
