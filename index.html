@@ -1922,6 +1922,8 @@ function copyPresentationFull() {
       saveRoomBedFromPanel, validateRoomEvolutionToday,
       jumpToEditorTemplate, copyRoomObservationAtoZ,
       openGroupsModal, closeGroupsModal, handleCreateGroup,
+      handleRenameGroup, handleAddGroupMember, handleRemoveOrLeaveGroup,
+      requestDissolveGroup, cancelDissolveGroup, confirmDissolveGroup,
       addBioTag, openRoomPresentation, openFreeBedPresentation, openRoomTodayEvolution,
       openRecordsManager, closeRecordsManager, syncPatientToFirebase,
       startEditEvolution, cancelEditEvolution, saveEditedEvolution, deleteEvolutionItem,
@@ -3955,28 +3957,326 @@ function switchFormTab(tab) {
       document.getElementById('field-traitement').value = (document.getElementById('free-bed-cat')?.value || '').trim();
     }
 
+
+    // =========================================================================
+    // RÈGLES DE GESTION & DISSOLUTION DES GROUPES (4 POINTS)
+    // =========================================================================
+    const MEDOBS_GROUP_ROLES = {
+      ADMIN: 'admin',
+      MEMBER: 'member'
+    };
+
+    window.pendingGroupDissolutionId = null;
+
+    function canManageMedObsGroup(group, userId) {
+      if (!group || !userId) return false;
+      if (userId === 'local_user') return true;
+      return group.createdBy === userId || (Array.isArray(group.adminIds) && group.adminIds.includes(userId));
+    }
+
+    function isMedObsGroupActive(group) {
+      return !!group && group.status !== 'dissolved';
+    }
+
+    function getActiveMedObsGroups() {
+      return (window.groups || []).filter(isMedObsGroupActive);
+    }
+
+    async function persistGroupAndRecordsState(groupObj, updatedRecords = null) {
+      window.groups = (window.groups || []).map(g => g.id === groupObj.id ? groupObj : g);
+      localStorage.setItem('medobs_groups_local', JSON.stringify(window.groups));
+
+      if (Array.isArray(updatedRecords)) {
+        window.patients = updatedRecords;
+        localStorage.setItem('medobs_patients_local', JSON.stringify(window.patients));
+        updatePatientCount();
+        renderPatientsList();
+        renderRoomsView();
+      }
+
+      const user = (auth && auth.currentUser) ? auth.currentUser : null;
+      if (db && user) {
+        try {
+          await setDoc(doc(db, "groups", groupObj.id), groupObj, { merge: true });
+        } catch (e) {
+          console.warn("Erreur sync groupe Firestore :", e);
+        }
+
+        if (Array.isArray(updatedRecords)) {
+          for (const rec of updatedRecords) {
+            if (rec && rec._groupDetached) {
+              const cleanRec = { ...rec };
+              delete cleanRec._groupDetached;
+              try {
+                await setDoc(doc(db, "patients_medobs", cleanRec.id), cleanRec, { merge: true });
+              } catch (e) {
+                console.warn("Erreur détachement groupe patient Firestore :", e);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    async function handleRenameGroup(groupId) {
+      const grp = (window.groups || []).find(g => g.id === groupId);
+      const actorId = getActiveUserId();
+      if (!grp || !isMedObsGroupActive(grp)) return;
+      if (!canManageMedObsGroup(grp, actorId)) {
+        alert("Seul le créateur ou l'administrateur du groupe peut le renommer.");
+        return;
+      }
+      const nextName = prompt("Nouveau nom du groupe (ex: Garde / Unité / Période) :", grp.name || "");
+      if (nextName === null) return;
+      const trimmed = nextName.trim();
+      if (!trimmed) {
+        alert("Le nom du groupe ne peut pas être vide.");
+        return;
+      }
+
+      const updatedGroup = {
+        ...grp,
+        name: trimmed,
+        updatedAt: new Date().toISOString()
+      };
+      await persistGroupAndRecordsState(updatedGroup);
+      renderGroupOptions();
+      renderGroupsList();
+      showToast(`Groupe renommé en "${trimmed}"`);
+    }
+
+    async function handleAddGroupMember(groupId) {
+      const grp = (window.groups || []).find(g => g.id === groupId);
+      const actorId = getActiveUserId();
+      if (!grp || !isMedObsGroupActive(grp)) return;
+      if (!canManageMedObsGroup(grp, actorId)) {
+        alert("Seul le créateur ou l'administrateur peut ajouter un membre.");
+        return;
+      }
+      const rawIdentifier = prompt("Matricule ou e-mail de secours du membre à ajouter :");
+      if (rawIdentifier === null) return;
+      const cleanId = rawIdentifier.trim();
+      if (!cleanId) {
+        alert("Veuillez saisir un matricule ou un e-mail valide.");
+        return;
+      }
+
+      let resolvedMemberId = cleanId;
+      const user = (auth && auth.currentUser) ? auth.currentUser : null;
+      if (db && user) {
+        const lower = cleanId.toLowerCase();
+        const mat = normalizeMatricule(cleanId);
+        try {
+          if (mat) {
+            const snapMat = await getDocs(query(collection(db, "users"), where("matricule", "==", mat)));
+            snapMat.forEach(d => { resolvedMemberId = d.id; });
+          }
+          if (resolvedMemberId === cleanId) {
+            const snapMail = await getDocs(query(collection(db, "users"), where("email", "==", lower)));
+            snapMail.forEach(d => { resolvedMemberId = d.id; });
+          }
+          if (resolvedMemberId === cleanId) {
+            const snapBackup = await getDocs(query(collection(db, "users"), where("backupEmail", "==", lower)));
+            snapBackup.forEach(d => { resolvedMemberId = d.id; });
+          }
+        } catch (_) {}
+      }
+
+      const members = Array.isArray(grp.members) ? grp.members : [];
+      if (members.includes(resolvedMemberId) || members.includes(cleanId)) {
+        alert("Ce membre fait déjà partie du groupe.");
+        return;
+      }
+
+      const updatedGroup = {
+        ...grp,
+        members: [...members, resolvedMemberId],
+        updatedAt: new Date().toISOString()
+      };
+      await persistGroupAndRecordsState(updatedGroup);
+      renderGroupsList();
+      showToast("Membre ajouté au groupe");
+    }
+
+    async function handleRemoveOrLeaveGroup(groupId, targetMemberId = null) {
+      const grp = (window.groups || []).find(g => g.id === groupId);
+      const actorId = getActiveUserId();
+      if (!grp || !isMedObsGroupActive(grp)) return;
+
+      const memberToRemove = targetMemberId || actorId;
+      const isSelfLeaving = actorId === memberToRemove;
+
+      if (!isSelfLeaving && !canManageMedObsGroup(grp, actorId)) {
+        alert("Vous n'avez pas l'autorisation de retirer ce membre.");
+        return;
+      }
+
+      if (isSelfLeaving && memberToRemove === grp.createdBy && (grp.members || []).length > 1) {
+        alert("En tant que créateur, dissolvez le groupe ou retirez d'abord les autres membres avant de le quitter.");
+        return;
+      }
+
+      const updatedMembers = (grp.members || []).filter(m => m !== memberToRemove);
+      const updatedGroup = {
+        ...grp,
+        members: updatedMembers,
+        updatedAt: new Date().toISOString()
+      };
+
+      await persistGroupAndRecordsState(updatedGroup);
+      renderGroupOptions();
+      renderGroupsList();
+      showToast(isSelfLeaving ? "Vous avez quitté le groupe" : "Membre retiré du groupe");
+    }
+
+    function requestDissolveGroup(groupId) {
+      const grp = (window.groups || []).find(g => g.id === groupId);
+      const actorId = getActiveUserId();
+      if (!grp || !isMedObsGroupActive(grp)) return;
+      if (!canManageMedObsGroup(grp, actorId)) {
+        alert("Seul le créateur ou l'administrateur peut dissoudre le groupe.");
+        return;
+      }
+      window.pendingGroupDissolutionId = groupId;
+      renderGroupsList();
+    }
+
+    function cancelDissolveGroup() {
+      window.pendingGroupDissolutionId = null;
+      renderGroupsList();
+    }
+
+    async function confirmDissolveGroup(groupId, keepPeriodTrace = true) {
+      const grp = (window.groups || []).find(g => g.id === groupId);
+      const actorId = getActiveUserId();
+      if (!grp || !isMedObsGroupActive(grp)) return;
+      if (!canManageMedObsGroup(grp, actorId)) {
+        alert("Seul le créateur ou l'administrateur peut dissoudre le groupe.");
+        return;
+      }
+
+      const dissolvedAt = new Date().toISOString();
+
+      // Règle de sécurité : aucun dossier patient n'est supprimé ; seul le lien au groupe est retiré
+      const updatedRecords = (window.patients || []).map(rec => {
+        const sharedIds = Array.isArray(rec.sharedGroupIds) ? rec.sharedGroupIds : [];
+        if (!sharedIds.includes(grp.id)) return rec;
+
+        const remainingGroupIds = sharedIds.filter(id => id !== grp.id);
+        const existingTraces = Array.isArray(rec.groupHistoryTraces) ? rec.groupHistoryTraces : [];
+        return {
+          ...rec,
+          sharedGroupIds: remainingGroupIds,
+          groupHistoryTraces: keepPeriodTrace
+            ? [...existingTraces, { groupId: grp.id, groupName: grp.name, dissolvedAt }]
+            : existingTraces,
+          updatedAt: dissolvedAt,
+          _groupDetached: true
+        };
+      });
+
+      const dissolvedGroup = {
+        ...grp,
+        status: 'dissolved',
+        dissolvedAt,
+        dissolvedBy: actorId,
+        archivedSnapshot: keepPeriodTrace
+          ? {
+              id: grp.id,
+              name: grp.name,
+              membersCount: (grp.members || []).length,
+              createdAt: grp.createdAt || dissolvedAt,
+              dissolvedAt
+            }
+          : null
+      };
+
+      window.pendingGroupDissolutionId = null;
+      await persistGroupAndRecordsState(dissolvedGroup, updatedRecords);
+
+      const selGroup = document.getElementById('field-shared-group');
+      if (selGroup && selGroup.value === grp.id) {
+        selGroup.value = '';
+      }
+
+      renderGroupOptions();
+      renderGroupsList();
+      showToast(`Groupe "${grp.name}" dissous — tous les dossiers patients sont conservés`);
+    }
+
     function renderGroupOptions() {
       const sel = document.getElementById('field-shared-group');
       if (!sel) return;
       const currentVal = sel.value;
+      const activeGroups = getActiveMedObsGroups();
       sel.innerHTML = `<option value="">Privé (moi uniquement)</option>` +
-        (window.groups || []).map(g => `<option value="${g.id}">${g.name || g.id}</option>`).join('');
-      sel.value = currentVal;
+        activeGroups.map(g => `<option value="${g.id}">${g.name || g.id}</option>`).join('');
+      sel.value = activeGroups.some(g => g.id === currentVal) ? currentVal : '';
     }
 
     function renderGroupsList() {
       const box = document.getElementById('groups-list-box');
       if (!box) return;
-      if (!window.groups || window.groups.length === 0) {
+      const actorId = getActiveUserId();
+      const activeGroups = getActiveMedObsGroups();
+      const archivedGroups = (window.groups || []).filter(g => g.status === 'dissolved' && g.archivedSnapshot);
+
+      if (activeGroups.length === 0 && archivedGroups.length === 0) {
         box.innerHTML = `<div class="text-slate-400 italic">Aucun groupe créé pour l'instant.</div>`;
         return;
       }
-      box.innerHTML = window.groups.map(g => `
-        <div class="p-2 rounded-lg border bg-slate-50 flex items-center justify-between">
-          <span class="font-bold text-slate-800">${g.name || g.id}</span>
-          <span class="text-[10px] text-slate-500">${(g.members || []).length} membre(s)</span>
+
+      const activeHtml = activeGroups.map(g => {
+        const isAdmin = canManageMedObsGroup(g, actorId);
+        const membersCount = (g.members || []).length;
+        const isConfirming = window.pendingGroupDissolutionId === g.id;
+        const safeId = String(g.id).replace(/'/g, "\\'");
+
+        return `
+          <div class="p-2.5 rounded-xl border bg-slate-50 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-slate-800">${g.name || g.id}</span>
+                <span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded ${isAdmin ? 'bg-teal-100 text-teal-800' : 'bg-slate-200 text-slate-700'}">${isAdmin ? 'Admin' : 'Membre'}</span>
+              </div>
+              <span class="text-[10px] text-slate-500 font-semibold">${membersCount} membre(s)</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${isAdmin ? `
+                <button type="button" onclick="handleRenameGroup('${safeId}')" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border text-[11px] font-semibold text-slate-700">Renommer</button>
+                <button type="button" onclick="handleAddGroupMember('${safeId}')" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border text-[11px] font-semibold text-teal-700">+ Membre</button>
+                <button type="button" onclick="requestDissolveGroup('${safeId}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-bold text-rose-700">Dissoudre</button>
+              ` : `
+                <button type="button" onclick="handleRemoveOrLeaveGroup('${safeId}')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-800">Quitter le groupe</button>
+              `}
+            </div>
+            ${isConfirming ? `
+              <div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-900 space-y-2">
+                <p class="font-semibold">Dissoudre « ${g.name || g.id} » (${membersCount} membre(s)) ? Le groupe sera retiré pour tous les membres. Aucun dossier patient ne sera supprimé.</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="confirmDissolveGroup('${safeId}', true)" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">Confirmer (garder trace période)</button>
+                  <button type="button" onclick="confirmDissolveGroup('${safeId}', false)" class="px-2.5 py-1 rounded-lg bg-rose-800 hover:bg-rose-900 text-white font-semibold">Dissoudre sans trace</button>
+                  <button type="button" onclick="cancelDissolveGroup()" class="px-2.5 py-1 rounded-lg bg-white border text-slate-700 font-semibold">Annuler</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const archiveHtml = archivedGroups.length > 0 ? `
+        <div class="pt-2 border-t space-y-1">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Traces de périodes dissoutes</span>
+          ${archivedGroups.map(g => `
+            <div class="p-2 rounded-lg border border-dashed bg-slate-50/70 text-[11px] text-slate-500 flex items-center justify-between">
+              <span>${g.archivedSnapshot.name}</span>
+              <span class="text-[10px]">${(g.archivedSnapshot.dissolvedAt || '').slice(0, 10)}</span>
+            </div>
+          `).join('')}
         </div>
-      `).join('');
+      ` : '';
+
+      box.innerHTML = (activeHtml || `<div class="text-slate-400 italic">Aucun groupe actif.</div>`) + archiveHtml;
     }
 
     function openGroupsModal() {
