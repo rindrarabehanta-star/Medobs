@@ -410,6 +410,49 @@
         </div>
 
         <div id="patients-container" class="space-y-3"></div>
+
+        <!-- Gestion des modifications d'évolutions d'un dossier sélectionné -->
+        <div id="records-manager-panel" class="hidden bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-medical-700">Gestion des Enregistrements & Modifications</span>
+              <h3 id="mgr-patient-title" class="text-sm font-extrabold text-slate-800">Patient</h3>
+              <p id="mgr-patient-meta" class="text-[11px] text-slate-500"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="mgr-edit-obs-btn" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold touch-btn">
+                <i class="fa-solid fa-pen-to-square"></i> Modifier l'Observation
+              </button>
+              <button type="button" id="mgr-sync-btn" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold touch-btn">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Synchroniser Firebase
+              </button>
+              <button type="button" onclick="closeRecordsManager()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+                Fermer
+              </button>
+            </div>
+          </div>
+
+          <div id="mgr-evo-edit-box" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between font-bold text-amber-900">
+              <span><i class="fa-solid fa-pen"></i> Modifier l'évolution sélectionnée</span>
+              <button type="button" onclick="cancelEditEvolution()" class="text-[11px] text-slate-500 hover:text-slate-800 underline">Annuler</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" id="mgr-edit-evo-jour" placeholder="Jour (ex: J3)" class="p-2 bg-white border rounded-lg font-semibold">
+              <input type="text" id="mgr-edit-evo-resume" placeholder="Résumé" class="p-2 bg-white border rounded-lg">
+            </div>
+            <textarea id="mgr-edit-evo-pres" rows="3" placeholder="Rédaction / Présentation..." class="w-full p-2 bg-white border rounded-lg font-mono text-xs"></textarea>
+            <input type="text" id="mgr-edit-evo-cat" placeholder="CAT" class="w-full p-2 bg-white border rounded-lg">
+            <button type="button" onclick="saveEditedEvolution()" class="w-full py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shadow touch-btn">
+              <i class="fa-solid fa-check"></i> Enregistrer la modification de l'évolution
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-[11px] font-bold uppercase text-slate-500 block">Évolutions enregistrées (Modifier ou Supprimer)</span>
+            <div id="mgr-evolutions-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
       </section>
 
       <!-- VIEW 2: FORM, EVOLUTION & 3RD TAB -->
@@ -426,7 +469,13 @@
               <span id="display-patient-info" class="text-xs font-medium text-slate-500">Observation Clinique & Sémiologique</span>
             </div>
           </div>
-          <div class="flex gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="form-save-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+              Prêt
+            </span>
+            <button type="button" onclick="saveCurrentPatient(false)" class="px-3.5 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-xl text-xs font-bold flex items-center gap-1.5 touch-btn shadow">
+              <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+            </button>
             <button onclick="copyObservationForAI()" class="px-3 py-1.5 bg-indigo-600 text-white hover:bg-indigo-700 rounded-xl text-xs font-bold flex items-center gap-1.5 touch-btn shadow">
               <i class="fa-solid fa-robot"></i> 📋 Copier pour l'IA
             </button>
@@ -955,11 +1004,14 @@
               <textarea id="evo-presentation-text" rows="3" placeholder="Texte synthétique et rédigé de l'évolution du jour..." class="w-full p-2.5 border border-sky-200 rounded-xl bg-white font-mono text-xs"></textarea>
             </div>
 
-            <div class="flex gap-2 pt-2">
-              <button onclick="addEvolutionEntry()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="addEvolutionEntry()" class="flex-1 min-w-[160px] py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
                 <i class="fa-solid fa-plus-circle"></i> Enregistrer l'Évolution
               </button>
-              <button onclick="copyEvolutionForAI()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
+              <button type="button" onclick="saveCurrentPatient(false)" class="px-4 py-2.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
+                <i class="fa-solid fa-floppy-disk"></i> Enregistrer Dossier
+              </button>
+              <button onclick="copyEvolutionForAI()" class="flex-1 min-w-[160px] py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
                 <i class="fa-solid fa-robot"></i> 📋 Copier Évol. pour l'IA
               </button>
             </div>
@@ -1517,6 +1569,8 @@ function copyPresentationFull() {
       jumpToEditorTemplate, copyRoomObservationAtoZ,
       openGroupsModal, closeGroupsModal, handleCreateGroup,
       addBioTag, openRoomPresentation, openFreeBedPresentation, openRoomTodayEvolution,
+      openRecordsManager, closeRecordsManager, syncPatientToFirebase,
+      startEditEvolution, cancelEditEvolution, saveEditedEvolution, deleteEvolutionItem,
       refreshPresentationTab,
       refreshPresentationEvolutionPreview,
      renderEvolutionChronology,
@@ -2192,7 +2246,7 @@ function switchFormTab(tab) {
       switchFormTab('obs');
     }
 
-    async function saveCurrentPatient() {
+    async function saveCurrentPatient(stayInForm = false) {
       const nom = document.getElementById('field-nom').value.trim() || 'Patient';
       const prenom = document.getElementById('field-prenom').value.trim() || '';
       const motif = document.getElementById('field-motif').value.trim() || 'Sans motif';
@@ -2273,7 +2327,190 @@ function switchFormTab(tab) {
         showToast("Dossier enregistré en local !");
       }
 
-      switchView('list');
+      updateSaveStatusBadge(db && window.colRef && auth && auth.currentUser ? 'cloud' : 'local');
+      if (!stayInForm) {
+        switchView('list');
+      }
+    }
+
+    function updateSaveStatusBadge(mode) {
+      const badge = document.getElementById('form-save-status-badge');
+      if (!badge) return;
+      if (mode === 'cloud') {
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        badge.innerHTML = '<i class="fa-solid fa-cloud-check mr-1"></i> Enregistré Firebase';
+      } else if (mode === 'local') {
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+        badge.innerHTML = '<i class="fa-solid fa-hard-drive mr-1"></i> Enregistré Local';
+      } else {
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        badge.innerHTML = '<i class="fa-solid fa-pen mr-1"></i> Modifications non enregistrées';
+      }
+    }
+
+    let managedPatientId = null;
+    let editingEvoIndex = null;
+
+    function openRecordsManager(patientId, event) {
+      if (event) event.stopPropagation();
+      const p = (window.patients || []).find(x => x.id === patientId);
+      if (!p) return;
+      managedPatientId = p.id;
+      editingEvoIndex = null;
+      const panel = document.getElementById('records-manager-panel');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      document.getElementById('mgr-evo-edit-box')?.classList.add('hidden');
+
+      document.getElementById('mgr-patient-title').innerText = `${p.nom || 'Patient'} ${p.prenom || ''} ${p.age ? '(' + p.age + ')' : ''}`.trim();
+      const updatedLabel = p.updatedAt ? new Date(p.updatedAt).toLocaleString('fr-FR') : 'Date inconnue';
+      const locLabel = [p.salle, p.lit].filter(Boolean).join(' — ') || 'Sans lit';
+      document.getElementById('mgr-patient-meta').innerText = `${locLabel} · Mis à jour : ${updatedLabel} · ${p.motif || 'Sans motif'}`;
+
+      const editBtn = document.getElementById('mgr-edit-obs-btn');
+      if (editBtn) editBtn.onclick = () => loadPatientIntoForm(p.id);
+
+      const syncBtn = document.getElementById('mgr-sync-btn');
+      if (syncBtn) syncBtn.onclick = () => syncPatientToFirebase(p.id);
+
+      renderManagedEvolutions(p);
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeRecordsManager() {
+      managedPatientId = null;
+      editingEvoIndex = null;
+      document.getElementById('records-manager-panel')?.classList.add('hidden');
+      document.getElementById('mgr-evo-edit-box')?.classList.add('hidden');
+    }
+
+    async function syncPatientToFirebase(patientId) {
+      const p = (window.patients || []).find(x => x.id === patientId);
+      if (!p) return;
+      localStorage.setItem('medobs_patients_local', JSON.stringify(window.patients));
+      if (!db || !window.colRef) {
+        showToast("Sauvegardé en local (Firebase non configuré)");
+        return;
+      }
+      if (!auth || !auth.currentUser) {
+        alert("Connectez-vous à votre compte Firebase pour synchroniser vers le cloud.");
+        return;
+      }
+      try {
+        await setDoc(doc(db, "patients_medobs", p.id), p, { merge: true });
+        showToast("Dossier synchronisé avec Firebase !");
+      } catch (e) {
+        console.error("Erreur sync Firebase :", e);
+        alert("Erreur de synchronisation Firebase : " + (e.message || e.code));
+      }
+    }
+
+    function renderManagedEvolutions(p) {
+      const listEl = document.getElementById('mgr-evolutions-list');
+      if (!listEl) return;
+      const evos = p.evolutions || [];
+      if (evos.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-slate-400 italic p-3 bg-slate-50 rounded-xl border">Aucune évolution enregistrée pour ce patient.</div>`;
+        return;
+      }
+      listEl.innerHTML = evos.map((ev, idx) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-medical-700">${ev.jour || 'Évolution'}</span>
+              <span class="text-[10px] text-slate-500 ml-2">${ev.date || ''}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="startEditEvolution(${idx})" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg font-bold text-[11px]">
+                <i class="fa-solid fa-pen"></i> Modifier
+              </button>
+              <button type="button" onclick="deleteEvolutionItem(${idx})" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-lg font-bold text-[11px]">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+          ${ev.resume ? `<div><strong>Résumé :</strong> ${ev.resume}</div>` : ''}
+          ${ev.presentation ? `<div class="bg-white p-2 rounded-lg border text-slate-700 whitespace-pre-line font-mono text-[11px]">${ev.presentation}</div>` : ''}
+          ${ev.cat ? `<div class="text-slate-600"><strong>CAT :</strong> ${ev.cat}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function startEditEvolution(idx) {
+      const p = (window.patients || []).find(x => x.id === managedPatientId);
+      if (!p || !p.evolutions || !p.evolutions[idx]) return;
+      editingEvoIndex = idx;
+      const ev = p.evolutions[idx];
+      document.getElementById('mgr-edit-evo-jour').value = ev.jour || '';
+      document.getElementById('mgr-edit-evo-resume').value = ev.resume || '';
+      document.getElementById('mgr-edit-evo-pres').value = ev.presentation || '';
+      document.getElementById('mgr-edit-evo-cat').value = ev.cat || '';
+      document.getElementById('mgr-evo-edit-box').classList.remove('hidden');
+    }
+
+    function cancelEditEvolution() {
+      editingEvoIndex = null;
+      document.getElementById('mgr-evo-edit-box')?.classList.add('hidden');
+    }
+
+    async function saveEditedEvolution() {
+      if (!managedPatientId || editingEvoIndex === null) return;
+      const p = (window.patients || []).find(x => x.id === managedPatientId);
+      if (!p || !p.evolutions || !p.evolutions[editingEvoIndex]) return;
+
+      const now = new Date();
+      p.evolutions[editingEvoIndex] = {
+        ...p.evolutions[editingEvoIndex],
+        jour: document.getElementById('mgr-edit-evo-jour').value.trim() || p.evolutions[editingEvoIndex].jour,
+        resume: document.getElementById('mgr-edit-evo-resume').value.trim(),
+        presentation: document.getElementById('mgr-edit-evo-pres').value.trim(),
+        cat: document.getElementById('mgr-edit-evo-cat').value.trim(),
+        updatedAt: now.toISOString(),
+        validee: true
+      };
+      p.updatedAt = now.toISOString();
+
+      localStorage.setItem('medobs_patients_local', JSON.stringify(window.patients));
+      if (db && window.colRef && auth && auth.currentUser) {
+        try {
+          await setDoc(doc(db, "patients_medobs", p.id), { evolutions: p.evolutions, updatedAt: p.updatedAt }, { merge: true });
+          showToast("Évolution modifiée et enregistrée sur Firebase !");
+        } catch (e) {
+          alert("Modifié en local, mais erreur Firebase : " + (e.message || e.code));
+        }
+      } else {
+        showToast("Évolution modifiée en local !");
+      }
+
+      cancelEditEvolution();
+      renderManagedEvolutions(p);
+      renderRoomsView();
+      if (window.selectedRoomPatientId === p.id) selectRoomPatient(p.id);
+    }
+
+    async function deleteEvolutionItem(idx) {
+      if (!managedPatientId) return;
+      const p = (window.patients || []).find(x => x.id === managedPatientId);
+      if (!p || !p.evolutions || !p.evolutions[idx]) return;
+      if (!confirm("Supprimer cette évolution ?")) return;
+
+      p.evolutions.splice(idx, 1);
+      p.updatedAt = new Date().toISOString();
+      localStorage.setItem('medobs_patients_local', JSON.stringify(window.patients));
+
+      if (db && window.colRef && auth && auth.currentUser) {
+        try {
+          await setDoc(doc(db, "patients_medobs", p.id), { evolutions: p.evolutions, updatedAt: p.updatedAt }, { merge: true });
+        } catch (e) {
+          console.error("Erreur suppression évolution Firebase :", e);
+        }
+      }
+
+      renderManagedEvolutions(p);
+      renderRoomsView();
+      if (window.selectedRoomPatientId === p.id) selectRoomPatient(p.id);
+      showToast("Évolution supprimée");
+    }
     }
 
     function loadPatientIntoForm(patientId) {
@@ -2356,7 +2593,12 @@ function switchFormTab(tab) {
             <h4 class="font-bold text-slate-800 text-sm">${p.nom || 'Patient'} ${p.prenom || ''} (${p.age || '?'} ans)${p.salle || p.lit ? ` — <span class="text-medical-700">${p.salle || ''} ${p.lit || ''}</span>` : ''}</h4>
             <p class="text-xs text-slate-600 line-clamp-1">${p.motif || 'Sans motif'}</p>
           </div>
-          <button onclick="deletePatient('${p.id}', event)" class="p-2 text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can text-sm"></i></button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openRecordsManager('${p.id}', event)" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-bold">
+              <i class="fa-solid fa-sliders"></i> Gérer
+            </button>
+            <button onclick="deletePatient('${p.id}', event)" class="p-2 text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can text-sm"></i></button>
+          </div>
         </div>
       `).join('');
     }
