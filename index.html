@@ -61,18 +61,31 @@
         <p class="text-xs text-slate-500">Connectez-vous pour accéder à vos patients Firebase</p>
       </div>
 
-      <div class="space-y-3 text-left">
+      <div class="space-y-2.5 text-left">
         <div>
-          <label class="text-xs font-semibold text-slate-600">Email</label>
-          <input type="email" id="auth-email" placeholder="votre@email.com" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-medical-500 outline-none">
+          <label class="text-xs font-semibold text-slate-600">Numéro de matricule (identifiant principal)</label>
+          <input type="text" id="auth-matricule" placeholder="ex: MAT2026-042" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono uppercase focus:ring-2 focus:ring-medical-500 outline-none">
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-600">Mot de passe</label>
           <input type="password" id="auth-password" placeholder="••••••••" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-medical-500 outline-none">
         </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">E-mail de secours / relais de sécurité</label>
+          <input type="email" id="auth-email" placeholder="secours@email.com (récupération / secours)" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-medical-500 outline-none">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Nom / Identifiant clinique (optionnel)</label>
+          <input type="text" id="auth-display-name" placeholder="ex: Dr Rindratiana" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-medical-500 outline-none">
+        </div>
+        <label class="flex items-center gap-2 text-[11px] text-slate-600 pt-0.5 cursor-pointer">
+          <input type="checkbox" id="auth-force-device" class="rounded border-slate-300">
+          <span>Transférer la session sur cet appareil (déconnecte l'ancien appareil)</span>
+        </label>
       </div>
 
       <p id="auth-error" class="text-xs text-rose-600 font-semibold hidden"></p>
+      <p id="auth-info" class="text-xs text-emerald-700 font-semibold hidden"></p>
 
       <div class="flex gap-2 pt-2">
         <button onclick="handleLogin()" class="flex-1 py-2.5 bg-medical-600 text-white font-bold rounded-xl text-sm shadow hover:bg-medical-700 touch-btn">
@@ -82,9 +95,15 @@
           Créer un compte
         </button>
       </div>
-      <button onclick="bypassAuth()" class="w-full py-2 text-xs font-semibold text-slate-400 hover:text-slate-600 underline">
-        Continuer en mode local / hors-ligne
-      </button>
+
+      <div class="flex items-center justify-between pt-1 text-xs">
+        <button type="button" onclick="handlePasswordReset()" class="font-semibold text-medical-600 hover:text-medical-800 underline">
+          Mot de passe oublié ?
+        </button>
+        <button type="button" onclick="bypassAuth()" class="font-semibold text-slate-400 hover:text-slate-600 underline">
+          Mode local / hors-ligne
+        </button>
+      </div>
     </div>
   </div>
 
@@ -118,6 +137,10 @@
             <i class="fa-solid fa-folder-open text-sky-300"></i>
             <span class="hidden sm:inline">Dossiers</span>
             <span>(<span id="patient-count">0</span>)</span>
+          </button>
+          <button onclick="openAccountModal()" id="header-account-btn" class="px-2 py-1.5 bg-sky-800/80 hover:bg-sky-700 text-white rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition touch-btn" title="Gestion du compte">
+            <i class="fa-solid fa-user-doctor text-sky-200"></i>
+            <span id="header-account-label" class="max-w-[90px] sm:max-w-[140px] truncate">Compte</span>
           </button>
           <button onclick="handleLogout()" class="p-1.5 text-sky-200 hover:text-white transition" title="Se déconnecter">
             <i class="fa-solid fa-right-from-bracket text-sm"></i>
@@ -1178,8 +1201,8 @@
       <div class="space-y-2">
         <label class="font-semibold text-slate-600 block">Nom du groupe</label>
         <input type="text" id="new-group-name" placeholder="ex: Garde Psychiatrie Salle A" class="w-full p-2 border rounded-lg">
-        <label class="font-semibold text-slate-600 block">E-mails des membres (séparés par des virgules)</label>
-        <input type="text" id="new-group-emails" placeholder="collegue1@email.com, collegue2@email.com" class="w-full p-2 border rounded-lg">
+        <label class="font-semibold text-slate-600 block">Matricules ou e-mails de secours des membres (séparés par des virgules)</label>
+        <input type="text" id="new-group-emails" placeholder="MAT2026-001, MAT2026-002 ou collegue@email.com" class="w-full p-2 border rounded-lg">
         <button onclick="handleCreateGroup()" class="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold touch-btn">
           Créer le groupe
         </button>
@@ -1187,6 +1210,69 @@
       <div class="space-y-1.5 pt-2 border-t">
         <span class="font-bold text-slate-500 uppercase text-[10px]">Mes groupes</span>
         <div id="groups-list-box" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL GESTION DU COMPTE -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-user-gear text-medical-600"></i> Gestion du Compte & Session
+        </h3>
+        <button onclick="closeAccountModal()" class="text-slate-400 hover:text-slate-700 text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-500 uppercase text-[10px]">État de la session</span>
+          <span id="acc-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700">Local</span>
+        </div>
+        <div class="font-bold text-slate-800 text-sm" id="acc-display-name">Utilisateur local</div>
+        <div class="text-medical-700 font-mono text-[11px] font-bold" id="acc-matricule">Matricule : —</div>
+        <div class="text-slate-500 font-mono text-[11px]" id="acc-email">E-mail de secours : Non renseigné</div>
+        <div class="text-slate-400 font-mono text-[10px]" id="acc-device">Appareil actif : —</div>
+        <div class="text-slate-400 font-mono text-[10px]" id="acc-uid">UID : local_user</div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="font-semibold text-slate-600 block">Nom d'affichage / Identifiant clinique</label>
+        <input type="text" id="acc-edit-name" placeholder="ex: Dr Rindratiana" class="w-full p-2 border rounded-lg">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          <div>
+            <label class="font-semibold text-slate-600 block text-[11px]">Numéro de matricule</label>
+            <input type="text" id="acc-edit-matricule" placeholder="ex: MAT2026-042" class="w-full p-2 border rounded-lg font-mono uppercase">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-600 block text-[11px]">E-mail de secours</label>
+            <input type="email" id="acc-edit-email" placeholder="secours@email.com" class="w-full p-2 border rounded-lg">
+          </div>
+        </div>
+        <button type="button" onclick="saveAccountProfile()" class="w-full py-2 bg-medical-600 hover:bg-medical-700 text-white rounded-lg font-bold touch-btn">
+          Enregistrer les informations du compte
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="handlePasswordResetFromAccount()" class="py-2 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl font-bold flex items-center justify-center gap-1.5 touch-btn">
+          <i class="fa-solid fa-key"></i> Réinitialiser mot de passe
+        </button>
+        <button type="button" onclick="switchToLoginScreen()" class="py-2 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-xl font-bold flex items-center justify-center gap-1.5 touch-btn">
+          <i class="fa-solid fa-right-to-bracket"></i> Changer de compte
+        </button>
+      </div>
+
+      <div class="pt-2 border-t flex items-center justify-between gap-2">
+        <button type="button" onclick="exportLocalBackupJSON()" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold flex items-center gap-1.5 touch-btn">
+          <i class="fa-solid fa-download"></i> Sauvegarde JSON
+        </button>
+        <button type="button" onclick="closeAccountModal(); handleLogout();" class="py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold flex items-center gap-1.5 touch-btn">
+          <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
+        </button>
       </div>
     </div>
   </div>
@@ -1236,7 +1322,8 @@
       signInWithEmailAndPassword, 
       createUserWithEmailAndPassword, 
       signOut, 
-      onAuthStateChanged 
+      onAuthStateChanged,
+      sendPasswordResetEmail
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { 
       getFirestore, 
@@ -1578,7 +1665,14 @@ function copyPresentationFull() {
       jumpToTodayEvolution,
       extendEvolutionHistory,
       copyPresentationFull,
-      copyElementText 
+      copyElementText,
+      openAccountModal,
+      closeAccountModal,
+      switchToLoginScreen,
+      saveAccountProfile,
+      exportLocalBackupJSON,
+      handlePasswordReset,
+      handlePasswordResetFromAccount
      });
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -1594,6 +1688,7 @@ function copyPresentationFull() {
 }
       syncRoomsCatalogWithPatients();
       renderGroupOptions();
+      updateAccountHeaderUI();
       updatePatientCount();
       renderPatientsList();
       renderRoomsView();
@@ -1603,14 +1698,229 @@ function copyPresentationFull() {
     let unsubscribeShared = null;
     let unsubscribeGroups = null;
 
-    async function syncUserProfile(user) {
+    window.accountProfile = JSON.parse(localStorage.getItem('medobs_account_profile') || '{"displayName":"","matricule":"","backupEmail":"","mode":"local"}');
+
+    function normalizeMatricule(raw) {
+      return String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+    }
+
+    function getOrCreateDeviceId() {
+      let devId = localStorage.getItem('medobs_device_id');
+      if (!devId) {
+        devId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem('medobs_device_id', devId);
+      }
+      return devId;
+    }
+
+    function getCurrentAuthorLabel() {
+      const mat = normalizeMatricule(window.accountProfile?.matricule || '');
+      const name = (window.accountProfile?.displayName || '').trim();
+      const email = (auth && auth.currentUser && auth.currentUser.email) ? auth.currentUser.email : '';
+      if (name && mat) return `${name} (${mat})`;
+      if (mat) return mat;
+      if (name) return name;
+      if (email) return email;
+      return 'Utilisateur local';
+    }
+
+    function getActiveUserId() {
+      return (auth && auth.currentUser && auth.currentUser.uid) ? auth.currentUser.uid : 'local_user';
+    }
+
+    function buildAuthEmailFromInput(matriculeRaw, backupEmailRaw) {
+      const cleanEmail = String(backupEmailRaw || '').trim().toLowerCase();
+      if (cleanEmail && cleanEmail.includes('@') && !cleanEmail.endsWith('@medobs.local')) {
+        return cleanEmail;
+      }
+      const mat = normalizeMatricule(matriculeRaw);
+      if (!mat) return cleanEmail;
+      const slug = mat.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      return `${slug || 'user'}@medobs.local`;
+    }
+
+    function updateAccountHeaderUI(user = null) {
+      const labelEl = document.getElementById('header-account-label');
+      const activeUser = user || (auth && auth.currentUser ? auth.currentUser : null);
+      const savedName = (window.accountProfile && window.accountProfile.displayName) || '';
+      const savedMat = normalizeMatricule(window.accountProfile?.matricule || '');
+      if (activeUser) {
+        if (labelEl) labelEl.innerText = savedMat || savedName || activeUser.email || 'Compte';
+      } else {
+        if (labelEl) labelEl.innerText = savedMat || savedName || 'Mode Local';
+      }
+    }
+
+    function openAccountModal() {
+      const activeUser = (auth && auth.currentUser) ? auth.currentUser : null;
+      const savedName = (window.accountProfile && window.accountProfile.displayName) || '';
+      const savedMat = normalizeMatricule(window.accountProfile?.matricule || '');
+      const savedBackupEmail = (window.accountProfile && window.accountProfile.backupEmail) || '';
+      const devId = getOrCreateDeviceId();
+
+      const badge = document.getElementById('acc-mode-badge');
+      const nameEl = document.getElementById('acc-display-name');
+      const matEl = document.getElementById('acc-matricule');
+      const emailEl = document.getElementById('acc-email');
+      const devEl = document.getElementById('acc-device');
+      const uidEl = document.getElementById('acc-uid');
+
+      if (activeUser) {
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
+          badge.innerText = 'Firebase Connecté';
+        }
+        if (nameEl) nameEl.innerText = savedName || savedMat || (activeUser.email ? activeUser.email.split('@')[0] : 'Compte Firebase');
+        if (matEl) matEl.innerText = 'Matricule : ' + (savedMat || 'Non défini');
+        const realEmail = savedBackupEmail || (activeUser.email && !activeUser.email.endsWith('@medobs.local') ? activeUser.email : '');
+        if (emailEl) emailEl.innerText = 'E-mail de secours : ' + (realEmail || 'Non renseigné');
+        if (uidEl) uidEl.innerText = 'UID : ' + activeUser.uid;
+      } else {
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
+          badge.innerText = 'Mode Local / Hors-ligne';
+        }
+        if (nameEl) nameEl.innerText = savedName || 'Utilisateur local';
+        if (matEl) matEl.innerText = 'Matricule : ' + (savedMat || 'Non défini');
+        if (emailEl) emailEl.innerText = 'E-mail de secours : ' + (savedBackupEmail || 'Non renseigné');
+        if (uidEl) uidEl.innerText = 'UID : local_user';
+      }
+
+      if (devEl) devEl.innerText = 'Appareil actif (ID) : ' + devId;
+
+      const editName = document.getElementById('acc-edit-name');
+      const editMat = document.getElementById('acc-edit-matricule');
+      const editEmail = document.getElementById('acc-edit-email');
+      if (editName) editName.value = savedName;
+      if (editMat) editMat.value = savedMat;
+      if (editEmail) editEmail.value = savedBackupEmail;
+
+      document.getElementById('account-modal')?.classList.remove('hidden');
+    }
+
+    function closeAccountModal() {
+      document.getElementById('account-modal')?.classList.add('hidden');
+    }
+
+    function switchToLoginScreen() {
+      closeAccountModal();
+      document.getElementById('app-container')?.classList.add('hidden');
+      document.getElementById('auth-screen')?.classList.remove('hidden');
+    }
+
+    async function saveAccountProfile() {
+      const nameVal = (document.getElementById('acc-edit-name')?.value || '').trim();
+      const matVal = normalizeMatricule(document.getElementById('acc-edit-matricule')?.value || '');
+      const emailVal = (document.getElementById('acc-edit-email')?.value || '').trim().toLowerCase();
+
+      window.accountProfile = {
+        ...(window.accountProfile || {}),
+        displayName: nameVal,
+        matricule: matVal,
+        backupEmail: emailVal
+      };
+      localStorage.setItem('medobs_account_profile', JSON.stringify(window.accountProfile));
+      updateAccountHeaderUI();
+      openAccountModal();
+      const user = (auth && auth.currentUser) ? auth.currentUser : null;
+      if (user) await syncUserProfile(user, { forceDevice: true });
+      showToast("Profil et matricule enregistrés");
+    }
+
+    function exportLocalBackupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        accountProfile: window.accountProfile || {},
+        deviceId: getOrCreateDeviceId(),
+        patients: window.patients || [],
+        groups: window.groups || [],
+        roomsCatalog: window.roomsCatalog || []
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `medobs_sauvegarde_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Sauvegarde JSON téléchargée");
+    }
+
+    async function checkMatriculeUniqueness(matricule) {
+      if (!db || !matricule) return true;
+      try {
+        const snap = await getDocs(query(collection(db, "users"), where("matricule", "==", matricule)));
+        return snap.empty;
+      } catch (_) {
+        return true;
+      }
+    }
+
+    async function validateOrClaimSingleDevice(user, forceDevice = false) {
+      const devId = getOrCreateDeviceId();
+      const localLockKey = `medobs_active_device_${user.uid}`;
+      const localLockedDev = localStorage.getItem(localLockKey);
+
+      if (!db) {
+        if (localLockedDev && localLockedDev !== devId && !forceDevice) {
+          return {
+            ok: false,
+            reason: `Ce compte est déjà actif sur un autre appareil (${localLockedDev}). Cochez "Transférer la session sur cet appareil" pour basculer.`
+          };
+        }
+        localStorage.setItem(localLockKey, devId);
+        return { ok: true, devId };
+      }
+
+      try {
+        const snap = await getDocs(query(collection(db, "users"), where("uid", "==", user.uid)));
+        let existingDoc = null;
+        snap.forEach(d => { existingDoc = d.data(); });
+        const remoteDev = existingDoc?.activeDeviceId || '';
+        const lastSeen = existingDoc?.lastDevicePingAt ? new Date(existingDoc.lastDevicePingAt).getTime() : 0;
+        const isRecent = lastSeen > 0 && (Date.now() - lastSeen) < (15 * 60 * 1000);
+
+        if (remoteDev && remoteDev !== devId && isRecent && !forceDevice) {
+          return {
+            ok: false,
+            reason: "Compte déjà actif sur un autre appareil. Cochez 'Transférer la session sur cet appareil' pour prendre la main ici."
+          };
+        }
+        localStorage.setItem(localLockKey, devId);
+        return { ok: true, devId };
+      } catch (_) {
+        if (localLockedDev && localLockedDev !== devId && !forceDevice) {
+          return {
+            ok: false,
+            reason: "Ce compte est déjà lié à un autre appareil. Cochez 'Transférer la session sur cet appareil' pour basculer."
+          };
+        }
+        localStorage.setItem(localLockKey, devId);
+        return { ok: true, devId };
+      }
+    }
+
+    async function syncUserProfile(user, opts = {}) {
       if (!db || !user) return;
       try {
-        await setDoc(doc(db, "users", user.uid), {
+        const devId = getOrCreateDeviceId();
+        const savedMat = normalizeMatricule(window.accountProfile?.matricule || '');
+        const savedBackupEmail = (window.accountProfile?.backupEmail || '').trim().toLowerCase();
+        const displayName = (window.accountProfile && window.accountProfile.displayName) || savedMat || user.email?.split('@')[0] || '';
+        const payload = {
           uid: user.uid,
           email: (user.email || "").toLowerCase(),
+          backupEmail: savedBackupEmail || ((user.email && !user.email.endsWith('@medobs.local')) ? user.email.toLowerCase() : ''),
+          matricule: savedMat,
+          displayName,
+          activeDeviceId: devId,
+          lastDevicePingAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
-        }, { merge: true });
+        };
+        await setDoc(doc(db, "users", user.uid), payload, { merge: true });
+        if (opts.forceDevice) {
+          localStorage.setItem(`medobs_active_device_${user.uid}`, devId);
+        }
       } catch (_) {}
     }
 
@@ -1629,6 +1939,7 @@ function copyPresentationFull() {
 
     if (auth) {
       onAuthStateChanged(auth, async (user) => {
+        updateAccountHeaderUI(user);
         if (user) {
           const authScr = document.getElementById('auth-screen');
           const appCont = document.getElementById('app-container');
@@ -1677,50 +1988,195 @@ function copyPresentationFull() {
       });
     }
 
-    function bypassAuth() {
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-container').classList.remove('hidden');
-      switchView('rooms');
-      showToast("Accès direct aux dossiers activé");
-    }
-
-    async function handleLogin() {
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
+    function setAuthFeedback(errMsg = '', infoMsg = '') {
       const errorEl = document.getElementById('auth-error');
-      errorEl.classList.add('hidden');
-
-      try {
-        if (!auth) throw new Error("Auth non dispo");
-        await signInWithEmailAndPassword(auth, email, password);
-        bypassAuth();
-      } catch (err) {
-        errorEl.innerText = "Connexion impossible, mode local activé";
-        errorEl.classList.remove('hidden');
-        setTimeout(bypassAuth, 1000);
+      const infoEl = document.getElementById('auth-info');
+      if (errorEl) {
+        errorEl.innerText = errMsg || '';
+        errorEl.classList.toggle('hidden', !errMsg);
+      }
+      if (infoEl) {
+        infoEl.innerText = infoMsg || '';
+        infoEl.classList.toggle('hidden', !infoMsg);
       }
     }
 
-    async function handleSignUp() {
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const errorEl = document.getElementById('auth-error');
-      errorEl.classList.add('hidden');
+    function captureAuthInputs() {
+      const nameVal = (document.getElementById('auth-display-name')?.value || '').trim();
+      const matVal = normalizeMatricule(document.getElementById('auth-matricule')?.value || '');
+      const emailVal = (document.getElementById('auth-email')?.value || '').trim().toLowerCase();
+      window.accountProfile = {
+        ...(window.accountProfile || {}),
+        displayName: nameVal || (window.accountProfile?.displayName || ''),
+        matricule: matVal || (window.accountProfile?.matricule || ''),
+        backupEmail: emailVal || (window.accountProfile?.backupEmail || '')
+      };
+      localStorage.setItem('medobs_account_profile', JSON.stringify(window.accountProfile));
+      return { nameVal, matVal, emailVal };
+    }
 
-      if (password.length < 6) {
-        errorEl.innerText = "Le mot de passe doit contenir au moins 6 caractères";
-        errorEl.classList.remove('hidden');
+    function bypassAuth() {
+      captureAuthInputs();
+      window.accountProfile = { ...(window.accountProfile || {}), mode: 'local' };
+      localStorage.setItem('medobs_account_profile', JSON.stringify(window.accountProfile));
+      getOrCreateDeviceId();
+      updateAccountHeaderUI(null);
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-container').classList.remove('hidden');
+      switchView('rooms');
+      showToast("Mode local / hors-ligne activé");
+    }
+
+    async function resolveLoginEmail(matVal, emailVal) {
+      if (matVal && db) {
+        try {
+          const snap = await getDocs(query(collection(db, "users"), where("matricule", "==", matVal)));
+          let foundEmail = '';
+          snap.forEach(d => {
+            const data = d.data();
+            if (data?.email) foundEmail = data.email;
+            else if (data?.backupEmail) foundEmail = data.backupEmail;
+          });
+          if (foundEmail) return foundEmail;
+        } catch (_) {}
+      }
+      return buildAuthEmailFromInput(matVal, emailVal);
+    }
+
+    async function handleLogin() {
+      const { matVal, emailVal } = captureAuthInputs();
+      const password = document.getElementById('auth-password').value;
+      const forceDevice = !!document.getElementById('auth-force-device')?.checked;
+      setAuthFeedback('', '');
+
+      if (!matVal && !emailVal) {
+        setAuthFeedback("Veuillez saisir votre numéro de matricule (ou votre e-mail de secours).");
+        return;
+      }
+      if (!password) {
+        setAuthFeedback("Veuillez saisir votre mot de passe.");
         return;
       }
 
       try {
-        if (!auth) throw new Error("Auth non dispo");
-        await createUserWithEmailAndPassword(auth, email, password);
-        bypassAuth();
+        if (!auth) throw new Error("Firebase Auth indisponible");
+        const loginEmail = await resolveLoginEmail(matVal, emailVal);
+        const cred = await signInWithEmailAndPassword(auth, loginEmail, password);
+        const devCheck = await validateOrClaimSingleDevice(cred.user, forceDevice);
+        if (!devCheck.ok) {
+          await signOut(auth);
+          setAuthFeedback(devCheck.reason);
+          return;
+        }
+        await syncUserProfile(cred.user, { forceDevice: true });
+        updateAccountHeaderUI(cred.user);
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app-container').classList.remove('hidden');
+        switchView('rooms');
+        showToast("Connecté (" + (matVal || cred.user.email) + ")");
       } catch (err) {
-        errorEl.innerText = "Création impossible, mode local activé";
-        errorEl.classList.remove('hidden');
-        setTimeout(bypassAuth, 1000);
+        const code = err?.code || '';
+        let msg = err?.message || "Connexion impossible.";
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+          msg = "Matricule / e-mail ou mot de passe incorrect.";
+        } else if (code === 'auth/invalid-email') {
+          msg = "Format d'identifiant ou d'e-mail invalide.";
+        } else if (code === 'auth/network-request-failed') {
+          msg = "Pas de réseau : vous pouvez utiliser le 'Mode local / hors-ligne'.";
+        }
+        setAuthFeedback(msg);
+      }
+    }
+
+    async function handleSignUp() {
+      const { matVal, emailVal } = captureAuthInputs();
+      const password = document.getElementById('auth-password').value;
+      setAuthFeedback('', '');
+
+      if (!matVal && !emailVal) {
+        setAuthFeedback("Saisissez un numéro de matricule (et/ou un e-mail de secours).");
+        return;
+      }
+      if (password.length < 6) {
+        setAuthFeedback("Le mot de passe doit contenir au moins 6 caractères.");
+        return;
+      }
+
+      try {
+        if (!auth) throw new Error("Firebase Auth indisponible");
+        if (matVal) {
+          const isUnique = await checkMatriculeUniqueness(matVal);
+          if (!isUnique) {
+            setAuthFeedback(`Le matricule ${matVal} est déjà utilisé par un autre compte.`);
+            return;
+          }
+        }
+        const authEmail = buildAuthEmailFromInput(matVal, emailVal);
+        const cred = await createUserWithEmailAndPassword(auth, authEmail, password);
+        getOrCreateDeviceId();
+        await syncUserProfile(cred.user, { forceDevice: true });
+        updateAccountHeaderUI(cred.user);
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app-container').classList.remove('hidden');
+        switchView('rooms');
+        showToast("Compte créé sur cet appareil !");
+      } catch (err) {
+        const code = err?.code || '';
+        let msg = err?.message || "Création de compte impossible.";
+        if (code === 'auth/email-already-in-use') {
+          msg = "Ce matricule ou cet e-mail est déjà utilisé. Cliquez sur 'Se connecter'.";
+        } else if (code === 'auth/invalid-email') {
+          msg = "Adresse e-mail de secours invalide.";
+        } else if (code === 'auth/network-request-failed') {
+          msg = "Pas de réseau : utilisez le 'Mode local / hors-ligne'.";
+        }
+        setAuthFeedback(msg);
+      }
+    }
+
+    async function handlePasswordReset() {
+      const { matVal, emailVal } = captureAuthInputs();
+      setAuthFeedback('', '');
+      let targetEmail = emailVal;
+      if (!targetEmail && matVal && db) {
+        try {
+          const snap = await getDocs(query(collection(db, "users"), where("matricule", "==", matVal)));
+          snap.forEach(d => {
+            const data = d.data();
+            if (data?.backupEmail) targetEmail = data.backupEmail;
+            else if (data?.email && !data.email.endsWith('@medobs.local')) targetEmail = data.email;
+          });
+        } catch (_) {}
+      }
+      if (!targetEmail || targetEmail.endsWith('@medobs.local')) {
+        setAuthFeedback("Saisissez votre adresse e-mail de secours pour recevoir le lien de réinitialisation.");
+        return;
+      }
+      try {
+        if (!auth) throw new Error("Firebase Auth indisponible");
+        await sendPasswordResetEmail(auth, targetEmail);
+        setAuthFeedback('', "E-mail de réinitialisation envoyé à " + targetEmail);
+      } catch (err) {
+        setAuthFeedback(err?.message || "Impossible d'envoyer l'e-mail de réinitialisation.");
+      }
+    }
+
+    async function handlePasswordResetFromAccount() {
+      const savedBackup = (window.accountProfile?.backupEmail || '').trim();
+      const userEmail = (auth && auth.currentUser && auth.currentUser.email && !auth.currentUser.email.endsWith('@medobs.local'))
+        ? auth.currentUser.email
+        : '';
+      const email = savedBackup || userEmail;
+      if (!email) {
+        switchToLoginScreen();
+        setAuthFeedback("Renseignez un e-mail de secours puis cliquez sur 'Mot de passe oublié ?'.");
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast("Lien de réinitialisation envoyé à " + email);
+      } catch (err) {
+        alert("Erreur : " + (err?.message || err));
       }
     }
 
@@ -1729,6 +2185,8 @@ function copyPresentationFull() {
       unsubscribeOwn = null;
       unsubscribeShared = null;
       unsubscribeGroups = null;
+      const uid = auth?.currentUser?.uid;
+      if (uid) localStorage.removeItem(`medobs_active_device_${uid}`);
       if (auth) try { await signOut(auth); } catch (_) {}
       document.getElementById('app-container').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
@@ -2551,6 +3009,12 @@ function switchFormTab(tab) {
 
     async function deletePatient(patientId, event) {
       event.stopPropagation();
+      const target = (window.patients || []).find(p => p.id === patientId);
+      const actorId = getActiveUserId();
+      if (target && target.ownerId && target.ownerId !== 'local_user' && actorId !== 'local_user' && target.ownerId !== actorId) {
+        alert("Suppression réservée au créateur du dossier.");
+        return;
+      }
       if (confirm("Supprimer ce dossier ?")) {
         try {
           if (db) await deleteDoc(doc(db, "patients_medobs", patientId));
@@ -2715,6 +3179,8 @@ function switchFormTab(tab) {
       const entry = {
         dateISO: now.toISOString(),
         date: now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        author: getCurrentAuthorLabel(),
+        authorId: getActiveUserId(),
         jour,
         resume,
         presentation,
@@ -3196,13 +3662,21 @@ function switchFormTab(tab) {
       }
       const user = (auth && auth.currentUser) ? auth.currentUser : null;
       const memberIds = new Set([user ? user.uid : 'local_user']);
-      const emails = rawEmails.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+      const identifiers = rawEmails.split(',').map(s => s.trim()).filter(Boolean);
 
       if (db && user) {
-        for (const email of emails) {
+        for (const rawId of identifiers) {
+          const lower = rawId.toLowerCase();
+          const mat = normalizeMatricule(rawId);
           try {
-            const snap = await getDocs(query(collection(db, "users"), where("email", "==", email)));
-            snap.forEach(d => memberIds.add(d.id));
+            if (mat) {
+              const snapMat = await getDocs(query(collection(db, "users"), where("matricule", "==", mat)));
+              snapMat.forEach(d => memberIds.add(d.id));
+            }
+            const snapMail = await getDocs(query(collection(db, "users"), where("email", "==", lower)));
+            snapMail.forEach(d => memberIds.add(d.id));
+            const snapBackup = await getDocs(query(collection(db, "users"), where("backupEmail", "==", lower)));
+            snapBackup.forEach(d => memberIds.add(d.id));
           } catch (_) {}
         }
       }
@@ -3237,6 +3711,8 @@ function switchFormTab(tab) {
       const evoData = {
         dateISO: now.toISOString(),
         date: now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'}),
+        author: getCurrentAuthorLabel(),
+        authorId: getActiveUserId(),
         jour: document.getElementById('evo-jour-tag').value.trim() || "J2 d'hospitalisation",
         resume: document.getElementById('evo-resume-text').value.trim(),
         presentation: document.getElementById('evo-presentation-text').value.trim(),
