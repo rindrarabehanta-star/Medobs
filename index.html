@@ -566,11 +566,11 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  <button type="button" onclick="jumpToEditorTemplate('evo', true)" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Modifier l'Évolution (Template + IA)
+                  <button type="button" onclick="goToEvolutionEntryForSelectedBed()" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Saisir l'Évolution
                   </button>
-                  <button type="button" onclick="jumpToEditorTemplate('obs', true)" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
-                    <i class="fa-solid fa-file-pen"></i> Modifier l'Observation (Template + IA)
+                  <button type="button" onclick="jumpToEditorTemplate('obs', false)" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
+                    <i class="fa-solid fa-file-pen"></i> Ouvrir l'Observation
                   </button>
                   <button type="button" onclick="openRoomPresentation()" class="py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
                     <i class="fa-solid fa-file-lines"></i> Voir la Présentation
@@ -578,21 +578,23 @@
                 </div>
               </div>
 
-              <!-- Deux sous-blocs : Évolution rétrograde + Observation A à Z -->
+              <!-- Deux sous-blocs : Lien direct saisie d'évolution + historique lecture seule & Observation A à Z -->
               <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-                <div class="xl:col-span-7 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                  <h4 class="text-xs font-bold uppercase tracking-wider text-medical-700 flex items-center gap-1.5">
-                    <i class="fa-solid fa-calendar-day"></i> Rédaction Évolution du Jour & Rétrograde
-                  </h4>
-                  <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2 text-xs">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <input type="text" id="room-evo-jour" placeholder="Jour (ex: J3 d'hospitalisation)" class="p-2 bg-white border rounded-lg font-semibold">
-                      <input type="text" id="room-evo-resume" placeholder="Résumé du jour" class="p-2 bg-white border rounded-lg">
-                    </div>
-                    <textarea id="room-evo-presentation" rows="3" placeholder="Rédaction de l'évolution du jour..." class="w-full p-2 bg-white border rounded-lg"></textarea>
-                    <input type="text" id="room-evo-cat" placeholder="Conduite à tenir (CAT)" class="w-full p-2 bg-white border rounded-lg">
-                    <button onclick="validateRoomEvolutionToday()" class="w-full py-2.5 bg-sky-700 hover:bg-sky-800 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
-                      <i class="fa-solid fa-circle-check"></i> Valider l'évolution du jour
+                <div class="xl:col-span-6 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                  <div class="flex items-center justify-between gap-2 border-b pb-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-medical-700 flex items-center gap-1.5">
+                      <i class="fa-solid fa-clock-rotate-left"></i> Suivi des Évolutions (Lecture seule)
+                    </h4>
+                    <a href="#tab-content-evo" onclick="event.preventDefault(); goToEvolutionEntryForSelectedBed();" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline flex items-center gap-1">
+                      <span>Aller à la saisie d'évolution</span>
+                      <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </a>
+                  </div>
+
+                  <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-slate-700 font-medium">La rédaction et la modification des évolutions se font dans l'onglet dédié.</span>
+                    <button type="button" onclick="goToEvolutionEntryForSelectedBed()" class="shrink-0 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold shadow touch-btn">
+                      Saisir évolution
                     </button>
                   </div>
 
@@ -602,14 +604,19 @@
                   </div>
                 </div>
 
-                <div class="xl:col-span-5 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-                  <div class="flex items-center justify-between">
+                <div class="xl:col-span-6 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                  <div class="flex items-center justify-between gap-1.5">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                       <i class="fa-solid fa-file-lines text-emerald-600"></i> Observation Médicale (A → Z)
                     </h4>
-                    <button onclick="copyRoomObservationAtoZ()" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">
-                      Copier
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="exportRoomObservationWord()" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold">
+                        <i class="fa-solid fa-file-word"></i> Word
+                      </button>
+                      <button type="button" onclick="copyRoomObservationAtoZ()" class="text-[11px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">
+                        Copier
+                      </button>
+                    </div>
                   </div>
                   <pre id="room-full-obs-text" class="whitespace-pre-wrap font-mono text-[11px] leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200 max-h-[460px] overflow-y-auto text-slate-800"></pre>
                 </div>
@@ -1278,6 +1285,13 @@
       </button>
       <button
         type="button"
+        onclick="exportToWordDocx()"
+        class="pres-btn text-xs px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer"
+      >
+        Word
+      </button>
+      <button
+        type="button"
         onclick="copyPresentationFull()"
         class="pres-btn-primary text-xs px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer"
       >
@@ -1463,8 +1477,7 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="handlePasswordResetFromAccount,
-      toggleThemeMode()" class="py-2 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl font-bold flex items-center justify-center gap-1.5 touch-btn">
+        <button type="button" onclick="handlePasswordResetFromAccount()" class="py-2 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl font-bold flex items-center justify-center gap-1.5 touch-btn">
           <i class="fa-solid fa-key"></i> Réinitialiser mot de passe
         </button>
         <button type="button" onclick="switchToLoginScreen()" class="py-2 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-xl font-bold flex items-center justify-center gap-1.5 touch-btn">
@@ -1848,6 +1861,7 @@ function copyPresentationFull() {
     function applyThemeMode(mode) {
       const isDark = mode === 'dark';
       document.documentElement.classList.toggle('dark-theme', isDark);
+      document.body.classList.toggle('dark-theme', isDark);
       const icon = document.getElementById('header-theme-icon');
       const label = document.getElementById('header-theme-label');
       if (icon) {
@@ -1858,12 +1872,14 @@ function copyPresentationFull() {
       }
     }
 
-    function toggleThemeMode() {
+    function toggleThemeMode(e) {
+      if (e && e.preventDefault) e.preventDefault();
       const next = document.documentElement.classList.contains('dark-theme') ? 'light' : 'dark';
       localStorage.setItem(THEME_STORAGE_KEY, next);
       applyThemeMode(next);
-      showToast(next === 'dark' ? 'Mode Obsidian activé' : 'Mode Tactile Bento activé');
+      showToast(next === 'dark' ? 'Mode Obsidian (sombre) activé' : 'Mode Tactile Bento (clair) activé');
     }
+    window.toggleThemeMode = toggleThemeMode;
 
     function updateTourProgress(doneCount, totalCount) {
       const bar = document.getElementById('rooms-progress-bar');
@@ -1898,7 +1914,7 @@ function copyPresentationFull() {
       generateEvolutionText, generateEvolutionWithAI,
       toggleToxDetails, checkToxNone, checkPsyNone, checkMedNone,
       toggleGynecoBlock, addGynecoTag,
-      generateStaffReport, addTag, exportToWordDocx,
+      generateStaffReport, addTag, exportToWordDocx, exportRoomObservationWord, goToEvolutionEntryForSelectedBed,
       setRoomFilter, renderRoomsView, selectRoomPatient, selectBedSlot,
       createRoomFromUI, addBedToRoomFromUI, addQuickNumberedBeds,
       deleteRoomFromUI, deleteBedFromRoom, saveBedDraftPatient,
@@ -2817,47 +2833,110 @@ RÈGLES ABSOLUES À RESPECTER :
       }
     }
 
-    async function exportToWordDocx() {
-      if (!document.getElementById('field-obs-medicale').value.trim()) {
-        generateObservationText();
-      }
-      const nom = document.getElementById('field-nom').value || 'Patient';
-      const prenom = document.getElementById('field-prenom').value || '';
-      const obsContent = document.getElementById('field-obs-medicale').value;
-
-      if (!window.docx) {
-        alert("La bibliothèque d'exportation Word n'est pas chargée.");
+    function triggerBlobDownload(blob, filename) {
+      if (typeof window.saveAs === 'function') {
+        window.saveAs(blob, filename);
         return;
       }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 200);
+    }
 
-      try {
-        const { Document, Packer, Paragraph, HeadingLevel, AlignmentType } = window.docx;
-        const lines = obsContent.split('\n');
-        const children = [
-          new Paragraph({
-            text: "OBSERVATION CLINIQUE EN PSYCHIATRIE",
-            heading: HeadingLevel.TITLE,
-            alignment: AlignmentType.CENTER,
-            spacing: { after: 300 }
-          })
-        ];
-
-        for (let line of lines) {
-          if (line.match(/^[0-9]+\./)) {
-            children.push(new Paragraph({ text: line, heading: HeadingLevel.HEADING_1, spacing: { before: 200, after: 100 } }));
-          } else {
-            children.push(new Paragraph({ text: line, spacing: { after: 100 } }));
+    function exportWordHtmlFallback(title, content, filenameBase) {
+      const escaped = String(content || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .split('\n')
+        .map(line => {
+          const t = line.trim();
+          if (!t) return '<p style="margin:4px 0;">&nbsp;</p>';
+          if (/^(Identité|Motif d'hospitalisation|ATCD|Biographie|Histoire de la maladie|Examen psychiatrique|Examen physique|Conclusion)\s*:?$/i.test(t)) {
+            return `<h2 style="color:#0369a1;font-size:13pt;margin:14px 0 6px 0;border-bottom:1px solid #cbd5e1;padding-bottom:2px;">${t}</h2>`;
           }
-        }
+          return `<p style="margin:3px 0;font-size:11pt;line-height:1.45;">${line}</p>`;
+        })
+        .join('');
 
-        const doc = new Document({ sections: [{ properties: {}, children: children }] });
-        const blob = await Packer.toBlob(doc);
-        saveAs(blob, `Observation_${nom}_${prenom}.docx`);
-        showToast("Fichier Word (.docx) téléchargé avec succès !");
-      } catch (err) {
-        console.error(err);
-        alert("Erreur lors de l'export Word : " + err.message);
+      const wordHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${title}</title></head>
+<body style="font-family:Calibri,Arial,sans-serif;color:#0f172a;margin:2cm;">
+  <h1 style="text-align:center;color:#0c4a6e;font-size:16pt;margin-bottom:18px;">${title}</h1>
+  ${escaped}
+</body>
+</html>`;
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      triggerBlobDownload(blob, `${filenameBase}.doc`);
+    }
+
+    async function exportToWordDocx(customObsText = null, customPatient = null) {
+      let obsContent = customObsText;
+      let nom = customPatient?.nom || '';
+      let prenom = customPatient?.prenom || '';
+
+      if (!obsContent) {
+        const obsField = document.getElementById('field-obs-medicale');
+        if (obsField && !obsField.value.trim()) {
+          generateObservationText();
+        }
+        obsContent = obsField ? obsField.value : '';
+        nom = document.getElementById('field-nom')?.value || 'Patient';
+        prenom = document.getElementById('field-prenom')?.value || '';
       }
+
+      const safeBase = `Observation_${(nom || 'Patient').replace(/\s+/g, '_')}_${(prenom || '').replace(/\s+/g, '_')}`.replace(/_+$/, '');
+
+      if (window.docx && window.docx.Document && window.docx.Packer) {
+        try {
+          const { Document, Packer, Paragraph, HeadingLevel, AlignmentType } = window.docx;
+          const lines = String(obsContent || '').split('\n');
+          const children = [
+            new Paragraph({
+              text: "OBSERVATION CLINIQUE EN PSYCHIATRIE",
+              heading: HeadingLevel.TITLE,
+              alignment: AlignmentType.CENTER,
+              spacing: { after: 300 }
+            })
+          ];
+
+          for (const line of lines) {
+            if (/^(Identité|Motif d'hospitalisation|ATCD|Biographie|Histoire de la maladie|Examen psychiatrique|Examen physique|Conclusion)\s*:?$/i.test(line.trim())) {
+              children.push(new Paragraph({ text: line, heading: HeadingLevel.HEADING_1, spacing: { before: 220, after: 90 } }));
+            } else {
+              children.push(new Paragraph({ text: line, spacing: { after: 80 } }));
+            }
+          }
+
+          const docObj = new Document({ sections: [{ properties: {}, children }] });
+          const blob = await Packer.toBlob(docObj);
+          triggerBlobDownload(blob, `${safeBase}.docx`);
+          showToast("Fichier Word (.docx) téléchargé !");
+          return;
+        } catch (err) {
+          console.warn("Bascule export Word compatible :", err);
+        }
+      }
+
+      exportWordHtmlFallback("OBSERVATION CLINIQUE EN PSYCHIATRIE", obsContent, safeBase);
+      showToast("Fichier Word (.doc) téléchargé !");
+    }
+
+    function exportRoomObservationWord() {
+      const p = window.patients.find(x => x.id === window.selectedRoomPatientId);
+      const txt = document.getElementById('room-full-obs-text')?.innerText || '';
+      if (!txt.trim()) return;
+      exportToWordDocx(txt, p || { nom: 'Patient', prenom: '' });
     }
 
     function generateEvolutionText() {
@@ -3361,15 +3440,9 @@ function switchFormTab(tab) {
       document.getElementById('room-ws-lit').value = p.lit || '';
 
       const statusBadge = document.getElementById('room-ws-status');
-      statusBadge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800 cursor-pointer hover:bg-amber-200'}`;
-      statusBadge.innerText = done ? 'Évolution du jour validée' : "Rédiger l'évolution";
-      statusBadge.onclick = done ? null : () => {
-        const input = document.getElementById('room-evo-jour');
-        if (input) {
-          input.focus();
-          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      };
+      statusBadge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800 cursor-pointer hover:bg-amber-200 underline'}`;
+      statusBadge.innerText = done ? 'Évolution du jour validée' : "→ Saisir l'évolution";
+      statusBadge.onclick = () => goToEvolutionEntryForSelectedBed();
 
       const sortedEvos = [...(p.evolutions || [])].sort((a, b) =>
         String(b.dateISO || b.date || '').localeCompare(String(a.dateISO || a.date || ''))
@@ -3485,16 +3558,26 @@ function switchFormTab(tab) {
       switchFormTab('presentation');
     }
 
+    function goToEvolutionEntryForSelectedBed() {
+      if (!window.selectedRoomPatientId) return;
+      loadPatientIntoForm(window.selectedRoomPatientId);
+      switchFormTab('evo');
+      setTimeout(() => {
+        const input = document.getElementById('evo-jour-tag');
+        if (input) {
+          input.focus();
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 60);
+    }
+
     function openRoomTodayEvolution(patientId) {
       const p = window.patients.find(x => x.id === patientId);
       if (!p) return;
-      if (p.salle && p.lit) {
-        selectBedSlot(p.salle, p.lit);
-      } else {
-        selectRoomPatient(p.id);
-      }
+      loadPatientIntoForm(p.id);
+      switchFormTab('evo');
       setTimeout(() => {
-        const input = document.getElementById('room-evo-jour');
+        const input = document.getElementById('evo-jour-tag');
         if (input) {
           input.focus();
           input.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3686,9 +3769,9 @@ function switchFormTab(tab) {
               <div onclick="selectBedSlot('${roomName.replace(/'/g, "\\'")}', '${bedName.replace(/'/g, "\\'")}')" class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer touch-btn ${isSelected ? 'border-medical-600 bg-sky-50' : 'border-slate-200 bg-slate-50/70 hover:border-sky-300'}">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-xs font-extrabold text-slate-800"><i class="fa-solid fa-bed text-medical-600 mr-1"></i>${bedName}</span>
-                  <span onclick="event.stopPropagation(); openRoomTodayEvolution('${occupant.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">
-                    ${done ? '✓ Validée' : "✎ Rédiger l'évolution"}
-                  </span>
+                  <a href="#tab-content-evo" onclick="event.preventDefault(); event.stopPropagation(); openRoomTodayEvolution('${occupant.id}');" class="text-[10px] font-bold px-2 py-0.5 rounded-full cursor-pointer ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800 hover:bg-amber-200 underline'}">
+                    ${done ? '✓ Validée' : "→ Saisir l'évolution"}
+                  </a>
                 </div>
                 <div class="text-xs font-semibold text-slate-900 mt-1">${occupant.nom || 'Patient'} ${occupant.prenom || ''}</div>
                 <div class="text-[11px] text-slate-500 truncate">${occupant.motif || 'Sans motif'}</div>
