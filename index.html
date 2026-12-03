@@ -564,7 +564,7 @@
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
                   <button type="button" onclick="goToEvolutionEntryForSelectedBed()" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Saisir l'Évolution
                   </button>
@@ -573,6 +573,9 @@
                   </button>
                   <button type="button" onclick="openRoomPresentation()" class="py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
                     <i class="fa-solid fa-file-lines"></i> Voir la Présentation
+                  </button>
+                  <button type="button" onclick="exportBackupJson()" class="py-2.5 px-3 bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
+                    <i class="fa-solid fa-download"></i> Sauvegarde JSON
                   </button>
                 </div>
               </div>
@@ -1242,6 +1245,9 @@
               <button onclick="addEvolutionEntry()" class="flex-1 min-w-[160px] py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
                 <i class="fa-solid fa-plus-circle"></i> Enregistrer l'Évolution
               </button>
+              <button type="button" onclick="clearEvolutionDraftFields()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 touch-btn">
+                <i class="fa-solid fa-rotate-left"></i> Vider brouillon
+              </button>
               <button type="button" onclick="saveCurrentPatient(false)" class="px-4 py-2.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
                 <i class="fa-solid fa-floppy-disk"></i> Enregistrer Dossier
               </button>
@@ -1902,7 +1908,7 @@
       return String(str || "")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "");
+        .replace(/[\u0300-\u036f]/g, "");
     }
 
     function selectRelevantCourseKnowledge(formData, maxCards = 4) {
@@ -3157,29 +3163,24 @@ Sois précis, structuré et concis :
         `Motif d'hospitalisation : ${p.motif || "Non précisé"}.`,
         ``,
         `II. ANTÉCÉDENTS`,
-        atcdLines.length ? atcdLines.join("
-") : "- Non renseignés.",
+        atcdLines.length ? atcdLines.join("\n") : "- Non renseignés.",
         ``,
         `III. BIOGRAPHIE`,
-        bioLines.length ? bioLines.join("
-") : "- Non renseignée.",
+        bioLines.length ? bioLines.join("\n") : "- Non renseignée.",
         ``,
         `IV. HISTOIRE DE LA MALADIE`,
         p.hdm || "Non renseignée.",
         ``,
         `V. EXAMEN PHYSIQUE & NEUROLOGIQUE`,
-        phyLines.length ? phyLines.join("
-") : "- Non renseigné.",
+        phyLines.length ? phyLines.join("\n") : "- Non renseigné.",
         ``,
         `VI. EXAMEN PSYCHIATRIQUE`,
-        psyLines.length ? psyLines.join("
-") : "- Non renseigné.",
+        psyLines.length ? psyLines.join("\n") : "- Non renseigné.",
         ``,
         `VII. ORIENTATION SYNDROMIQUE & CONDUITE À TENIR`,
         `Fiches de référence mobilisées : ${courseHint}.`,
         `Traitement / CAT : ${p.traitement || "À préciser."}`
-      ].filter(line => line !== undefined).join("
-");
+      ].filter(line => line !== undefined).join("\n");
     }
 
     function generateObservationText() {
@@ -3195,11 +3196,8 @@ Sois précis, structuré et concis :
       const selected = selectRelevantCourseKnowledge(formData, 4);
       if (!selected.length) return "";
       return selected
-        .map(card => `--- FICHE DE COURS : ${card.titre} ---
-${card.contenu}`)
-        .join("
-
-");
+        .map(card => `--- FICHE DE COURS : ${card.titre} ---\n${card.contenu}`)
+        .join("\n\n");
     }
 
     async function callSelectedAIProvider(systemPrompt, userPrompt) {
@@ -3266,8 +3264,7 @@ ${card.contenu}`)
         "",
         "=== RÉFÉRENTIEL DE COURS PERTINENT ===",
         courseContext
-      ].join("
-");
+      ].join("\n");
 
       try {
         showToast("Génération IA en cours...");
@@ -3297,8 +3294,7 @@ ${card.contenu}`)
         "",
         "=== RÉFÉRENTIEL DE COURS PERTINENT ===",
         courseContext
-      ].join("
-");
+      ].join("\n");
 
       try {
         showToast("Rédaction IA de l'évolution...");
@@ -3321,8 +3317,7 @@ ${card.contenu}`)
 
       if (window.docx && window.saveAs) {
         const { Document, Packer, Paragraph, TextRun } = window.docx;
-        const paragraphs = text.split("
-").map(line =>
+        const paragraphs = text.split("\n").map(line =>
           new Paragraph({
             children: [new TextRun({ text: line, font: "Calibri", size: 22 })],
             spacing: { after: 100 }
@@ -3359,19 +3354,19 @@ ${card.contenu}`)
       const cat = (document.getElementById("evo-cat-text")?.value || "").trim();
 
       const lines = [
-        jour ? `[${jour}] ${resume || ""}`.trim() : resume,
-        pres ? `Psychiatrie — Présentation/Contact : ${pres}` : "",
+        `${jour || "Évolution journalière"} (${new Date().toLocaleDateString("fr-FR")})`,
+        resume ? `Résumé : ${resume}` : "",
+        pres ? `Présentation / Contact : ${pres}` : "",
         inst ? `Conduites instinctuelles : ${inst}` : "",
-        pens ? `Fonctions supérieures/Pensée : ${pens}` : "",
-        aff ? `Affects/Humeur : ${aff}` : "",
-        phy ? `Examen physique/neurologique : ${phy}` : "",
-        cat ? `CAT : ${cat}` : ""
+        pens ? `Fonctions supérieures & Pensée : ${pens}` : "",
+        aff ? `Affects & Humeur : ${aff}` : "",
+        phy ? `Examen physique & neurologique : ${phy}` : "",
+        cat ? `CAT / Traitement : ${cat}` : ""
       ].filter(Boolean);
 
-      const finalText = lines.join("
-");
-      const ta = document.getElementById("evo-presentation-text");
-      if (ta) ta.value = finalText;
+      const finalText = lines.join("\n");
+      const out = document.getElementById("evo-presentation-text");
+      if (out) out.value = finalText;
       return finalText;
     }
 
@@ -3379,62 +3374,156 @@ ${card.contenu}`)
       saveCurrentPatient(true);
       const p = patientsList.find(item => item.id === currentPatientId);
       if (!p) {
-        showToast("Enregistrez d'abord un patient.");
+        showToast("Enregistrez d'abord le dossier patient.");
         return;
       }
-
-      const jour = (document.getElementById("evo-jour-tag")?.value || "").trim() || `J${(p.evolutions?.length || 0) + 1}`;
+      const jour = (document.getElementById("evo-jour-tag")?.value || "").trim() || `Évolution #${(p.evolutions?.length || 0) + 1}`;
       const resume = (document.getElementById("evo-resume-text")?.value || "").trim();
+      const pres = (document.getElementById("evo-presentation-text")?.value || "").trim() || generateEvolutionText();
       const cat = (document.getElementById("evo-cat-text")?.value || "").trim();
-      const presentation = (document.getElementById("evo-presentation-text")?.value || "").trim() || generateEvolutionText();
-
-      if (!presentation && !resume) {
-        showToast("Renseignez au moins un résumé ou une évolution.");
-        return;
-      }
 
       if (!Array.isArray(p.evolutions)) p.evolutions = [];
       p.evolutions.push({
         id: "evo_" + Date.now(),
-        date: getTodayISO(),
-        createdAt: new Date().toISOString(),
+        date: new Date().toISOString(),
         jour,
         resume,
-        cat,
-        presentation
+        presentation: pres,
+        cat
       });
       p.updatedAt = new Date().toISOString();
       persistPatients();
-
-      document.getElementById("evo-count").textContent = String(p.evolutions.length);
-      document.getElementById("evo-resume-text").value = "";
-      document.getElementById("evo-presentation-text").value = "";
       renderEvolutionsHistory();
       renderRoomsView();
       showToast("Évolution enregistrée.");
     }
 
     function renderEvolutionsHistory() {
-      const listEl = document.getElementById("evo-history-list");
       const p = patientsList.find(item => item.id === currentPatientId);
+      const listEl = document.getElementById("evo-history-list");
+      const countEl = document.getElementById("evo-count");
+      const evos = Array.isArray(p?.evolutions) ? p.evolutions : [];
+      if (countEl) countEl.textContent = String(evos.length);
       if (!listEl) return;
-      const evos = Array.isArray(p?.evolutions) ? [...p.evolutions].reverse() : [];
-      if (!evos.length) {
-        listEl.innerHTML = `<div class="bg-white p-3 rounded-xl border text-xs text-slate-400 text-center">Aucune évolution enregistrée.</div>`;
+
+      if (evos.length === 0) {
+        listEl.innerHTML = `<div class="bg-white p-4 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-400 text-center">Aucune évolution enregistrée pour ce patient.</div>`;
         return;
       }
-      listEl.innerHTML = evos.map(ev => `
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-1">
-          <div class="flex items-center justify-between font-bold text-medical-700">
-            <span>${escapeHtml(ev.jour || "Évolution")}</span>
-            <span class="text-[11px] text-slate-400">${escapeHtml(formatDateFr(ev.date))}</span>
+
+      listEl.innerHTML = [...evos].reverse().map((ev, revIdx) => {
+        const realIdx = evos.length - 1 - revIdx;
+        return `
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-medical-700">${escapeHtml(ev.jour)} · ${escapeHtml(formatDateFr(ev.date))}</span>
+              <button type="button" onclick="deleteEvolutionFromForm(${realIdx})" class="text-rose-600 hover:text-rose-800 text-[11px] font-bold">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+            ${ev.resume ? `<div class="font-semibold text-slate-700">${escapeHtml(ev.resume)}</div>` : ""}
+            <p class="whitespace-pre-line text-slate-600 font-mono text-[11px]">${escapeHtml(ev.presentation || "")}</p>
+            ${ev.cat ? `<div class="text-[11px] text-emerald-700 font-bold">CAT : ${escapeHtml(ev.cat)}</div>` : ""}
           </div>
-          <p class="text-slate-700 whitespace-pre-line">${escapeHtml(ev.presentation || ev.resume || "")}</p>
-          ${ev.cat ? `<div class="text-[11px] text-emerald-700 font-semibold pt-1">CAT : ${escapeHtml(ev.cat)}</div>` : ""}
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
+    function deleteEvolutionFromForm(idx) {
+      const p = patientsList.find(item => item.id === currentPatientId);
+      if (!p || !Array.isArray(p.evolutions)) return;
+      p.evolutions.splice(idx, 1);
+      persistPatients();
+      renderEvolutionsHistory();
+      renderRoomsView();
+      showToast("Évolution supprimée.");
+    }
+
+    function refreshPresentationTab() {
+      const p = patientsList.find(item => item.id === currentPatientId);
+      const titleEl = document.getElementById("pres-patient-title");
+      const metaEl = document.getElementById("pres-patient-meta");
+      const obsOut = document.getElementById("pres-obs-output");
+      const evoOut = document.getElementById("pres-evo-output");
+      const datesBar = document.getElementById("evo-dates-bar");
+      const cardsStream = document.getElementById("evo-cards-stream");
+      const badgeEl = document.getElementById("pres-active-date-badge");
+
+      if (!p) {
+        if (titleEl) titleEl.textContent = "Présentation clinique";
+        if (metaEl) metaEl.textContent = "Aucun patient sélectionné";
+        if (obsOut) obsOut.textContent = "Aucune observation rédigée pour le moment.";
+        if (evoOut) evoOut.textContent = "Aucune évolution rédigée pour le moment.";
+        return;
+      }
+
+      if (titleEl) titleEl.textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
+      if (metaEl) metaEl.textContent = `${p.age || ""} · ${p.salle || "Salle ?"} · ${p.lit || "Lit ?"} · ${p.motif || ""}`;
+      if (obsOut) obsOut.textContent = (document.getElementById("field-obs-medicale")?.value || "").trim() || p.obsMedicale || buildObservationTextFromPatient(p);
+
+      const evos = Array.isArray(p.evolutions) ? [...p.evolutions].reverse() : [];
+      const totalDays = 7 + presentationPastDaysOffset;
+      const dateList = [];
+      for (let i = 0; i < totalDays; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        dateList.push(d.toISOString().slice(0, 10));
+      }
+
+      if (!activePresentationDate) {
+        activePresentationDate = evos[0]?.date ? String(evos[0].date).slice(0, 10) : dateList[0];
+      }
+      if (badgeEl) badgeEl.textContent = formatDateFr(activePresentationDate);
+
+      if (datesBar) {
+        datesBar.innerHTML = dateList.map(iso => {
+          const isAct = iso === activePresentationDate;
+          return `<button type="button" onclick="selectPresentationDate('${iso}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border ${isAct ? "bg-sky-600 text-white border-sky-600" : "bg-slate-50 text-slate-700 border-slate-200"}">${escapeHtml(formatDateFr(iso))}</button>`;
+        }).join("");
+      }
+
+      if (cardsStream) {
+        cardsStream.innerHTML = evos.length
+          ? evos.map(ev => {
+            const iso = String(ev.date || "").slice(0, 10);
+            const isSel = iso === activePresentationDate;
+            return `
+              <div onclick="selectPresentationDate('${escapeHtml(iso)}')" class="snap-start shrink-0 w-64 p-3 rounded-xl border cursor-pointer text-xs space-y-1 ${isSel ? "border-sky-600 bg-sky-50/60" : "border-slate-200 bg-slate-50"}">
+                <div class="font-extrabold text-slate-800">${escapeHtml(ev.jour || "Évolution")} · ${escapeHtml(formatDateFr(ev.date))}</div>
+                <p class="text-slate-600 line-clamp-3">${escapeHtml(ev.presentation || ev.resume || "")}</p>
+              </div>
+            `;
+          }).join("")
+          : `<div class="text-xs text-slate-400 italic py-2">Aucune évolution enregistrée dans l'historique.</div>`;
+      }
+
+      const matchingEvos = evos.filter(ev => String(ev.date || "").slice(0, 10) === activePresentationDate);
+      const displayedEvos = matchingEvos.length ? matchingEvos : evos.slice(0, 1);
+      if (evoOut) {
+        evoOut.textContent = displayedEvos.length
+          ? displayedEvos.map(ev => `${ev.jour || "Évolution"} (${formatDateFr(ev.date)})\n${ev.presentation || ev.resume || ""}${ev.cat ? `\nCAT : ${ev.cat}` : ""}`).join("\n\n---\n\n")
+          : "Aucune évolution rédigée pour le moment.";
+      }
+    }
+
+    function selectPresentationDate(iso) {
+      activePresentationDate = iso;
+      refreshPresentationTab();
+    }
+
+    function extendEvolutionHistory(days) {
+      presentationPastDaysOffset += days || 7;
+      refreshPresentationTab();
+    }
+
+    function jumpToTodayEvolution() {
+      activePresentationDate = getTodayISO();
+      refreshPresentationTab();
+    }
+
+    // =========================================================================
+    // GESTIONNAIRE DES ENREGISTREMENTS (LISTE PATIENTS)
+    // =========================================================================
     function openRecordsManager(patientId) {
       const p = patientsList.find(item => item.id === patientId);
       if (!p) return;
@@ -3446,7 +3535,7 @@ ${card.contenu}`)
       if (!panel) return;
       panel.classList.remove("hidden");
       document.getElementById("mgr-patient-title").textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
-      document.getElementById("mgr-patient-meta").textContent = `${p.age || ""} · ${p.salle || "Sans salle"} · ${p.lit || "Sans lit"}`;
+      document.getElementById("mgr-patient-meta").textContent = `${p.age || ""} · ${p.salle || "Salle ?"} · ${p.lit || "Lit ?"} · ${p.motif || ""}`;
 
       document.getElementById("mgr-edit-obs-btn").onclick = () => {
         loadPatientIntoForm(p.id);
@@ -3458,39 +3547,45 @@ ${card.contenu}`)
         showToast("Dossier synchronisé localement.");
       };
 
-      const listEl = document.getElementById("mgr-evolutions-list");
-      const evos = Array.isArray(p.evolutions) ? p.evolutions : [];
-      if (!listEl) return;
-      listEl.innerHTML = evos.length
-        ? evos.map((ev, idx) => `
-          <div class="p-2.5 rounded-xl bg-slate-50 border flex items-start justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-bold text-slate-800">${escapeHtml(ev.jour || "Évolution")} · <span class="text-slate-400">${escapeHtml(formatDateFr(ev.date))}</span></div>
-              <p class="text-slate-600 whitespace-pre-line mt-0.5">${escapeHtml(ev.presentation || ev.resume || "")}</p>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="startEditEvolution(${idx})" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg font-bold">Modifier</button>
-              <button type="button" onclick="deleteEvolution(${idx})" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-lg font-bold">Suppr.</button>
-            </div>
-          </div>
-        `).join("")
-        : `<p class="text-xs text-slate-400 italic">Aucune évolution pour ce patient.</p>`;
+      renderManagerEvolutions(p);
     }
 
     function closeRecordsManager() {
       document.getElementById("records-manager-panel")?.classList.add("hidden");
     }
 
+    function renderManagerEvolutions(p) {
+      const list = document.getElementById("mgr-evolutions-list");
+      if (!list) return;
+      const evos = Array.isArray(p.evolutions) ? p.evolutions : [];
+      if (!evos.length) {
+        list.innerHTML = `<div class="text-xs text-slate-400 italic">Aucune évolution enregistrée.</div>`;
+        return;
+      }
+      list.innerHTML = evos.map((ev, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-800">${escapeHtml(ev.jour || "Évolution")} · ${escapeHtml(formatDateFr(ev.date))}</div>
+            <p class="text-slate-600 line-clamp-2">${escapeHtml(ev.presentation || ev.resume || "")}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="startEditEvolution(${idx})" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg font-bold text-[11px]">Modifier</button>
+            <button type="button" onclick="deleteEvolutionFromManager(${idx})" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-lg font-bold text-[11px]">Suppr.</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
     function startEditEvolution(idx) {
       const p = patientsList.find(item => item.id === currentPatientId);
-      const ev = p?.evolutions?.[idx];
-      if (!ev) return;
+      if (!p || !Array.isArray(p.evolutions) || !p.evolutions[idx]) return;
       editingEvoIndex = idx;
-      document.getElementById("mgr-evo-edit-box")?.classList.remove("hidden");
+      const ev = p.evolutions[idx];
       document.getElementById("mgr-edit-evo-jour").value = ev.jour || "";
       document.getElementById("mgr-edit-evo-resume").value = ev.resume || "";
       document.getElementById("mgr-edit-evo-pres").value = ev.presentation || "";
       document.getElementById("mgr-edit-evo-cat").value = ev.cat || "";
+      document.getElementById("mgr-evo-edit-box")?.classList.remove("hidden");
     }
 
     function cancelEditEvolution() {
@@ -3500,167 +3595,87 @@ ${card.contenu}`)
 
     function saveEditedEvolution() {
       const p = patientsList.find(item => item.id === currentPatientId);
-      if (!p || editingEvoIndex === null || !p.evolutions?.[editingEvoIndex]) return;
+      if (!p || editingEvoIndex === null || !p.evolutions[editingEvoIndex]) return;
       p.evolutions[editingEvoIndex].jour = (document.getElementById("mgr-edit-evo-jour")?.value || "").trim();
       p.evolutions[editingEvoIndex].resume = (document.getElementById("mgr-edit-evo-resume")?.value || "").trim();
       p.evolutions[editingEvoIndex].presentation = (document.getElementById("mgr-edit-evo-pres")?.value || "").trim();
       p.evolutions[editingEvoIndex].cat = (document.getElementById("mgr-edit-evo-cat")?.value || "").trim();
       persistPatients();
-      openRecordsManager(p.id);
+      renderManagerEvolutions(p);
       renderRoomsView();
-      showToast("Évolution mise à jour.");
+      cancelEditEvolution();
+      showToast("Évolution modifiée.");
     }
 
-    function deleteEvolution(idx) {
+    function deleteEvolutionFromManager(idx) {
       const p = patientsList.find(item => item.id === currentPatientId);
       if (!p || !Array.isArray(p.evolutions)) return;
       p.evolutions.splice(idx, 1);
       persistPatients();
-      openRecordsManager(p.id);
+      renderManagerEvolutions(p);
       renderRoomsView();
       showToast("Évolution supprimée.");
     }
 
-    function getRollingDates(daysPast = 7) {
-      const dates = [];
-      for (let i = 0; i <= daysPast; i++) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        dates.push(d.toISOString().slice(0, 10));
-      }
-      return dates;
-    }
-
-    function extendEvolutionHistory(extraDays) {
-      presentationPastDaysOffset += extraDays;
-      refreshPresentationTab();
-    }
-
-    function jumpToTodayEvolution() {
-      activePresentationDate = getTodayISO();
-      refreshPresentationTab();
-    }
-
-    function refreshPresentationTab() {
-      const p = patientsList.find(item => item.id === currentPatientId) || collectFormData();
-      const titleEl = document.getElementById("pres-patient-title");
-      const metaEl = document.getElementById("pres-patient-meta");
-      const badgeEl = document.getElementById("pres-active-date-badge");
-
-      if (titleEl) titleEl.textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Présentation clinique";
-      if (metaEl) metaEl.textContent = `${p.age || ""} · ${p.salle || ""} ${p.lit || ""} · ${p.motif || ""}`.trim();
-
-      const dates = getRollingDates(7 + presentationPastDaysOffset);
-      if (!activePresentationDate) activePresentationDate = dates[0];
-      if (badgeEl) badgeEl.textContent = formatDateFr(activePresentationDate);
-
-      const datesBar = document.getElementById("evo-dates-bar");
-      if (datesBar) {
-        datesBar.innerHTML = dates.map(dt => {
-          const isAct = dt === activePresentationDate;
-          return `<button type="button" onclick="activePresentationDate='${dt}'; refreshPresentationTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${isAct ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${escapeHtml(formatDateFr(dt))}</button>`;
-        }).join("");
-      }
-
-      const evos = Array.isArray(p.evolutions) ? [...p.evolutions].reverse() : [];
-      const cardsStream = document.getElementById("evo-cards-stream");
-      if (cardsStream) {
-        cardsStream.innerHTML = evos.length
-          ? evos.map(ev => `
-            <div onclick="activePresentationDate='${escapeHtml(ev.date || getTodayISO())}'; refreshPresentationTab();" class="min-w-[220px] p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50/50 cursor-pointer shrink-0 snap-start text-xs space-y-1">
-              <div class="font-bold text-sky-700">${escapeHtml(ev.jour || "Évolution")} · ${escapeHtml(formatDateFr(ev.date))}</div>
-              <p class="text-slate-700 line-clamp-3">${escapeHtml(ev.presentation || ev.resume || "")}</p>
-            </div>
-          `).join("")
-          : `<div class="text-xs text-slate-400 italic py-2">Aucune évolution enregistrée pour ce patient.</div>`;
-      }
-
-      const dayEvo = evos.find(ev => String(ev.date || "").startsWith(activePresentationDate)) || evos[0];
-      const evoOut = document.getElementById("pres-evo-output");
-      if (evoOut) {
-        evoOut.textContent = dayEvo
-          ? `${dayEvo.jour || "Évolution"} (${formatDateFr(dayEvo.date)})
-
-${dayEvo.presentation || dayEvo.resume || ""}${dayEvo.cat ? `
-
-CAT : ${dayEvo.cat}` : ""}`
-          : "Aucune évolution rédigée pour le moment.";
-      }
-
-      const obsOut = document.getElementById("pres-obs-output");
-      if (obsOut) {
-        obsOut.textContent = (document.getElementById("field-obs-medicale")?.value || "").trim() || buildObservationTextFromPatient(p);
-      }
-    }
-
     // =========================================================================
-    // COPIE PRESSE-PAPIERS
+    // COPIE PRESSE-PAPIER POUR L'IA & PRÉSENTATION
     // =========================================================================
-    function copyToClipboard(text, msg = "Copié dans le presse-papiers.") {
+    function copyToClipboard(text, successMsg = "Copié dans le presse-papiers.") {
       if (!text) {
         showToast("Rien à copier.");
         return;
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+          fallbackCopy(text, successMsg);
+        });
       } else {
-        fallbackCopy(text, msg);
+        fallbackCopy(text, successMsg);
       }
     }
 
-    function fallbackCopy(text, msg) {
+    function fallbackCopy(text, successMsg) {
       const ta = document.createElement("textarea");
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand("copy");
-        showToast(msg);
-      } catch (e) {
-        showToast("Copie impossible.");
-      }
+      document.execCommand("copy");
       document.body.removeChild(ta);
+      showToast(successMsg);
     }
 
     function copyObservationForAI() {
-      const data = collectFormData();
-      const obs = (document.getElementById("field-obs-medicale")?.value || "").trim() || buildObservationTextFromPatient(data);
-      const courses = buildCourseContextForAI(data);
-      const payload = `${AI_PROMPTS_CONFIG.observation.system}
-
-${obs}
-
-${courses}`;
-      copyToClipboard(payload, "Observation + contexte cours copiés pour l'IA.");
+      const formData = collectFormData();
+      const obs = (document.getElementById("field-obs-medicale")?.value || "").trim() || buildObservationTextFromPatient(formData);
+      const courses = buildCourseContextForAI(formData);
+      const payload = `${AI_PROMPTS_CONFIG.observation.system}\n\n${obs}\n\n${courses}`;
+      copyToClipboard(payload, "Observation + référentiel de cours copiés pour l'IA.");
     }
 
     function copyEvolutionForAI() {
+      const formData = collectFormData();
       const evo = (document.getElementById("evo-presentation-text")?.value || "").trim() || generateEvolutionText();
-      copyToClipboard(`${AI_PROMPTS_CONFIG.evolution.system}
-
-${evo}`, "Évolution copiée pour l'IA.");
+      const courses = buildCourseContextForAI(formData);
+      const payload = `${AI_PROMPTS_CONFIG.evolution.system}\n\n${evo}\n\n${courses}`;
+      copyToClipboard(payload, "Évolution + cours copiés pour l'IA.");
     }
 
-    function copyElementText(elId) {
-      const txt = document.getElementById(elId)?.textContent || "";
+    function copyElementText(elementId) {
+      const txt = document.getElementById(elementId)?.textContent || "";
       copyToClipboard(txt, "Section copiée.");
     }
 
     function copyPresentationFull() {
       const evo = document.getElementById("pres-evo-output")?.textContent || "";
       const obs = document.getElementById("pres-obs-output")?.textContent || "";
-      copyToClipboard(`${evo}
-
-==============================
-
-${obs}`, "Présentation complète copiée.");
+      copyToClipboard(`${evo}\n\n====================\n\n${obs}`, "Présentation complète copiée.");
     }
 
     // =========================================================================
     // GROUPES & MESSAGERIE BRAINSTORMING
     // =========================================================================
     function openGroupsModal() {
-      renderGroupsModalList();
+      renderGroupsList();
       document.getElementById("groups-modal")?.classList.remove("hidden");
     }
 
@@ -3670,35 +3685,45 @@ ${obs}`, "Présentation complète copiée.");
 
     function handleCreateGroup() {
       const name = (document.getElementById("new-group-name")?.value || "").trim();
-      const members = (document.getElementById("new-group-emails")?.value || "").trim();
+      const membersRaw = (document.getElementById("new-group-emails")?.value || "").trim();
       if (!name) {
         showToast("Saisissez un nom de groupe.");
         return;
       }
       const groups = loadJson(STORAGE_KEYS.groups, []);
+      const members = membersRaw ? membersRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
       groups.push({ id: "grp_" + Date.now(), name, members });
       saveJson(STORAGE_KEYS.groups, groups);
       document.getElementById("new-group-name").value = "";
       document.getElementById("new-group-emails").value = "";
-      renderGroupsModalList();
+      renderGroupsList();
       refreshGroupsSelect();
       showToast(`Groupe "${name}" créé.`);
     }
 
-    function renderGroupsModalList() {
-      const el = document.getElementById("groups-list-container");
-      if (!el) return;
+    function renderGroupsList() {
+      const container = document.getElementById("groups-list-container");
+      if (!container) return;
       const groups = loadJson(STORAGE_KEYS.groups, []);
-      el.innerHTML = groups.length
-        ? groups.map(g => `<div class="p-2 rounded-lg bg-slate-50 border flex items-center justify-between"><span class="font-bold text-slate-700">${escapeHtml(g.name)}</span><span class="text-[10px] text-slate-400 truncate max-w-[140px]">${escapeHtml(g.members || "")}</span></div>`).join("")
-        : `<p class="text-[11px] text-slate-400 italic">Aucun groupe créé.</p>`;
+      if (!groups.length) {
+        container.innerHTML = `<div class="text-slate-400 italic">Aucun groupe créé.</div>`;
+        return;
+      }
+      container.innerHTML = groups.map(g => `
+        <div class="p-2 rounded-lg bg-slate-50 border flex items-center justify-between">
+          <div>
+            <div class="font-bold text-slate-800">${escapeHtml(g.name)}</div>
+            <div class="text-[10px] text-slate-500">${escapeHtml((g.members || []).join(", ") || "Aucun membre listé")}</div>
+          </div>
+        </div>
+      `).join("");
     }
 
     function refreshGroupsSelect() {
       const groups = loadJson(STORAGE_KEYS.groups, []);
-      const formSel = document.getElementById("field-shared-group");
-      if (formSel) {
-        formSel.innerHTML = `<option value="">Privé (moi uniquement)</option>` +
+      const sharedSel = document.getElementById("field-shared-group");
+      if (sharedSel) {
+        sharedSel.innerHTML = `<option value="">Privé (moi uniquement)</option>` +
           groups.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
       }
       const msgSel = document.getElementById("messenger-group-select");
@@ -3709,12 +3734,16 @@ ${obs}`, "Présentation complète copiée.");
     }
 
     function toggleMessengerBubble() {
-      const win = document.getElementById("messenger-window");
-      if (win) win.classList.toggle("hidden");
+      toggleMessengerWindow();
     }
 
     function toggleMessengerWindow() {
-      toggleMessengerBubble();
+      const win = document.getElementById("messenger-window");
+      if (!win) return;
+      win.classList.toggle("hidden");
+      if (!win.classList.contains("hidden")) {
+        renderMessengerMessages();
+      }
     }
 
     function switchMessengerGroup() {
@@ -3725,39 +3754,72 @@ ${obs}`, "Présentation complète copiée.");
       const input = document.getElementById("messenger-input");
       const text = (input?.value || "").trim();
       if (!text) return;
-      const channel = document.getElementById("messenger-group-select")?.value || "global";
-      const messages = loadJson(STORAGE_KEYS.messages, []);
-      messages.push({
+      const grp = document.getElementById("messenger-group-select")?.value || "global";
+      const msgs = loadJson(STORAGE_KEYS.messages, []);
+      msgs.push({
         id: "msg_" + Date.now(),
-        channel,
-        author: currentUserSession?.displayName || currentUserSession?.matricule || "Interne",
+        groupId: grp,
+        author: currentUserSession?.displayName || currentUserSession?.matricule || "Moi",
         text,
         time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
       });
-      saveJson(STORAGE_KEYS.messages, messages);
+      saveJson(STORAGE_KEYS.messages, msgs);
       if (input) input.value = "";
       renderMessengerMessages();
     }
 
     function renderMessengerMessages() {
-      const el = document.getElementById("messenger-messages");
-      if (!el) return;
-      const channel = document.getElementById("messenger-group-select")?.value || "global";
-      const messages = loadJson(STORAGE_KEYS.messages, []).filter(m => m.channel === channel);
-      if (!messages.length) {
-        el.innerHTML = `<div class="text-center text-slate-400 text-[11px] py-4">Aucun message pour le moment.</div>`;
+      const container = document.getElementById("messenger-messages");
+      if (!container) return;
+      const grp = document.getElementById("messenger-group-select")?.value || "global";
+      const msgs = loadJson(STORAGE_KEYS.messages, []).filter(m => (m.groupId || "global") === grp);
+      if (!msgs.length) {
+        container.innerHTML = `<div class="text-center text-slate-400 text-[11px] py-4">Aucun message pour le moment.</div>`;
         return;
       }
-      el.innerHTML = messages.map(m => `
+      container.innerHTML = msgs.map(m => `
         <div class="p-2 rounded-xl bg-white border border-slate-200 space-y-0.5">
-          <div class="flex items-center justify-between text-[10px] font-bold text-indigo-700">
-            <span>${escapeHtml(m.author)}</span>
-            <span class="text-slate-400">${escapeHtml(m.time)}</span>
+          <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold">
+            <span class="text-indigo-700">${escapeHtml(m.author)}</span>
+            <span>${escapeHtml(m.time)}</span>
           </div>
           <p class="text-slate-700 whitespace-pre-line">${escapeHtml(m.text)}</p>
         </div>
       `).join("");
-      el.scrollTop = el.scrollHeight;
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // =========================================================================
+    // FONCTIONS COMPLÉMENTAIRES AJOUTÉES (BROUILLON & SAUVEGARDE JSON)
+    // =========================================================================
+    function clearEvolutionDraftFields() {
+      ["evo-jour-tag", "evo-resume-text", "evo-pres-free", "evo-inst-free", "evo-pens-free", "evo-aff-free", "evo-phy-free", "evo-cat-text", "evo-presentation-text"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      document.querySelectorAll("#tab-content-evo input[type='checkbox']").forEach(cb => {
+        cb.checked = false;
+      });
+      showToast("Brouillon d'évolution vidé.");
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        user: currentUserSession,
+        rooms: roomsData,
+        patients: patientsList,
+        groups: loadJson(STORAGE_KEYS.groups, []),
+        messages: loadJson(STORAGE_KEYS.messages, [])
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `MedObs_Sauvegarde_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Sauvegarde JSON téléchargée.");
     }
 
     // =========================================================================
@@ -3771,13 +3833,12 @@ ${obs}`, "Présentation complète copiée.");
       syncThemeButton();
       initApiConfig();
 
-      const existingSession = loadJson(STORAGE_KEYS.session, null);
-      if (existingSession && existingSession.uid) {
-        currentUserSession = existingSession;
+      const savedSession = loadJson(STORAGE_KEYS.session, null);
+      if (savedSession && (savedSession.matricule || savedSession.email)) {
+        currentUserSession = savedSession;
         enterApp();
       } else {
         document.getElementById("auth-screen")?.classList.remove("hidden");
-        document.getElementById("app-container")?.classList.add("hidden");
       }
     });
   </script>
