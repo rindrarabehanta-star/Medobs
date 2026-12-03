@@ -7117,5 +7117,364 @@ function switchFormTab(tab) {
     }
   
 </script>
+  /* ==========================================================================
+   CORRECTIF OBSERVATION MÉDICALE :
+   - Déblocage boutons & bouton Valider
+   - Déblocage section Biographie
+   - Gestion séparée des caractéristiques par prise de toxique
+   ========================================================================== */
+(function () {
+  if (window.__MEDOBS_FIX_APPLIED__) return;
+  window.__MEDOBS_FIX_APPLIED__ = true;
+
+  // 1. Repérer le conteneur de la vue "observation médicale" uniquement
+  function getObservationRoot() {
+    return (
+      document.querySelector('[data-view="observation"], [data-section="observation"], #observation-medicale, #observationView, .observation-view') ||
+      document.body
+    );
+  }
+
+  // 2. Sécuriser tous les boutons et le bouton "Valider" dans l'observation médicale
+  function repairButtons(root) {
+    const buttons = root.querySelectorAll('button, input[type="button"], input[type="submit"], [role="button"]');
+    buttons.forEach((btn) => {
+      // Réactive si bloqué par erreur
+      if (btn.dataset.lockedByFix !== 'true') {
+        btn.disabled = false;
+        btn.removeAttribute('aria-disabled');
+        btn.style.pointerEvents = 'auto';
+      }
+
+      // Évite de doubler les écouteurs si repairButtons est rappelé
+      if (btn.dataset.fixBound === 'true') return;
+      btn.dataset.fixBound = 'true';
+
+      const label = (btn.textContent || btn.value || btn.getAttribute('aria-label') || '').toLowerCase();
+      const isValidateBtn =
+        btn.type === 'submit' ||
+        btn.id?.toLowerCase().includes('valider') ||
+        btn.id?.toLowerCase().includes('validate') ||
+        btn.className?.toString().toLowerCase().includes('valider') ||
+        label.includes('valider');
+
+      if (isValidateBtn) {
+        btn.addEventListener(
+          'click',
+          function (e) {
+            const form = btn.closest('form');
+            if (form) {
+              // Empêche un submit bloqué ou une double soumission en boucle
+              if (form.dataset.submitting === 'true') {
+                e.preventDefault();
+                return;
+              }
+              form.dataset.submitting = 'true';
+              setTimeout(() => {
+                form.dataset.submitting = 'false';
+              }, 400);
+
+              if (typeof form.requestSubmit === 'function') {
+                // Laisse le flux normal s'exécuter proprement
+              }
+            }
+            // Déclenche un événement propre si l'application écoute une validation custom
+            root.dispatchEvent(
+              new CustomEvent('medobs:validate', {
+                bubbles: true,
+                detail: { button: btn, form: form || null }
+              })
+            );
+          },
+          false
+        );
+      }
+    });
+  }
+
+  // 3. Débloquer la section Biographie (évite les boucles sur input/change/blur)
+  function repairBiography(root) {
+    const bioContainer =
+      root.querySelector('[data-section="biographie"], [data-field="biographie"], #biographie, #biography, .biographie-section') ||
+      Array.from(root.querySelectorAll('section, div, fieldset, label')).find((el) =>
+        /biograph/i.test(el.dataset.section || el.id || el.className || '')
+      );
+
+    if (!bioContainer) return;
+
+    const bioInputs = bioContainer.querySelectorAll('input, textarea, select');
+    bioInputs.forEach((field) => {
+      field.disabled = false;
+      field.readOnly = false;
+      field.style.pointerEvents = 'auto';
+
+      if (field.dataset.bioFixBound === 'true') return;
+      field.dataset.bioFixBound = 'true';
+
+      // Isole l'événement pour qu'un listener global ne boucle pas sur tout le DOM
+      field.addEventListener('input', function (e) {
+        e.stopPropagation();
+      });
+      field.addEventListener('change', function (e) {
+        e.stopPropagation();
+      });
+    });
+  }
+
+  // 4. Caractéristiques de chaque prise de toxique implémentées SÉPARÉMENT
+  // Chaque entrée de toxique a son propre bloc indépendant avec ses propres champs.
+  const TOXIQUE_PROFILES = {
+    tabac: {
+      label: 'Tabac',
+      fields: [
+        { key: 'forme', label: 'Forme / Type', type: 'text', placeholder: 'Ex. : cigarettes, roulées, chicha...' },
+        { key: 'quantite', label: 'Quantité journalière', type: 'text', placeholder: 'Ex. : 10 cig/j ou paquets-années' },
+        { key: 'anciennete', label: 'Ancienneté', type: 'text', placeholder: 'Ex. : 5 ans' },
+        { key: 'statut', label: 'Statut / Sevrage', type: 'select', options: ['Actif', 'Sevré', 'Occasionnel'] },
+        { key: 'derniere_prise', label: 'Dernière prise', type: 'text', placeholder: 'Ex. : ce matin / il y a 2 mois' }
+      ]
+    },
+    alcool: {
+      label: 'Alcool',
+      fields: [
+        { key: 'type_boisson', label: 'Type d’alcool', type: 'text', placeholder: 'Ex. : bière, rhum, vin...' },
+        { key: 'quantite', label: 'Quantité (verres / unités)', type: 'text', placeholder: 'Ex. : verres/j ou verres/semaine' },
+        { key: 'frequence', label: 'Habitude / Rythme', type: 'select', options: ['Quotidien', 'Occasionnel / Week-end', 'Binge / Ponctuel', 'Sevré'] },
+        { key: 'anciennete', label: 'Ancienneté', type: 'text', placeholder: 'Ex. : 3 ans' },
+        { key: 'derniere_prise', label: 'Dernière prise / Signes de manque', type: 'text', placeholder: 'Ex. : hier, tremblements...' }
+      ]
+    },
+    cannabis: {
+      label: 'Cannabis',
+      fields: [
+        { key: 'mode_conso', label: 'Mode de consommation', type: 'text', placeholder: 'Ex. : joint, inhalation, ingestion...' },
+        { key: 'quantite', label: 'Quantité / Fréquence', type: 'text', placeholder: 'Ex. : 2 joints/j' },
+        { key: 'anciennete', label: 'Ancienneté', type: 'text', placeholder: 'Ex. : 1 an' },
+        { key: 'contexte', label: 'Contexte / Dernière prise', type: 'text', placeholder: 'Ex. : avant-hier' }
+      ]
+    },
+    autre: {
+      label: 'Autre toxique / Substance',
+      fields: [
+        { key: 'substance', label: 'Nom de la substance', type: 'text', placeholder: 'Ex. : médicament détourné, solvant, autre...' },
+        { key: 'voie', label: 'Voie d’administration', type: 'text', placeholder: 'Ex. : orale, inhalée, IV...' },
+        { key: 'dose_freq', label: 'Dose & Fréquence', type: 'text', placeholder: 'Ex. : quantité et rythme' },
+        { key: 'anciennete', label: 'Ancienneté', type: 'text', placeholder: 'Ex. : durée d’usage' },
+        { key: 'derniere_prise', label: 'Dernière prise', type: 'text', placeholder: 'Ex. : date ou heure approximative' }
+      ]
+    }
+  };
+
+  function createToxiqueCard(profileKey = 'autre', uid = null) {
+    const safeKey = TOXIQUE_PROFILES[profileKey] ? profileKey : 'autre';
+    const profile = TOXIQUE_PROFILES[safeKey];
+    const entryId = uid || 'tox_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+
+    const card = document.createElement('div');
+    card.className = 'toxique-entry-card';
+    card.dataset.toxiqueId = entryId;
+    card.dataset.toxiqueType = safeKey;
+    card.style.cssText =
+      'border:1px solid rgba(128,128,128,0.35);border-radius:8px;padding:12px;margin-top:10px;';
+
+    // En-tête de la carte : choix du type de toxique + bouton supprimer cette prise uniquement
+    const header = document.createElement('div');
+    header.style.cssText =
+      'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;';
+
+    const selectorWrap = document.createElement('div');
+    selectorWrap.style.cssText = 'display:flex;align-items:center;gap:8px;';
+
+    const typeLabel = document.createElement('label');
+    typeLabel.textContent = 'Toxique :';
+    typeLabel.style.fontWeight = '600';
+
+    const typeSelect = document.createElement('select');
+    typeSelect.className = 'toxique-type-select';
+    Object.entries(TOXIQUE_PROFILES).forEach(([k, cfg]) => {
+      const opt = document.createElement('option');
+      opt.value = k;
+      opt.textContent = cfg.label;
+      if (k === safeKey) opt.selected = true;
+      typeSelect.appendChild(opt);
+    });
+
+    selectorWrap.appendChild(typeLabel);
+    selectorWrap.appendChild(typeSelect);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.textContent = 'Retirer';
+    removeBtn.className = 'toxique-remove-btn';
+    removeBtn.style.cssText = 'cursor:pointer;padding:4px 10px;';
+
+    header.appendChild(selectorWrap);
+    header.appendChild(removeBtn);
+    card.appendChild(header);
+
+    // Conteneur dédié UNIQUEMENT aux caractéristiques de cette prise
+    const specsContainer = document.createElement('div');
+    specsContainer.className = 'toxique-specs-container';
+    specsContainer.style.cssText =
+      'display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;';
+    card.appendChild(specsContainer);
+
+    function renderSpecsForType(selectedType, existingValues = {}) {
+      const cfg = TOXIQUE_PROFILES[selectedType] || TOXIQUE_PROFILES.autre;
+      card.dataset.toxiqueType = selectedType;
+      specsContainer.innerHTML = '';
+
+      cfg.fields.forEach((f) => {
+        const fieldWrap = document.createElement('div');
+        fieldWrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+
+        const lbl = document.createElement('label');
+        lbl.textContent = f.label;
+        lbl.style.fontSize = '0.9em';
+
+        let inputEl;
+        if (f.type === 'select') {
+          inputEl = document.createElement('select');
+          (f.options || []).forEach((optVal) => {
+            const o = document.createElement('option');
+            o.value = optVal;
+            o.textContent = optVal;
+            if (existingValues[f.key] === optVal) o.selected = true;
+            inputEl.appendChild(o);
+          });
+        } else {
+          inputEl = document.createElement('input');
+          inputEl.type = f.type || 'text';
+          inputEl.placeholder = f.placeholder || '';
+          if (existingValues[f.key] != null) {
+            inputEl.value = existingValues[f.key];
+          }
+        }
+
+        inputEl.name = `toxiques[${entryId}][${f.key}]`;
+        inputEl.dataset.toxiqueId = entryId;
+        inputEl.dataset.specKey = f.key;
+
+        // Évite toute remontée parasite vers des écouteurs globaux qui bouclent
+        inputEl.addEventListener('input', (ev) => ev.stopPropagation());
+        inputEl.addEventListener('change', (ev) => ev.stopPropagation());
+
+        fieldWrap.appendChild(lbl);
+        fieldWrap.appendChild(inputEl);
+        specsContainer.appendChild(fieldWrap);
+      });
+    }
+
+    // Sauvegarde locale des valeurs de cette carte avant de changer de type
+    function readCardValues() {
+      const vals = {};
+      specsContainer.querySelectorAll('[data-spec-key]').forEach((el) => {
+        vals[el.dataset.specKey] = el.value;
+      });
+      return vals;
+    }
+
+    typeSelect.addEventListener('change', (e) => {
+      e.stopPropagation();
+      const currentVals = readCardValues();
+      renderSpecsForType(typeSelect.value, currentVals);
+    });
+
+    removeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      card.remove();
+    });
+
+    renderSpecsForType(safeKey);
+    return card;
+  }
+
+  function setupToxiquesSection(root) {
+    const toxContainer =
+      root.querySelector('[data-section="toxiques"], #toxiques-section, #toxiques, .toxiques-section') ||
+      Array.from(root.querySelectorAll('section, div, fieldset')).find((el) =>
+        /toxiqu/i.test(el.dataset.section || el.id || el.className || '')
+      );
+
+    if (!toxContainer || toxContainer.dataset.toxFixReady === 'true') return;
+    toxContainer.dataset.toxFixReady = 'true';
+
+    let listEl = toxContainer.querySelector('.toxiques-list-separate');
+    if (!listEl) {
+      listEl = document.createElement('div');
+      listEl.className = 'toxiques-list-separate';
+      toxContainer.appendChild(listEl);
+    }
+
+    let addBar = toxContainer.querySelector('.toxiques-add-bar');
+    if (!addBar) {
+      addBar = document.createElement('div');
+      addBar.className = 'toxiques-add-bar';
+      addBar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;';
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.textContent = '+ Ajouter une prise de toxique';
+      addBtn.style.cssText = 'cursor:pointer;padding:6px 12px;';
+
+      addBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        listEl.appendChild(createToxiqueCard('autre'));
+      });
+
+      addBar.appendChild(addBtn);
+      toxContainer.appendChild(addBar);
+    }
+
+    // Si des cases ou boutons existants correspondent à Tabac / Alcool / Cannabis, on les relie proprement
+    toxContainer.querySelectorAll('input[type="checkbox"], button').forEach((el) => {
+      if (el.closest('.toxique-entry-card') || el.closest('.toxiques-add-bar')) return;
+      const txt = (el.textContent || el.value || el.name || el.id || '').toLowerCase();
+      let matchedKey = null;
+      if (txt.includes('tabac')) matchedKey = 'tabac';
+      else if (txt.includes('alcool')) matchedKey = 'alcool';
+      else if (txt.includes('cannabis')) matchedKey = 'cannabis';
+
+      if (!matchedKey) return;
+
+      if (el.type === 'checkbox') {
+        el.addEventListener('change', (ev) => {
+          ev.stopPropagation();
+          const existing = listEl.querySelector(`[data-linked-key="${matchedKey}"]`);
+          if (el.checked && !existing) {
+            const card = createToxiqueCard(matchedKey);
+            card.dataset.linkedKey = matchedKey;
+            listEl.appendChild(card);
+          } else if (!el.checked && existing) {
+            existing.remove();
+          }
+        });
+      }
+    });
+  }
+
+  function applyFixes() {
+    const root = getObservationRoot();
+    repairButtons(root);
+    repairBiography(root);
+    setupToxiquesSection(root);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyFixes);
+  } else {
+    applyFixes();
+  }
+
+  // Réapplique uniquement si de nouveaux éléments apparaissent dans la vue (sans boucle)
+  let timer = null;
+  const observer = new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(applyFixes, 120);
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
 </body>
 </html>
