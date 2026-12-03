@@ -253,7 +253,7 @@
       </div>
       <div>
         <h2 class="text-xl font-bold text-slate-800">MedObs Access</h2>
-        <p class="text-xs text-slate-500">Connectez-vous pour accéder à vos patients Firebase</p>
+        <p class="text-xs text-slate-500">Connectez-vous pour accéder à vos patients</p>
       </div>
 
       <div class="space-y-2.5 text-left">
@@ -389,7 +389,7 @@
         </div>
       </div>
 
-      <!-- VIEW 0: SALLES & LITS (TOURNÉE, ÉVOLUTIONS RÉTROGRADES & OBSERVATION A -> Z) -->
+      <!-- VIEW 0: SALLES & LITS -->
       <section id="view-rooms" class="space-y-3">
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -469,7 +469,6 @@
               Cliquez sur un <strong>lit</strong> à gauche (ex. <strong>Lit 1</strong> ou <strong>Lit 2</strong>) pour ouvrir immédiatement son <strong>fichier de rédaction à remplir</strong>, consulter l'historique rétrograde et lire l'observation médicale complète de A à Z.
             </div>
 
-            <!-- Panneau si le lit sélectionné est LIBRE / VIDE : Fichier de rédaction / affectation rapide à remplir -->
             <div id="room-free-bed-panel" class="hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                 <div>
@@ -545,7 +544,6 @@
             </div>
 
             <div id="room-detail-panel" class="hidden space-y-4">
-              <!-- Bandeau patient + salle/lit + boutons template/IA -->
               <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -564,7 +562,7 @@
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   <button type="button" onclick="goToEvolutionEntryForSelectedBed()" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Saisir l'Évolution
                   </button>
@@ -574,13 +572,9 @@
                   <button type="button" onclick="openRoomPresentation()" class="py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
                     <i class="fa-solid fa-file-lines"></i> Voir la Présentation
                   </button>
-                  <button type="button" onclick="exportBackupJson()" class="py-2.5 px-3 bg-slate-700 hover:bg-slate-800 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
-                    <i class="fa-solid fa-download"></i> Sauvegarde JSON
-                  </button>
                 </div>
               </div>
 
-              <!-- Deux sous-blocs : Lien direct saisie d'évolution + historique lecture seule & Observation A à Z -->
               <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
                 <div class="xl:col-span-6 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                   <div class="flex items-center justify-between gap-2 border-b pb-2">
@@ -632,7 +626,7 @@
       <section id="view-list" class="hidden space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h2 class="text-base font-bold text-slate-700 flex items-center gap-2">
-            <i class="fa-solid fa-users text-medical-600"></i> Mes Patients Suivis (Firebase)
+            <i class="fa-solid fa-users text-medical-600"></i> Mes Patients Suivis
           </h2>
           <div>
             <button onclick="startNewPatient()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5 touch-btn">
@@ -648,7 +642,6 @@
 
         <div id="patients-container" class="space-y-3"></div>
 
-        <!-- Gestion des modifications d'évolutions d'un dossier sélectionné -->
         <div id="records-manager-panel" class="hidden bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
             <div>
@@ -661,7 +654,7 @@
                 <i class="fa-solid fa-pen-to-square"></i> Modifier l'Observation
               </button>
               <button type="button" id="mgr-sync-btn" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold touch-btn">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Synchroniser Firebase
+                <i class="fa-solid fa-cloud-arrow-up"></i> Synchroniser
               </button>
               <button type="button" onclick="closeRecordsManager()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
                 Fermer
@@ -774,31 +767,36 @@
               <i class="fa-solid fa-notes-medical"></i> Antécédents (ATCD) Interactifs
             </h4>
 
+            <!-- A. HABITUDES TOXIQUES SÉPARÉES PAR SUBSTANCE -->
             <div class="p-3 bg-slate-50 rounded-xl border space-y-3 text-xs">
-              <span class="font-bold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-wine-glass-drop text-amber-600"></i> A. Habitudes Toxiques :</span>
+              <div class="flex items-center justify-between flex-wrap gap-1">
+                <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                  <i class="fa-solid fa-wine-glass-drop text-amber-600"></i> A. Habitudes Toxiques (Questionnaire & Rédaction Séparés par Toxique) :
+                </span>
+                <span class="text-[10px] text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full font-semibold">Chaque substance a son propre questionnaire et sa rédaction isolée</span>
+              </div>
               <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
-                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" value="Alcool" onchange="toggleToxDetails()"> Alcool</label>
-                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" value="Tabac" onchange="toggleToxDetails()"> Tabac</label>
-                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" value="Cannabis / THC" onchange="toggleToxDetails()"> Cannabis / THC</label>
-                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" value="Médicaments détournés" onchange="toggleToxDetails()"> Médicaments</label>
-                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer font-bold text-slate-600"><input type="checkbox" id="atcd-tox-none" onchange="checkToxNone(this)"> Aucune habitude toxique</label>
+                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer font-semibold">
+                  <input type="checkbox" class="atcd-tox-chip" value="Alcool" onchange="syncToxicSubstanceBlocks()"> Alcool
+                </label>
+                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer font-semibold">
+                  <input type="checkbox" class="atcd-tox-chip" value="Tabac" onchange="syncToxicSubstanceBlocks()"> Tabac
+                </label>
+                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer font-semibold">
+                  <input type="checkbox" class="atcd-tox-chip" value="Cannabis / THC" onchange="syncToxicSubstanceBlocks()"> Cannabis / THC
+                </label>
+                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer font-semibold">
+                  <input type="checkbox" class="atcd-tox-chip" value="Médicaments détournés" onchange="syncToxicSubstanceBlocks()"> Médicaments
+                </label>
+                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer font-bold text-slate-600 col-span-2 md:col-span-4">
+                  <input type="checkbox" id="atcd-tox-none" onchange="checkToxNone(this)"> Aucune habitude toxique
+                </label>
               </div>
 
-              <div id="tox-extra-fields" class="hidden grid-cols-1 md:grid-cols-3 gap-2 pt-2 border-t border-slate-200">
-                <div>
-                  <label class="font-medium text-slate-500">Date de début / Ancienneté</label>
-                  <input type="text" id="atcd-tox-debut" placeholder="ex: Depuis l'adolescence" class="w-full p-2 border rounded-lg bg-white">
-                </div>
-                <div>
-                  <label class="font-medium text-slate-500 text-rose-600 font-bold">Dernière prise (Heure/Date)</label>
-                  <input type="text" id="atcd-tox-derniere-prise" placeholder="ex: Samedi 30 octobre" class="w-full p-2 border rounded-lg bg-white border-rose-200">
-                </div>
-                <div>
-                  <label class="font-medium text-slate-500">Raison d'arrêt / Quantités</label>
-                  <input type="text" id="atcd-tox-raison-arret" placeholder="ex: 2 prises/jour" class="w-full p-2 border rounded-lg bg-white">
-                </div>
-              </div>
-              <textarea id="atcd-tox-free" rows="2" placeholder="✎ Précisions toxiques..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
+              <!-- Conteneur dynamique : 1 questionnaire + 1 rédaction séparée par substance cochée -->
+              <div id="tox-per-substance-container" class="space-y-2.5"></div>
+
+              <textarea id="atcd-tox-free" rows="2" placeholder="✎ Précisions toxiques générales / autres substances (rédigées séparément)..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border space-y-3 text-xs">
@@ -838,15 +836,19 @@
             </div>
           </div>
           
-          <!-- LABELS BIOGRAPHIQUES + CHAMPS REMPLISSABLES SOUS CHAQUE SECTION -->
-          <div class="space-y-3 text-xs">
+          <!-- LABELS BIOGRAPHIQUES + CHAMP TAMPON SOUS LES BOUTONS + BOUTON VALIDER VERS BIOGRAPHIE EN BAS -->
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
+              <i class="fa-solid fa-timeline"></i> Biographie Clinique & Pré-validation
+            </h4>
+
             <!-- 1. Grossesse et naissance -->
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
                 <span class="tag-title font-bold text-slate-700 w-full">Grossesse et naissance :</span>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Grossesse : RAS')">+ Grossesse RAS</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Déroulement de la grossesse : RAS')">+ Déroulement grossesse RAS</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Déroulement de l'accouchement : RAS')">+ Accouchement RAS</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Déroulement de l\'accouchement : RAS')">+ Accouchement RAS</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Accouchement par voie basse')">+ Voie basse</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Césarienne')">+ Césarienne</button>
               </div>
@@ -912,25 +914,39 @@
               <input type="text" id="bio-personnalite" placeholder="Traits de personnalité, relations familiales et sociales..." class="w-full p-2 border rounded-lg bg-white">
             </div>
 
-            <!-- Zone globale de synthèse biographique -->
-            <textarea id="field-biographie" rows="3" placeholder="Notes biographiques globales..." class="w-full p-2.5 border rounded-lg bg-slate-50"></textarea>
-          </div>
-
-          <!-- 7. Personnalité du malade et entourage socio-économique -->
-          <div class="p-3 bg-slate-50 rounded-xl border space-y-2 text-xs">
-            <div class="tags-group flex flex-wrap gap-1.5 items-center">
-              <span class="tag-title font-bold text-slate-700 w-full">Personnalité du malade et entourage socio-économique :</span>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Fratrie : RAS')">+ Fratrie</button>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Relations avec les parents et les frères : RAS')">+ Parents & frères</button>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Amitiés : RAS')">+ Amitiés</button>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Nombre d'amis : à préciser')">+ Nombre d'amis</button>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Capacité d'établir des liens durables : RAS')">+ Liens durables</button>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Capacité de maintenir des relations stables : RAS')">+ Relations stables</button>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Hygiène corporelle et vestimentaire : RAS')">+ Hygiène</button>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Faculté d'adaptation aux changements de lieux (voyages) : RAS')">+ Adaptation / voyages</button>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Réaction aux frustrations, aux contraintes : RAS')">+ Frustrations / contraintes</button>
+            <!-- 7. Personnalité du malade et entourage socio-économique -->
+            <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
+              <div class="tags-group flex flex-wrap gap-1.5 items-center">
+                <span class="tag-title font-bold text-slate-700 w-full">Personnalité du malade et entourage socio-économique :</span>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Fratrie : RAS')">+ Fratrie</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Relations avec les parents et les frères : RAS')">+ Parents & frères</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Amitiés : RAS')">+ Amitiés</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Nombre d\'amis : à préciser')">+ Nombre d'amis</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Capacité d\'établir des liens durables : RAS')">+ Liens durables</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Capacité de maintenir des relations stables : RAS')">+ Relations stables</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Hygiène corporelle et vestimentaire : RAS')">+ Hygiène</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Faculté d\'adaptation aux changements de lieux (voyages) : RAS')">+ Adaptation / voyages</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Réaction aux frustrations, aux contraintes : RAS')">+ Frustrations / contraintes</button>
+              </div>
+              <input type="text" id="bio-personnalite-entourage" placeholder="Fratrie, relations familiales/amicales, liens, hygiène, voyages, frustrations..." class="w-full p-2 border rounded-lg bg-white">
             </div>
-            <input type="text" id="bio-personnalite-entourage" placeholder="Fratrie, relations familiales/amicales, liens, hygiène, voyages, frustrations..." class="w-full p-2 border rounded-lg bg-white">
+
+            <!-- Champ texte juste en dessous des boutons + bouton Valider vers la biographie tout en bas -->
+            <div class="p-3 bg-sky-50/70 rounded-xl border border-sky-200 space-y-2">
+              <label class="font-bold text-sky-900 block">Champ de pré-remplissage biographique (clic bouton -> ici -> Valider)</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="bio-staged-input" placeholder="Les éléments cliqués apparaissent d'abord ici avant validation..." class="flex-1 p-2.5 border border-sky-200 rounded-xl bg-white text-xs font-medium outline-none focus:ring-2 focus:ring-sky-500">
+                <button type="button" onclick="validateBioDraftToMain()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center justify-center gap-1.5 touch-btn shrink-0">
+                  <i class="fa-solid fa-check"></i> Valider
+                </button>
+              </div>
+            </div>
+
+            <!-- Zone globale de synthèse biographique tout en bas -->
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Biographie générale (validée tout en bas)</label>
+              <textarea id="field-biographie" rows="4" placeholder="Biographie complète validée..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+            </div>
           </div>
 
           <!-- HISTOIRE DE LA MALADIE (HDM) AVEC SAISIE RAPIDE -->
@@ -941,7 +957,7 @@
 
             <div class="tags-group flex flex-wrap gap-1.5 items-center">
               <span class="tag-title text-xs font-bold text-slate-500 w-full">Sommeil & Comportement :</span>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100 transition-colors" onclick="addTag('Insomnie d'endormissement')">+ Insomnie d'endormissement</button>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100 transition-colors" onclick="addTag('Insomnie d\'endormissement')">+ Insomnie d'endormissement</button>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100 transition-colors" onclick="addTag('Insomnie totale')">+ Insomnie totale</button>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100 transition-colors" onclick="addTag('Fatigue au réveil')">+ Fatigue au réveil</button>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100 transition-colors" onclick="addTag('Déambulation et propos inintelligibles')">+ Déambulation / Propos inintelligibles</button>
@@ -955,6 +971,19 @@
             </div>
 
             <textarea id="field-hdm" rows="4" placeholder="Tapez les notes brutes / mots-clés de l'HdM ici..." class="w-full p-2.5 border rounded-xl bg-slate-50 text-xs mt-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
+
+            <!-- Champ juste en dessous de l'Histoire de la maladie : Bilans paracliniques à demander & résultats attendus selon cours -->
+            <div class="p-3 bg-sky-50/60 rounded-xl border border-sky-200 space-y-2 text-xs">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <label class="font-bold text-sky-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-vial-virus text-sky-700"></i> Bilan Paraclinique à Demander & Résultats Attendus (Selon Cours)
+                </label>
+                <button type="button" onclick="populateParaclinicFromCourses()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[11px] font-bold shadow touch-btn">
+                  <i class="fa-solid fa-book-medical"></i> Proposer selon cours
+                </button>
+              </div>
+              <textarea id="field-bilan-paraclinique" rows="4" placeholder="Examens paracliniques à demander (NFS, glycémie, ionogramme, bilan hépatique/thyroïdien, TPHA, TDM/IRM cérébral, EEG...) et résultats attendus en fonction des cours..." class="w-full p-2.5 border border-sky-200 rounded-xl bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+            </div>
           </div>
 
           <!-- EXAMEN PHYSIQUE & SOMATIQUE INITIAL (MODÈLE COMPLET INTÉGRÉ) -->
@@ -1089,13 +1118,40 @@
             </div>
           </div>
 
-          <!-- TRAITEMENT & SYNTHÈSE -->
+          <!-- TRAITEMENT PRESCRIT -->
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
               <i class="fa-solid fa-scale-balanced"></i> Traitement Prescrit
             </h4>
             <div>
               <textarea id="field-traitement" rows="3" placeholder="Prescriptions..." class="w-full p-2 border rounded-lg text-xs font-mono"></textarea>
+            </div>
+          </div>
+
+          <!-- SECTION APRÈS TRAITEMENT : HYPOTHÈSE DIAGNOSTIQUE, ARGUMENTS POUR / CONTRE + BOUTON GÉNÉRER -->
+          <div id="section-hypotheses-diagnostiques" class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
+            <div class="flex items-center justify-between flex-wrap gap-2 border-b pb-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
+                <i class="fa-solid fa-diagram-project"></i> Hypothèses Diagnostiques & Discussion (Pour / Contre)
+              </h4>
+              <button type="button" onclick="generateHypothesesWithAI()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Générer
+              </button>
+            </div>
+
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Hypothèse diagnostique</label>
+              <input type="text" id="field-hypothese-diagnostique" placeholder="Hypothèse diagnostique principale (générée par l'IA ou saisie et affinée par vous)..." class="w-full p-2.5 border rounded-xl bg-slate-50 font-semibold focus:bg-white outline-none focus:ring-2 focus:ring-medical-500">
+            </div>
+
+            <div>
+              <label class="font-bold text-emerald-700 block mb-1">Arguments pour (paragraphe selon le cours)</label>
+              <textarea id="field-arguments-pour" rows="3" placeholder="Rédigez ou affinez ici le paragraphe des arguments POUR selon le cours..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-emerald-500 leading-relaxed"></textarea>
+            </div>
+
+            <div>
+              <label class="font-bold text-rose-700 block mb-1">Arguments contre (paragraphe selon le cours)</label>
+              <textarea id="field-arguments-contre" rows="3" placeholder="Rédigez ou affinez ici le paragraphe des arguments CONTRE / diagnostics différentiels selon le cours..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-rose-500 leading-relaxed"></textarea>
             </div>
           </div>
 
@@ -1122,7 +1178,7 @@
           </div>
 
           <button onclick="saveCurrentPatient()" class="w-full py-3.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 touch-btn">
-            <i class="fa-solid fa-floppy-disk"></i> Enregistrer le Dossier Patient (Firebase & Local)
+            <i class="fa-solid fa-floppy-disk"></i> Enregistrer le Dossier Patient (Local)
           </button>
 
         </div>
@@ -1245,9 +1301,6 @@
               <button onclick="addEvolutionEntry()" class="flex-1 min-w-[160px] py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
                 <i class="fa-solid fa-plus-circle"></i> Enregistrer l'Évolution
               </button>
-              <button type="button" onclick="clearEvolutionDraftFields()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 touch-btn">
-                <i class="fa-solid fa-rotate-left"></i> Vider brouillon
-              </button>
               <button type="button" onclick="saveCurrentPatient(false)" class="px-4 py-2.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
                 <i class="fa-solid fa-floppy-disk"></i> Enregistrer Dossier
               </button>
@@ -1263,7 +1316,6 @@
         <!-- TAB 3: FICHE DE PRÉSENTATION -->
         <section id="tab-content-presentation" class="hidden space-y-4 pres-page">
 
-          <!-- 1. EN-TÊTE PATIENT & ACTIONS RAPIDES -->
           <div class="pres-hero rounded-2xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="space-y-0.5">
               <div class="flex items-center gap-2">
@@ -1281,31 +1333,18 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onclick="refreshPresentationTab()"
-                class="pres-btn text-xs px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer"
-              >
+              <button type="button" onclick="refreshPresentationTab()" class="pres-btn text-xs px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold cursor-pointer">
                 Actualiser
               </button>
-              <button
-                type="button"
-                onclick="exportToWordDocx()"
-                class="pres-btn text-xs px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer"
-              >
+              <button type="button" onclick="exportToWordDocx()" class="pres-btn text-xs px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer">
                 Word
               </button>
-              <button
-                type="button"
-                onclick="copyPresentationFull()"
-                class="pres-btn-primary text-xs px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer"
-              >
+              <button type="button" onclick="copyPresentationFull()" class="pres-btn-primary text-xs px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer">
                 Tout copier
               </button>
             </div>
           </div>
 
-          <!-- 2. MENU TOURNANT : DATES + FLUX DES ÉVOLUTIONS -->
           <div class="pres-card pres-timeline rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
               <div class="text-xs font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
@@ -1313,81 +1352,51 @@
                 <span>Historique tournant (aujourd'hui → passé)</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onclick="extendEvolutionHistory(7)"
-                  class="pres-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
-                >
+                <button type="button" onclick="extendEvolutionHistory(7)" class="pres-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
                   +7j en arrière
                 </button>
-                <button
-                  type="button"
-                  onclick="jumpToTodayEvolution()"
-                  class="pres-btn-primary text-xs px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer"
-                >
+                <button type="button" onclick="jumpToTodayEvolution()" class="pres-btn-primary text-xs px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer">
                   Aujourd'hui
                 </button>
               </div>
             </div>
 
-            <!-- Barre de dates horizontale -->
             <div id="evo-dates-bar" class="flex gap-2 overflow-x-auto pb-1.5 scroll-smooth"></div>
-
-            <!-- Cartes d'évolution horizontales -->
             <div id="evo-cards-stream" class="flex gap-3 overflow-x-auto pb-2 snap-x scroll-smooth"></div>
           </div>
 
-          <!-- 3. ZONE DE LECTURE PRINCIPALE : RÉDACTION D'ÉVOLUTION + OBSERVATION MÉDICALE -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-
-            <!-- Bloc gauche : Rédaction / Évolution de la date sélectionnée -->
             <div class="pres-card rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
               <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <div>
                   <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Bloc A · Suivi</span>
                   <h3 class="text-sm font-extrabold text-slate-800">Rédaction d'évolution</h3>
                 </div>
-                <button
-                  type="button"
-                  onclick="copyElementText('pres-evo-output')"
-                  class="pres-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
-                >
+                <button type="button" onclick="copyElementText('pres-evo-output')" class="pres-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
                   Copier
                 </button>
               </div>
 
-              <div
-                id="pres-evo-output"
-                class="clinical-prose text-xs sm:text-sm text-slate-800 whitespace-pre-line bg-slate-50 rounded-xl p-4 border border-slate-200/80 min-h-[240px] max-h-[500px] overflow-y-auto"
-              >
+              <div id="pres-evo-output" class="clinical-prose text-xs sm:text-sm text-slate-800 whitespace-pre-line bg-slate-50 rounded-xl p-4 border border-slate-200/80 min-h-[240px] max-h-[500px] overflow-y-auto">
                 Aucune évolution rédigée pour le moment.
               </div>
             </div>
 
-            <!-- Bloc droit : Observation médicale rédigée -->
             <div class="pres-card rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
               <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <div>
                   <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Bloc B · Dossier</span>
                   <h3 class="text-sm font-extrabold text-slate-800">Observation médicale rédigée</h3>
                 </div>
-                <button
-                  type="button"
-                  onclick="copyElementText('pres-obs-output')"
-                  class="pres-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer"
-                >
+                <button type="button" onclick="copyElementText('pres-obs-output')" class="pres-btn text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
                   Copier
                 </button>
               </div>
 
-              <div
-                id="pres-obs-output"
-                class="clinical-prose text-xs sm:text-sm text-slate-800 whitespace-pre-line bg-slate-50 rounded-xl p-4 border border-slate-200/80 min-h-[240px] max-h-[500px] overflow-y-auto"
-              >
+              <div id="pres-obs-output" class="clinical-prose text-xs sm:text-sm text-slate-800 whitespace-pre-line bg-slate-50 rounded-xl p-4 border border-slate-200/80 min-h-[240px] max-h-[500px] overflow-y-auto">
                 Aucune observation rédigée pour le moment.
               </div>
             </div>
-
           </div>
 
         </section>
@@ -1525,9 +1534,7 @@
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- BASE DE CONNAISSANCES : COURS DE PSYCHIATRIE (RÉFÉRENTIEL STAGE)         -->
-  <!-- ========================================================================= -->
+  <!-- BASE DE CONNAISSANCES : COURS DE PSYCHIATRIE -->
   <script>
     const MEDOBS_COURSES_KB = [
       {
@@ -1538,13 +1545,12 @@
           "obsession", "conversion", "delire", "discordance", "neo-realite", "angoisse",
           "psychose aigue", "psychose chronique", "dissociative", "schizophrenie"
         ],
+        bilanAttendu: "Bilan biologique de débrouillage (NFS, glycémie, ionogramme, TSH) et imagerie cérébrale (TDM/IRM) si premier épisode ou atypie pour éliminer une cause organique.",
         contenu: `DIFFÉRENCIATION NÉVROSE / PSYCHOSE & CLASSIFICATION DES PSYCHOSES :
 - NÉVROSES : Pas d'étiologie organique démontrable ; souffrance psychique ressentie comme indésirable avec conscience du caractère morbide du trouble ; conservation du contact avec le réel ; pas ou peu d'atteinte de l'expérience de la réalité ou de l'identité ; symptômes évocateurs : phobies, obsessions, conversion.
 - PSYCHOSES : Désorganisation de la personnalité, perte du sens du réel, rupture avec la réalité extérieure (néo-réalité), transformation en délire de l'expérience vécue ; aucune conscience de la morbidité du trouble ; présence de délire, discordance (parfois symptômes névrotiques associés).
 - PSYCHOSES AIGUËS : Bouffée délirante aiguë (BDA) / polymorphe, symptômes psychotiques des troubles affectifs (PMD), psychoses induites par toxiques/facteurs infectieux/métaboliques, psychose puerpérale.
-- PSYCHOSES CHRONIQUES :
-  * Schizophrénies (psychoses dissociatives) : symptômes productifs/positifs (délires) et déficitaires/négatifs (émoussement affectif, trouble du cours de la pensée).
-  * Délires chroniques non dissociatifs (non schizophréniques) : délires paranoïaques (systématisés, mécanisme interprétatif), psychoses hallucinatoires chroniques (mécanisme hallucinatoire), paraphrénies (mécanisme imaginatif).`
+- PSYCHOSES CHRONIQUES : Schizophrénies (psychoses dissociatives) et délires chroniques non dissociatifs (paranoïa, psychose hallucinatoire chronique, paraphrénie).`
       },
       {
         id: "bda",
@@ -1552,355 +1558,88 @@
         keywords: [
           "bda", "bouffee delirante", "polymorphe", "automatisme mental", "hallucination",
           "mystique", "megalomanie", "persecution", "erotisme", "depersonnalisation",
-          "excitation psychomotrice", "stupeur", "logorrhee", "mutisme", "fugue",
-          "18", "30", "choc emotionnel", "deuil", "separation", "haldol", "lévomépromazine"
+          "excitation psychomotrice", "stupeur", "logorrhee", "mutisme", "fugue"
         ],
+        bilanAttendu: "NFS, glycémie, ionogramme sanguin, bilan hépatique/rénal, bilan toxicologique urinaire/sanguin, TDM cérébrale (normal ou éliminant une lésion organique) ; absence de syndrome confusionnel.",
         contenu: `BOUFFÉES DÉLIRANTES AIGUËS (BDA / BDA POLYMORPHES) :
-- Définition : Épisode psychotique aigu et transitoire (disparaissant spontanément en ~2-3 semaines, guérison souvent sans séquelles si pris en charge ; risque de récidive ou d'évolution vers schizophrénie chez le jeune / délire non schizophrénique chez le sujet âgé). Urgence psychiatrique (risque médico-légal).
-- Terrain & début : Souvent 18-30 ans, début brutal (parfois précédé 3-4 j avant de troubles du sommeil/comportement inhabituel, ou facteur déclenchant : choc émotionnel, deuil, séparation, échec scolaire/pro, emprisonnement, service militaire).
-- Clinique : Idées délirantes polymorphes, non systématisées, chevauchantes, avec adhésion totale et oscillations de l'humeur ; présence d'automatisme mental ("idées devinées") ; hallucinations riches (auditives +++, cénesthésiques, olfactives, visuelles) ; mécanismes multiples (hallucination, illusion, interprétation, intuition) ; thèmes multiples (mystique, mégalomanie, persécution, érotisme) ; dépersonnalisation marquée ; PAS de désorientation temporo-spatiale (contrairement au syndrome confusionnel).
-- Diagnostics différentiels : Syndrome confusionnel (DTS, obnubilation, retentissement somatique), manie délirante (ATCD thymiques, hypersyntonie, absence d'hallucinations), névrose hystérique (agitation théâtrale devant public), mélancolie délirante (début dépressif progressif, délire monotone de persécution), décompensation d'une psychose chronique, cause toxique/organique.
-- Bilan & PEC : Hospitalisation (HDT/HO si besoin), bilan clinique et biologique complet, recherche de toxiques, scanner cérébral (éliminer organicité), neuroleptiques (ex. halopéridol, lévomépromazine), psychothérapie de soutien.`
+- Épisode psychotique aigu et transitoire (~2-3 semaines), souvent 18-30 ans, début brutal ou prodromes sommeil/comportement, facteur déclenchant fréquent.
+- Idées délirantes polymorphes, non systématisées, chevauchantes, avec adhésion totale et oscillations de l'humeur ; automatisme mental, hallucinations riches, thèmes multiples (mystique, mégalomanie, persécution, érotisme) ; PAS de désorientation temporo-spatiale.`
       },
       {
         id: "grossesse_post_partum",
         titre: "Troubles Psychiques de la Grossesse et du Post-Partum",
         keywords: [
           "grossesse", "post partum", "post-partum", "puerperale", "baby blues",
-          "accouchement", "allaitement", "enfant", "infanticide", "suicide mere",
-          "deni de grossesse", "trimestre", "vomissements gravidiques", "phobie d impulsion"
+          "accouchement", "allaitement", "enfant", "infanticide", "deni de grossesse"
         ],
+        bilanAttendu: "Bilan infectieux/inflammatoire (NFS, CRP), thyroïdien (TSH) et métabolique en post-partum ; évaluation systématique du risque suicidaire et infanticide.",
         contenu: `TROUBLES PSYCHIQUES DE LA GROSSESSE ET DU POST-PARTUM :
-- Risque majeur : Tentative de suicide maternel, infanticide, maltraitance, altération du lien mère-enfant.
-- Psychose puerpérale : Survient souvent brutalement entre le 5e et le 25e jour du post-partum (ou progressivement avec insomnie, cauchemars, anxiété) ; tableau de BDA (thèmes centrés sur l'enfant/filiation, humeur labile oscillant entre euphorie/agitation et dépression/stupeur, phobies d'impulsion, risque impulsif de suicide/infanticide). Urgence avec hospitalisation, bilan étiologique pour éliminer une organicité, neuroleptiques et psychothérapie précoce.
-- Baby blues (blues du 3e jour) : Entre le 3e et le 5e jour du post-partum, très fréquent, résolutif en quelques jours (labilité émotionnelle, pleurs, irritabilité, anxiété, découragement, fatigue).
-- Dépression du post-partum : Plus tardive (2e au 5e mois) et souvent larvée, pouvant altérer la relation mère-enfant.
-- Pendant la grossesse : Angoisse/troubles somatiques (1er trimestre : envies, cauchemars, vomissements gravidiques ; 2e trimestre : transformation corporelle, autodépréciation, parfois délire somatique ; 3e trimestre : angoisse de l'accouchement/maternité, névrose post-traumatique si accouchement difficile) ; déni de grossesse (grossesse perçue comme non réelle, découverte tardive ou à l'accouchement).
-- Diagnostics différentiels : BDA toxique/organique, troubles thymiques ou psychoses dissociatives sans lien obstétrical.`
+- Baby blues (J3-J5), psychose puerpérale (souvent J5-J25, tableau aigu polymorphe avec risque impulsif), dépression du post-partum (2e-5e mois). Risque suicidaire maternel, infanticide et altération du lien mère-enfant.`
       },
       {
         id: "delirium_tremens",
-        titre: "Delirium Tremens (Sevrage alcoolique)",
+        titre: "Delirium Tremens & Alcoolisme (Sevrage, Wernicke, Korsakoff)",
         keywords: [
           "alcool", "ethylique", "sevrage", "tremblement", "delirium", "tremens",
           "zoopsie", "onirique", "confusion", "dts", "sudation", "fievre", "tachycardie",
-          "convulsion", "epilepsie", "arret alcool", "derniere prise", "araignee"
+          "convulsion", "wernicke", "thiamine", "korsakoff", "gamma gt", "vgm"
         ],
-        contenu: `DELIRIUM TREMENS (Urgence — Sevrage alcoolique) :
-- Délai : Survient 6 à 12 h après la dernière consommation chez un éthylique chronique (crises épileptiques de sevrage d'emblée généralisées à 12-24 h).
-- Triade clinique de phase d'état :
-  1. Tremblement rapide de grande amplitude (6-11 Hz) des mains puis membres, face, langue, muscles pharyngés (dysarthrie).
-  2. Agitation psychomotrice avec syndrome confusionnel (DTS), délire onirique (hallucinations visuelles terrifiantes/zoopsies, auditives, cénesthésiques type grouillement/toiles d'araignée) et forte participation affective.
-  3. Désorientation neuro-végétative sévère : sudation profuse, fièvre (38-40°C), tachycardie, HTA, déshydratation, trouble de l'osmolarité + insomnie totale.
-- Examens complémentaires : Bilan hépatique (transaminases, gamma-GT), VGM érythrocytaire élevé sans anémie (98-100 µm³), NFS, créatininémie, glycémie, ionogramme, azotémie, cholestérolémie, EEG, scanner cérébral.`
+        bilanAttendu: "NFS (macrocytose VGM élevé, thrombopénie), ionogramme (natrémie, kaliémie, chlorémie), glycémie, urée/créatinine, transaminases/Gamma-GT, albuminémie, vitamine B1/folates si disponible, EEG et TDM cérébrale.",
+        contenu: `DELIRIUM TREMENS & ALCOOLISME :
+- Sevrage alcoolique (6-12 h après arrêt, convulsions 7-48 h) : tremblements rapides, agitation/confusion/DTS, délire onirique (zoopsies, adhésion totale), désorientation neuro-végétative (fièvre, sueurs, tachycardie, HTA).
+- Encéphalopathie de Wernicke (carence en vitamine B1) : confusion, troubles oculomoteurs/nystagmus, ataxie ; urgence thérapeutique par thiamine (vitamine B1). Syndrome/maladie de Korsakoff : amnésie antérograde, fabulations, neuropathie périphérique.`
       },
       {
-        id: "mmd_acces_melancolique",
-        titre: "Maladie Maniaco-Dépressive (MMD) — Accès Mélancolique",
+        id: "mmd_melancolie_manie",
+        titre: "Maladie Maniaco-Dépressive (MMD) — Accès Mélancolique & Maniaque",
         keywords: [
           "melancolie", "depression", "depressif", "tristesse", "douleur morale", "anhedonie",
-          "dysphorie", "ralentissement", "hypomimie", "visage terreux", "suicide", "suicidaire",
-          "culpabilite", "indignite", "ruine", "incurabilite", "mutisme", "stupeur", "insomnie",
-          "anorexie", "depreciation", "unipolaire", "bipolaire", "mmd", "pmd"
+          "ralentissement", "hypomimie", "suicide", "culpabilite", "manie", "maniaque",
+          "hypomaniaque", "euphorie", "tachypsychie", "logorrhee", "fuite des idees", "bipolaire"
         ],
-        contenu: `MMD — ACCÈS MÉLANCOLIQUE (État dépressif majeur grave) :
-- Clinique : Début souvent progressif (fatigue, insomnie de la 2e moitié de la nuit, sentiment d'incapacité/dépréciation). Phase d'état : visage terreux, hypomimie, yeux fixes, humeur dépressive (tristesse intense, douleur morale, dysphorie, anhédonie), ralentissement moteur (voix monocorde, pas traînant) et psychique (pensée appauvrie, baisse attention/mémoire), distorsion cognitive (infériorité, indignité, culpabilité, ruine, pessimisme), risque suicidaire majeur, signes physiques/somatiques (anorexie, troubles sexuels, lenteur digestive, dysurie, tachycardie, HTA).
-- Formes cliniques : Mélancolie simple, stuporeuse (figé, mutique), agitée/anxieuse, délirante (thèmes de culpabilité, indignité, deuil/ruine, hypochondrie/maladie mortelle avec adhésion totale), dépression masquée.
-- Diagnostics différentiels : Dépressions secondaires/iatrogènes (corticoïdes > 40 mg/j dans les 5 premiers jours, neuroleptiques classiques, bêta-bloquants liposolubles, isoniazide, chloroquine, oestroprogestatifs, sevrage amphétamines/réserpine), comorbidités neurologiques (démences Alzheimer/vasculaire, AVC, SEP, tumeurs frontales, cécité/surdité brutale), endocrinopathies.`
+        bilanAttendu: "NFS, VS/CRP, bilan thyroïdien (T3, T4, TSH), glycémie, ionogramme, urée/créatinine, EEG et TDM cérébrale ; bilan pré-thérapeutique et surveillance si prescription de thymorégulateur (ex. Lithium).",
+        contenu: `MMD — ACCÈS MÉLANCOLIQUE & MANIAQUE :
+- Accès mélancolique : humeur dépressive, douleur morale, anhédonie, ralentissement psychomoteur, culpabilité/indignité, risque suicidaire majeur, signes somatiques (insomnie du milieu de nuit, anorexie, amaigrissement).
+- Accès maniaque/hypomaniaque : insomnie sans fatigue, excitation/euphorie ou irritabilité, tachypsychie, fuite des idées, logorrhée, désinhibition, hyperactivité.`
       },
       {
-        id: "mmd_acces_maniaque",
-        titre: "Maladie Maniaco-Dépressive (MMD) — Accès Maniaque & Hypomaniaque",
-        keywords: [
-          "manie", "maniaque", "hypomaniaque", "exaltation", "euphorie", "tachypsychie",
-          "logorrhee", "fuite des idees", "coq a l ane", "desinhibition", "hyperactivite",
-          "achats", "insomnie sans fatigue", "versatilite", "irritabilite", "mixte", "bipolaire", "lithium"
-        ],
-        contenu: `MMD — ACCÈS MANIAQUE & HYPOMANIAQUE :
-- Clinique : Insomnie précoce constante SANS asthénie/fatigue, tenue voyante/extravagante, contact familier superficiel, excitation euphorique (sentiment d'invincibilité, projets grandioses), versatilité de l'humeur (rire aux larmes, irritabilité), désordre intellectuel et relâchement des censures morales/sociales (tapage, désinhibition), tachypsychie, fuite des idées, coq-à-l'âne, hyperactivité stérile, déambulation, augmentation faim/soif, aménorrhée.
-- Formes & classification : Accès hypomaniaque (atténué), état mixte (symptômes maniaques + dépressifs) ; MMD bipolaire type I (≥ 1 accès maniaque franc ou mixte), type II (≥ 1 épisode dépressif + ≥ 1 épisode hypomaniaque sans manie franche), unipolaire (à partir du 3e épisode dépressif majeur séparé d'intervalles libres).
-- Diagnostics différentiels : Ivresses excitatrices (toxiques), schizophrénie, syndrome frontal, origine médicamenteuse (corticoïdes, dopamine).
-- Examens paracliniques MMD : NFS, VS, T3, T4, TSH, glycémie, azotémie, créatininémie, ionogramme, EEG, scanner cérébral (+ surveillance clinique et biologique notamment sous Lithium).`
-      },
-      {
-        id: "mmd_paraclinique",
-        titre: "Bilan Paraclinique en Pathologie de l'Humeur (MMD)",
-        keywords: [
-          "bilan", "paraclinique", "tsh", "thyroide", "lithium", "scanner", "eeg",
-          "ionogramme", "nfs", "glycemie", "humeur", "bipolaire", "melancolie", "manie"
-        ],
-        contenu: `EXAMENS PARACLINIQUES DANS LA MMD :
-- Examens biologiques : NFS, VS, bilan thyroïdien (T3, T4, TSH), glycémie, azotémie, créatininémie, ionogramme sanguin (et bilan pré-thérapeutique / surveillance clinique et biologique notamment sous Lithium).
-- Examens morpho-fonctionnels : EEG, scanner cérébral (pour éliminer une organicité frontale, vasculaire ou tumorale).`
-      },
-      {
-        id: "delires_paranoiaques",
-        titre: "Délires Chroniques Systématisés — Paranoïa",
+        id: "delires_chroniques",
+        titre: "Délires Chroniques (Paranoïa, Paraphrénie, PHC)",
         keywords: [
           "paranoia", "paranoiaque", "interpretation", "persecution", "jalousie", "erotomanie",
-          "revendication", "querulent", "sensitif", "kretshmer", "reference", "systematise",
-          "secteur", "reseau", "prejudice", "plainte", "proces"
+          "revendication", "sensitif", "paraphrenie", "fantastique", "phc", "hallucinatoire",
+          "automatisme", "tpha", "mms"
         ],
-        contenu: `DÉLIRES CHRONIQUES SYSTÉMATISÉS (Non dissociatifs, début tardif ≥ 35 ans, clairs/cohérents, mécanisme interprétatif pur en pleine lucidité, sans évolution déficitaire) :
-1. Délires passionnels (en secteur, excitation intellectuelle, risque médico-légal) :
-   - Revendication : quérulent processif, inventeur méconnu, idéaliste passionné.
-   - Érotomanie (prédominance femme seule 40-55 ans) : 3 stades (Espoir → Dépit → Rancune).
-   - Jalousie (homme > femme) : enquête morbide, conviction délirante d'infidélité.
-2. Délire d'interprétation (en réseau) : persécution, préjudice, malveillance, mégalomanie secondaire (« on me trompe car je suis important »), plaintes/agression du persécuteur.
-3. Délire sensitif de relation (Kretschmer) : personnalité sensitive vulnérable, idées de persécution et de référence (« on parle de moi, on se moque de moi »), limité au cercle familial/professionnel, oscillations dépressives.`
+        bilanAttendu: "NFS, VS, glycémie, Gamma-GT/alcoolémie, TSH, sérologie TPHA, bilan cognitif/MMS, EEG et TDM/IRM cérébral pour éliminer une cause organique, toxique ou neurodégénérative.",
+        contenu: `DÉLIRES CHRONIQUES :
+- Paranoïa : début souvent ≥ 35 ans, délire systématisé/cohérent, mécanisme interprétatif en pleine lucidité, sans syndrome dissociatif (passionnels, interprétation en réseau, sensitif de relation).
+- Paraphrénie : thématique fantastique, mécanisme imaginatif + hallucinations, adaptation quotidienne conservée, pas de syndrome déficitaire schizophrénique.
+- Psychose Hallucinatoire Chronique (PHC) : délire chronique (> 6 mois) à mécanisme hallucinatoire prédominant + automatisme mental.`
       },
       {
-        id: "paraphrenies",
-        titre: "Délires Chroniques — Paraphrénies",
+        id: "nevroses_phobie_hysterie_anxiete",
+        titre: "Névroses (Phobique, Hystérique), Anxiété, Dissociation & Conversion",
         keywords: [
-          "paraphrenie", "fantastique", "imagination", "imaginatif", "filiation",
-          "immortalite", "mission divine", "neologisme", "poetique", "bi-partition", "adaptation"
+          "phobie", "agoraphobie", "claustrophobie", "hysterie", "hysterique", "conversion",
+          "dissociation", "astasia abasie", "aphonie", "anxiete", "panique", "tspt", "schizophrenie"
         ],
-        contenu: `LES PARAPHRÉNIES (Début 30-45 ans) :
-- 5 critères diagnostiques :
-  1. Thématique fantastique (filiation grandiose, domination du monde, action sur l'univers, immortalité, mission divine).
-  2. Prévalence et richesse du mécanisme délirant imaginatif (associé à des hallucinations), discours prolixe/poétique avec néologismes.
-  3. Coexistence paradoxale du monde fantastique et d'une bonne adaptation à la réalité quotidienne (activité professionnelle conservée, délire limité au discours/écrits).
-  4. Absence ou faible systématisation (incohérence interne du récit fantastique).
-  5. Absence d'évolution déficitaire schizophrénique (mais évolution possible vers amplification du délire ou désorganisation).`
+        bilanAttendu: "Examens complémentaires ciblés selon le tableau somatique ou neurologique pour éliminer une atteinte organique réelle avant de retenir une conversion ou une dissociation.",
+        contenu: `NÉVROSES, CONVERSION & DISSOCIATION :
+- Phobie : peur irrationnelle et élective déclenchée par un objet/situation sans danger réel, cédant à l'évitement.
+- Hystérie / Conversion : symptômes moteurs, sensitifs ou sensoriels d'allure organique sans substrat lésionnel, parfois avec belle indifférence ou bénéfices secondaires.
+- Syndrome dissociatif : rupture de l'unité psychique (contact dissociatif, barrages, fading, ambivalence, discordance) orientant vers une psychose dissociative / schizophrénie.`
       },
       {
-        id: "delires_chroniques_dd_bilan",
-        titre: "Délires Chroniques — Diagnostics Différentiels & Bilan Paraclinique",
+        id: "demence_confusion",
+        titre: "Syndrome Confusionnel & Démences (Maladie d'Alzheimer)",
         keywords: [
-          "delire", "paranoide", "schizophrenie", "phc", "tpha", "syphilis", "gamma-gt",
-          "alcoolemie", "bilan delire", "confusion", "toxique"
+          "confusion", "confusionnel", "obnubilation", "desorientation", "onirisme",
+          "demence", "alzheimer", "memoire", "aphasie", "apraxie", "agnosie"
         ],
-        contenu: `DÉLIRES CHRONIQUES — DIAGNOSTICS DIFFÉRENTIELS & EXAMENS COMPLÉMENTAIRES :
-- Diagnostics différentiels : Délire paranoïde / schizophrénie paranoïde à début tardif (délire flou, mal systématisé, illogique, syndrome dissociatif), délire mélancolique (fixe, monotone, vécu pénible secondaire à la dépression), confusion mentale, prise de toxiques, Psychose Hallucinatoire Chronique (PHC).
-- Examens complémentaires systématiques : NFS, VSH, alcoolémie, gamma-GT, glycémie, sérologie TPHA, EEG, scanner cérébral.`
-      },
-      {
-        id: "phobie_nevrose",
-        titre: "La Phobie ou Névrose Phobique & États Névrotiques",
-        keywords: [
-          "phobie", "agoraphobie", "claustrophobie", "ereutophobie", "nosophobie",
-          "dysmorphophobie", "impulsion", "defenestration", "objet contraphobique",
-          "nevrotique", "ca", "surmoi", "moi", "conflit psychique", "asthenie matinale",
-          "hypochondriaque", "obsessionnelle"
-        ],
-        contenu: `NÉVROSE PHOBIQUE & ÉTATS NÉVROTIQUES :
-- Phobie / Névrose phobique : Crainte angoissante irrationnelle, tenace et élective déclenchée par une situation ou un objet phobogène sans danger objectif, disparaissant à l'arrêt de l'exposition ; syndrome dominé par l'angoisse avec mécanismes de défense / objet contraphobique.
-  * Adulte (situations) : agoraphobie (espaces vides), claustrophobie (espaces clos), phobie des transports/transports collectifs, phobie d'impulsion (défenestration, armes/tranchants), cas limites : éreutophobie (peur de rougir), nosophobie (peur des maladies).
-  * Enfant/adolescent : préscolaire (obscurité, séparation maternelle, animaux), scolaire, adolescent (dysmorphophobie — parfois symptôme inaugural de schizophrénie). PEC : TCC, désensibilisation/exposition progressive, anxiolytiques mineurs (benzodiazépines avec vigilance sur l'accoutumance).
-- États névrotiques (conflit intrapsychique Ça / Moi / Surmoi, affection psychogène) : Angoisse centrale, asthénie (maximale le matin), troubles du sommeil/sexuels, inhibitions, syndrome hypochondriaque.`
-      },
-      {
-        id: "nevrose_hysterique",
-        titre: "Névrose Hystérique (Conversion & Dissociation)",
-        keywords: [
-          "hysterie", "hysterique", "conversion", "dissociation", "astasia abasie",
-          "paralysie", "hemiplegie", "phonation", "voix chuchotee", "charcot",
-          "syncopale", "pseudo-coma", "anesthésie", "paresthesie", "cenesthesie",
-          "cecité", "surdite transitoire", "benefice secondaire", "histrionique"
-        ],
-        contenu: `NÉVROSE HYSTÉRIQUE :
-- Définition : Association variable de symptômes de conversion (symptômes d'apparence organique/neurologique touchant les fonctions de relation sans substrat lésionnel), de dissociation hystérique (amnésie, fugue, dépersonnalisation), de traits histrioniques/passifs-dépendants, de bénéfice secondaire et d'une relation particulière au médecin.
-- Clinique : Crises aiguës (grande crise de Charcot avec boule œsophagienne/agitation théâtrale sans dissolution complète de la conscience, crise syncopale, crises neuro-végétatives : hoquet, bâillements, rires/pleurs incoercibles, pseudo-coma) ; manifestations durables : motrices (astasie-abasie, paralysies/monoplégies/hémiplégies atypiques, aphonie avec voix chuchotée conservée, contractures/spasmes, torticolis, trismus, fausses défenses abdominales, pseudo-grossesse), sensitives (anesthésies, paresthésies, cénesthésies atypiques), sensorielles (baisse visuelle/cécité, diplopie monoculaire, surdité transitoire, anosmie).
-- PEC : Attitude sobre, calme et ferme (éviter l'escalade ou la dramatisation, limiter l'entourage/les visites pendant la crise), benzodiazépine injectable à visée anxiolytique/sédative ponctuelle si besoin (ex. diazépam) et orientation vers prise en charge psychothérapique.`
-      },
-      {
-        id: "delires_chroniques_paranoia_paraphrenie_phc",
-        titre: "Délires Chroniques (Paranoïa, Paraphrénie, Psychose Hallucinatoire Chronique)",
-        keywords: [
-          "paranoia", "paranoiaque", "interpretation", "persecution", "jalousie", "erotomanie",
-          "revendication", "querulent", "sensitif", "kretshmer", "paraphrenie", "fantastique",
-          "filiation", "neologisme", "phc", "psychose hallucinatoire chronique", "automatisme",
-          "tpha", "mms", "charles bonnet"
-        ],
-        contenu: `DÉLIRES CHRONIQUES (Paranoïa, Paraphrénie, PHC) :
-- Paranoïa (début ≥ 35 ans, non dissociatif, mécanisme interprétatif pur en pleine lucidité, sans évolution déficitaire) : délire systématisé/cohérent ; passionnels (en secteur : revendication/quérulent, érotomanie en 3 stades Espoir-Dépit-Rancune, jalousie), d'interprétation (en réseau : persécution, préjudice, mégalomanie secondaire, risque médico-légal), sensitif de relation (Kretschmer : personnalité sensitive, persécution/référence centrée sur le cercle familial/pro).
-- Paraphrénie (début 30-45 ans) : thématique fantastique (filiation, immortalité, mission divine), mécanisme imaginatif riche + hallucinations, langage prolixe/poétique/néologismes, faible systématisation, mais coexistence paradoxale avec une adaptation à la vie quotidienne et absence d'évolution déficitaire schizophrénique.
-- Psychose Hallucinatoire Chronique (PHC) : délire chronique (> 6 mois) à mécanisme principalement hallucinatoire sur personnalité antérieure souvent décrite comme normale, fréquent chez la femme isolée âgée ; hallucinations riches/chroniques (auditives, corporelles/influences) + automatisme mental (idéo-verbal, sensitivo-sensoriel, psychomoteur) avec persistance d'une part de contact au réel. Différentiels : schizophrénie paranoïde, syndrome de Charles Bonnet (déficit visuel), démence, confusion, BDA. Bilans : MMS/bilan cognitif, élimination iatrogénie, TDM/IRM cérébral, TSH, vitamines B9/B12, sérologies (syphilis/TPHA, VIH, Lyme selon contexte).`
-      },
-      {
-        id: "demence_alzheimer",
-        titre: "Démence & Maladie d'Alzheimer",
-        keywords: [
-          "demence", "alzheimer", "memoire", "mnesique", "aphasie", "apraxie", "agnosie",
-          "fonctions executives", "6 mois", "personne agee", "korsakoff", "hematome sous dural",
-          "irm", "scanner", "scintigraphie", "apoe4"
-        ],
-        contenu: `DÉMENCE & MALADIE D'ALZHEIMER :
-- Définition démence : Altération progressive de la mémoire et/ou d'au moins une autre fonction intellectuelle supérieure, suffisamment importante pour retentir sur les activités de la vie quotidienne, évoluant depuis au moins 6 mois (pathologique, distinct du vieillissement normal).
-- Maladie d'Alzheimer : Démence neuro-dégénérative la plus fréquente (plaques séniles et dégénérescence neurofibrillaire), débutant souvent (75 %) par une atteinte de la mémoire des faits récents puis diffusion aux fonctions supérieures (aphasie, apraxie, agnosie, troubles visuo-spatiaux, fonctions exécutives), troubles psycho-comportementaux (anxiété, dépression, apathie/incontinence émotionnelle, idées délirantes/hallucinations, agitation/déambulation, troubles du sommeil/alimentation) jusqu'à perte d'autonomie globale.
-- Diagnostics différentiels : Confusion mentale, dépression (pseudo-démence dépressive), hématome sous-dural chronique, syndrome de Korsakoff.
-- Bilan & PEC : Évaluation clinique et tests neuropsychologiques, bilan biologique (prise de sang pour éliminer causes métaboliques/carences/thyroïde), imagerie cérébrale (IRM ou scanner cérébral, scintigraphie si besoin) ; prise en charge symptomatique/stabilisatrice (inhibiteurs de l'acétylcholinestérase, traitement des troubles du comportement si nécessaire) + rééducation (orthophonie, psychomotricité, ergothérapie) et soutien.`
-      },
-      {
-        id: "semiologie_presentation_contact_langage",
-        titre: "Sémiologie : Présentation, Contact, Mimique & Troubles du Langage",
-        keywords: [
-          "presentation", "contact", "syntonie", "hypersyntonie", "reticence", "indifference",
-          "mimique", "hypermimie", "hypomimie", "amimie", "paramimie", "stereotypie",
-          "manierisme", "incurie", "tenue", "demarche", "titubante", "langage", "parole",
-          "brady phemie", "bradyphémie", "tachy phemie", "tachyphémie", "logorrhee", "mutisme",
-          "palilalie", "echolalie", "logoclonie", "coprolalie", "neologisme", "glossolalie",
-          "schizophasie", "barrage", "fading", "aphasie", "dyslalie", "hallucine"
-        ],
-        contenu: `SÉMIOLOGIE — PRÉSENTATION, CONTACT, MIMIQUE & LANGAGE (Prof Adeline) :
-- Présentation & inspection : tenue vestimentaire (négligée/incurie, excentrique, hyper-conventionnelle, déchirée, nudité), démarche (lente, hésitante, titubante/cérébelleuse, claudicante), hygiène/incurie, cicatrices (TS/traumatismes), signes physiques (tremblements, sueurs, mydriase/myosis).
-- Physionomie & mimique : hypermimie, hypomimie, amimie, paramimie ; hyper/hyposémie, asémie, parasémie ; stéréotypies gestuelles (balancement, frottement, mâchonnement), maniérisme (gestes/phrases artificiels/théâtraux).
-- Contact : syntonie, hypersyntonie (familiarité excessive), indifférence, réticence (méfiance/refus de répondre), contact dissocié, contact du patient halluciné (interruption du discours, attitude d'écoute, regard fixe, protections auditives).
-- Langage & parole :
-  * Débit/dynamique : bradyphémie (ralenti), tachyphémie (accéléré), logorrhée (flux intarissable), mutisme psychique.
-  * Stéréotypies verbales : palilalie, écholalie, logoclonie, coprolalie.
-  * Contenu/cours : incohérence, néologismes, glossolalie, schizophasie, barrage (arrêt brusque), fading mental (amenuisement progressif), aphasie (lésion cérébrale), dyslalie (articulation).`
-      },
-      {
-        id: "semiologie_emotion_pensee_jugement_memoire",
-        titre: "Sémiologie : Émotion/Thymie, Pensée, Jugement & Mémoire",
-        keywords: [
-          "thymie", "humeur", "anhedonie", "douleur morale", "clinophilie", "aboulie",
-          "bradypsychie", "tachypsychie", "fuite des idees", "diffluence", "coq a l ane",
-          "idees fixes", "obsedante", "parasite", "autistique", "dereelle", "paralogique",
-          "jugement", "autocritique", "interpretation delirante", "memoire", "amnesie",
-          "anterograde", "retrograde", "lacunaire", "selective", "ecmesie", "hypermesie",
-          "paramnesie", "fabulation", "deja vu", "jamais vu", "mythomanie"
-        ],
-        contenu: `SÉMIOLOGIE — ÉMOTION, PENSÉE, JUGEMENT & MÉMOIRE (Prof Adeline) :
-- Émotion / Thymie : humeur dépressive (tristesse, douleur morale, anhédonie, ralentissement psychomoteur, bradypsychie, aboulie, clinophilie, signes somatiques : insomnie du milieu de nuit, anorexie, amaigrissement, douleurs thoraciques/épigastriques, troubles sexuels ; dépression masquée à expression somatique) ; humeur expansive (euphorie, élation, versatilité/labilité, hyperthymie, hypomanie, manie) ; athymie/indifférence, athymhormie (perte de l'élan vital).
-- Pensée : cours (tachypsychie, fuite des idées, diffluence, coq-à-l'âne, logorrhée/graphorrhée ; bradypsychie, appauvrissement/monoïdéisme ; barrages, fading mental) ; contenu (idées fixes/prévalentes, obsédantes, parasites, délirantes, phobiques) ; distorsions (pensée autistique, déréelle).
-- Jugement & raisonnement : excès superficiel, affaiblissement/perte (confusion, démence, absence d'autocritique), distorsions (pensée paralogique, interprétation délirante endogène ou exogène).
-- Mémoire : amnésies (antérograde/fixation, rétrograde/évocation, antéro-rétrograde, sélective/psychogène, lacunaire) ; ecmnésie ("hallucination du passé") ; hypermnésie ; paramnésies (fausses reconnaissances/déjà vu, fabulations compensatrices, jamais vu) ; mythomanie.`
-      },
-      {
-        id: "troubles_perceptions_conscience_soi",
-        titre: "Sémiologie : Troubles des Perceptions, Automatisme Mental & Vécu Corporel",
-        keywords: [
-          "perception", "illusion", "hallucinose", "hallucination", "psychosensorielle",
-          "psychique", "automatisme mental", "echo de la pensee", "vol de pensee",
-          "devinement", "sosie", "capgras", "schema corporel", "hemiasomatognosie",
-          "anosognosie", "autotopoagnosie", "gerstmann", "cenestopathie", "depersonnalisation",
-          "hypochondrie", "dysmorphophobie", "agnosie"
-        ],
-        contenu: `TROUBLES DES PERCEPTIONS, AUTOMATISME MENTAL & VÉCU CORPOREL (Prof Adeline) :
-- Perceptions : réactivité accrue (hypervigilance anxieuse, hyperperception maniaque) ou diminuée/abolie (dépression, agnosie).
-- Fausses perceptions :
-  * Illusion : déformation d'un objet réel (physiologique ou pathologique, ex. illusion des sosies).
-  * Hallucinose : perception sans objet reconnue comme telle et non adhérée (lésions pédonculaires, épilepsies partielles).
-  * Hallucinations psychosensorielles : auditives (acoustico-verbales), visuelles (évoquent volontiers un processus organique/toxique/infectieux/confusionnel), olfactives/gustatives, tactiles (zoopathies cutanéomuqueuses), cénesthésiques.
-  * Hallucinations psychiques & automatisme mental : représentations sans support sensoriel ; automatisme idéo-verbal (commentaire des actes/pensées, écho de la pensée/lecture/écriture, vol/devinement de la pensée, mots jaculatoires), sensitif, moteur.
-- Schéma corporel & vécu de soi : organiques (membre fantôme, hémiasomatognosie, anosognosie/Anton-Babinski, autotopoagnosie/syndrome de Gerstmann, cénesthopathies) ; image du corps & conscience de soi (dépersonnalisation, hypochondrie, dysmorphophobie).`
-      },
-      {
-        id: "syndrome_delirant_analyse_7_etapes",
-        titre: "Syndrome Délirant — Analyse Sémiologique en 7 Étapes",
-        keywords: [
-          "delirant", "delire", "persecution", "megalomanie", "influence", "mystique",
-          "autoaccusation", "erotique", "negation d organe", "cotard", "grossesse delirante",
-          "revendication", "querulent", "sinistrose", "jalousie", "transformation",
-          "zoanthropie", "lycanthropie", "interpretatif", "intuitif", "imaginatif",
-          "hallucinatoire", "systematise", "non systematise", "paranoide", "adhesion", "reseau", "secteur"
-        ],
-        contenu: `SYNDROME DÉLIRANT — ANALYSE EN 7 ÉTAPES (Prof Adeline) :
-1. Début : aigu ("coup de tonnerre" ou prodromes sommeil/anxiété/comportement) ou progressif ; ancienneté, inaugural/récidive, facteurs déclenchants (deuil, rupture, puerpéralité, toxiques, médicaments : corticoïdes/amphétamines/thyroïde/isoniazide, causes organiques infectieuses/traumatiques/tumorales/sevrage).
-2. Thèmes : persécution, mégalomanie, influence, mystique/ésotérique/démonopathie, autoaccusation/culpabilité/indignité, érotique, négation d'organe, grossesse délirante, sosies, revendication (quérulent processif, sinistrose), jalousie, transformation (zoanthropie, lycanthropie).
-3. Mécanismes : interprétatif (endogène ou exogène, rigide), intuitif (conviction brusque sans preuve), imaginatif (récit luxuriant), hallucinatoire.
-4. Organisations : systématisé (cohérent, thème unique, en réseau ou en secteur) vs non systématisé / paranoïde (flou, polymorphe, imprévisible, BDA/schizophrénie).
-5. Réaction au délire (selon thème, angoisse, thymie).
-6. Adhésion : totale/inébranlable (parfois délire partagé / à deux) ou partielle/critiquée.
-7. Évolution : court terme (parfois recrudescence vespérale/obscurité) et moyen terme (régression, chronicité, enkystement).`
-      },
-      {
-        id: "syndrome_confusionnel_complet",
-        titre: "Syndrome Confusionnel (Urgence Organique)",
-        keywords: [
-          "confusion", "confusionnel", "obnubilation", "torpeur", "desorientation",
-          "temporo-spatiale", "perplexite anxieuse", "onirisme", "stuporeux", "hallucinatoire",
-          "ponction lombaire", "fond d oeil", "htic", "meninge", "organique", "urgence"
-        ],
-        contenu: `SYNDROME CONFUSIONNEL — URGENCE ORGANIQUE RÉVERSIBLE (Prof Adeline) :
-- Caractéristiques : trouble de la conscience aigu, transitoire et réversible, d'origine organique (infectieuse, toxique, métabolique, traumatique, tumorale) ; obnubilation à torpeur, désorientation temporo-spatiale, perplexité anxieuse, onirisme ("rêve vécu et agi"), troubles mnésiques et de la synthèse mentale ; souvent précédé de prodromes à recrudescence vespérale (insomnie, céphalées).
-- Présentation & signes physiques : faciès figé/hagard, contact difficile/imprécis, parole pauvre/mal articulée, agitation/raptus impulsifs, déshydratation/dénutrition/fièvre/sueurs/tachycardie, signes neurologiques/méningés/HTIC à rechercher (céphalées, raideur, vomissements en jet, photophobie, convulsions, mydriase).
-- Formes cliniques : stuporeuse/confusionnelle pure (mutisme, akinésie, jusqu'à catatonie/semi-coma), hallucinatoire (délire onirique visuel, agitation nocturne), onirique pure.
-- Examens paracliniques : NFS, glycémie, ionogramme sanguin, créatininémie, transaminases, gamma-GT, TPHA, fond d'œil, ponction lombaire (si contexte infectieux/méningé), TDM cérébral sans/avec injection, EEG.`
-      },
-      {
-        id: "syndrome_dementiel_complet",
-        titre: "Syndrome Démenciel & Diagnostics Étiologiques",
-        keywords: [
-          "dementiel", "demence", "apraxie", "ideatoire", "ideo-motrice", "constructive",
-          "habillage", "agnosie", "aphasie de wernicke", "phaso-agnoso-apraxique", "gatisme",
-          "radotage", "perseveration", "neuropsychologique", "arteriopathie", "pick",
-          "parkinson", "huntington", "hypothyroidie", "encephalopathie hepatique"
-        ],
-        contenu: `SYNDROME DÉMENTIEL (Prof Adeline) :
-- Définition : affaiblissement mental global, progressif et acquis (organique, souvent irréversible) chez un sujet antérieurement normal, altérant les facultés supérieures, la mémoire, l'orientation, le jugement et l'autonomie.
-- Symptomatologie : présentation (incurie, gâtisme), troubles de l'attention/concentration, mémoire (atteinte des faits récents, conservation relative des souvenirs anciens, radotage, fausses reconnaissances), désorientation temporo-spatiale, troubles du jugement, modification de la personnalité et du comportement (agitation nocturne, irritabilité, gâtisme), pensée appauvrie/lente avec persévérations, troubles du langage (écholalie, palilalie, aphasie de Wernicke).
-- Troubles neurologiques : apraxies (idéatoire, idéo-motrice, constructive, d'habillage), agnosies, syndrome aphaso-agnoso-apraxique.
-- Étiologies : traumatismes (hématome sous-dural chronique, boxeurs), intoxications (CO, alcool chronique, dialyse/aluminium), tumeurs cérébrales (frontale +++), infections/inflammations (méningo-encéphalite syphilitique/paralysie générale, abcès, encéphalites, SEP), métaboliques/endocrines (hypothyroïdie, hypoparathyroïdie, dyskaliémie/calcémie, encéphalopathie hépatique), démence artériopathique/vasculaire, démences primitives (Alzheimer, maladie de Pick, sous-corticales : Parkinson, Huntington).
-- Paraclinique : NFS, glycémie, bilan hépatique et endocrinien, fond d'œil, ponction lombaire si indiqué, TDM/IRM cérébral, EEG, bilan neuropsychologique.`
-      },
-      {
-        id: "syndrome_anxieux_dissociatif_conversion",
-        titre: "Syndrome Anxieux, Syndrome Dissociatif & Syndrome de Conversion",
-        keywords: [
-          "anxieux", "anxiete", "tag", "panique", "attaque de panique", "phobie sociale",
-          "raptus anxieux", "stress post traumatique", "tspt", "reviviscence", "cauchemar",
-          "dissociatif", "dissociation", "bizarrerie", "hermetisme", "detachement",
-          "ambivalence", "parathymie", "negativisme", "catatonie", "catalepsie", "flexibilite cireuse",
-          "conversion", "belle indifference", "charcot", "astasie abasie", "aphonie", "globus"
-        ],
-        contenu: `ANXIÉTÉ, DISSOCIATION & CONVERSION (Prof Adeline) :
-- Syndrome anxieux : attente anxieuse, inquiétude, manifestations somatiques (insomnie, palpitations/tachycardie/constriction thoracique, dyspnée/boule œsophagienne, tremblements/sueurs, troubles digestifs et génito-urinaires). Formes : TAG, attaque de panique (aiguë, brève, intense), phobies (agoraphobie, phobie sociale), raptus anxieux (impulsion aiguë), TSPT (latence, syndrome de répétition/cauchemars/reviviscences, hypervigilance/évitement/irritabilité).
-- Syndrome dissociatif (rupture de l'unité psychique, schizophrénie) : contact dissociatif (bizarrerie, hermétisme, détachement, ambivalence) ; intellectuel (troubles des associations, barrages, fading mental, automatismes idéo-verbaux/sensitifs/moteurs, flou de la pensée, langage dissocié/schizophasie/verbigérations, pensée paralogique/magique/rationalisme morbide) ; affectif & comportemental (athymhormie, négativisme, ambivalence affective, parathymies, discordance, paramimies, inertie/catatonie/catalepsie/flexibilité cireuse).
-- Syndrome de conversion : symptômes moteurs/sensitifs/sensoriels/neurovégétatifs évoquant une atteinte neurologique/organique sans substrat anatomo-physiologique ni lésion organique, non contrôlés volontairement, souvent avec "belle indifférence", bénéfices secondaires et suggestibilité (ex. grande attaque de Charcot, pseudo-crises, paralysies atypiques, astasie-abasie, aphonie avec conservation possible du chuchotement, anesthésies en gant/botte, boule œsophagienne, spasmes).`
-      },
-      {
-        id: "personnalites_mecanismes_defense",
-        titre: "Troubles de la Personnalité & Mécanismes de Défense",
-        keywords: [
-          "personnalite", "paranoiaque", "schizoide", "schizotypique", "borderline", "etat limite",
-          "histrionique", "antisociale", "psychopathique", "narcissique", "dependante",
-          "obsessionnelle", "compulsive", "phobique", "defense", "refoulement", "regression",
-          "isolation", "deplacement", "denegation", "sublimation", "clivage", "idealisation",
-          "deni", "projection", "fantasmatisation", "humour", "intellectualisation", "ascetisme"
-        ],
-        contenu: `PERSONNALITÉS & MÉCANISMES DE DÉFENSE (Prof Adeline) :
-- Troubles de la personnalité : modes durables, rigides et inadaptés (début au plus tard adolescence/jeune adulte) touchant ≥ 2 domaines (cognition, affectivité, fonctionnement interpersonnel, contrôle des impulsions), non liés à une substance/affection médicale, entraînant souffrance ou altération socioprofessionnelle.
-  * Psychotiques : paranoïaque (méfiance/soupçons), schizoïde (repli/froideur affective/solitude), schizotypique (bizarrerie pensée/langage/comportement, anxiété sociale persécutoire).
-  * Extraverties : état-limite/borderline (instabilité affective/identitaire, impulsivité, colères, automutilations/TS répétées, décompensations aiguës), histrionique (théâtralisme, labilité, suggestibilité, dépendance affective), antisociale/psychopathique (agressivité, irresponsabilité, absence de remords, ≥ 18 ans), narcissique (grandiosité, besoin d'admiration, manque d'empathie).
-  * Introverties : passive-dépendante (soumission, besoin d'être pris en charge, peur de l'abandon), obsessionnelle-compulsive (perfectionnisme, rigidité, contrôle, avarice, obstination), phobique.
-- Mécanismes de défense : refoulement, régression, isolation et déplacement, dénégation, renversement dans le contraire, sublimation, clivage (et clivage du Moi), idéalisation, déni de la réalité (à respecter sans confrontation brutale), identification, projection, fantasmatisation, humour (sur soi-même) ; à l'adolescence : intellectualisation, ascétisme.`
-      },
-      {
-        id: "agitation_agressivite_impulsions_suicide_instincts_sommeil",
-        titre: "Agitation, Agressivité, Impulsions, Conduites Suicidaires, Instincts & Sommeil",
-        keywords: [
-          "agitation", "fureur", "agressivite", "automutilation", "impulsion", "dromomanie",
-          "fugue", "pyromanie", "kleptomanie", "suicide", "suicidaire", "suicidant",
-          "anorexie mentale", "boulimie", "potomanie", "dipsomanie", "pica", "coprophagie",
-          "sommeil", "insomnie", "hypersomnie", "narcolepsie", "cataplexie", "somnambulisme",
-          "terreur nocturne", "somniloquie", "bruxisme", "mentisme", "enuresie", "encopresie",
-          "sexualite", "satyriasis", "nymphomanie", "vaginisme", "dyspareunie"
-        ],
-        contenu: `AGITATION, AGRESSIVITÉ, IMPULSIONS, SUICIDE, INSTINCTS & SOMMEIL (Prof Adeline) :
-- Agitation & agressivité : motrice/verbale jusqu'à la fureur ; causes organiques (confusion/sevrage/toxique/infectieux/traumatique/tumoral) ou psychiques (délire persécutoire, manie, dissociation, dépersonnalisation, démence, crise réactionnelle) ; agressivité verbale/en actes, colère, automutilation, hétéro-agressivité intentionnelle ou non.
-- Impulsions : actes brusques, irréfléchis, répétés, échappant au contrôle volontaire (dromomanie/fugue, pyromanie, kleptomanie).
-- Conduites suicidaires : distinguer idées suicidaires (suicidaire), tentative de suicide (suicidant), décès (suicidé) ; évaluer systématiquement le risque suicidaire.
-- Troubles instinctuels & sphinctériens : restrictions/refus alimentaires (anorexie mentale : amaigrissement + aménorrhée + anorexie ; refus délirant ou négativisme), excès (boulimie, sitiomanie, hyperphagie, potomanie, dipsomanie), aberrations (pica, mérycisme, coprophagie) ; troubles sexuels ; énurésie, encoprésie (primaire/secondaire).
-- Sommeil : insomnie occasionnelle ou vraie (≥ 3/semaine pendant ≥ 1 mois, causes psychiques/organiques/médicamenteuses), hypersomnies (idiopathique, narcolepsie, psychiatrique, troubles du rythme circadien), parasomnies (somniloquie, somnambulisme, terreur nocturne, bruxisme, mentisme).`
-      },
-      {
-        id: "alcoolisme_sevrage_dependance_wernicke_korsakoff",
-        titre: "Alcoolisme : Sevrage, Dépendance, Encéphalopathie de Wernicke & Korsakoff",
-        keywords: [
-          "alcoolisme", "alcool", "sevrage", "delirium tremens", "hallucinose alcoolique",
-          "tolerance", "dependance", "addiction", "wernicke", "thiamine", "vitamine b1",
-          "nystagmus", "ophtalmoplegie", "ataxie", "korsakoff", "fabulations",
-          "polyneuropathie", "nevrite optique", "steppage", "pituites", "gamma gt", "vgm"
-        ],
-        contenu: `ALCOOLISME — SEVRAGE, DÉPENDANCE, WERNICKE & KORSAKOFF (Prof Adeline) :
-- Mécanismes & sevrage : adaptation membranaire et neurochimique (GABA/NMDA), tolérance, dépendance psychique et physique (vs addiction). Sevrage : syndrome mineur (dès 2-6 h : tremblements, sueurs, nausées/vomissements, HTA/tachycardie/hyperthermie), hallucinose alcoolique (12-24 h, sans trouble de la conscience, zoopsies/hallucinations critiquées ou angoissantes), crises convulsives généralisées (7-48 h), delirium tremens (confusion, agitation/onirisme avec adhésion totale, hyperactivité neuro-végétative). Paraclinique : hypokaliémie, hypochlorémie, hypoalbuminémie, ALAT/Gamma-GT/urémie/créatininémie élevées, anémie/macrocytose/thrombopénie.
-- Imprégnation chronique : faciès congestif/couperose, haleine œnolique, tremblements d'attitude, pituites matinales, troubles du caractère/jalousie, détérioration cognitive.
-- Encéphalopathie de Wernicke (carence en thiamine / vitamine B1) : urgence thérapeutique ! Triade : syndrome confusionnel/obnubilation, troubles oculomoteurs (nystagmus, paralysie du regard, anomalies pupillaires), troubles de l'équilibre/ataxie cérébelleuse/vestibulaire (+ troubles végétatifs). Traitement urgent par vitamine B1 (thiamine) avant apport glucidique massif ; risque d'évolution vers stupeur, coma, décès ou syndrome de Korsakoff.
-- Syndrome & maladie de Korsakoff : amnésie antérograde majeure, désorientation temporo-spatiale, anosognosie, amnésie rétrograde partielle, fabulations/fausses reconnaissances, persévérations, apathie ; maladie de Korsakoff = syndrome de Korsakoff + polyneuropathie axonale carentielle (B1/B6 : paresthésies, brûlures, hypoesthésie en chaussette, aréflexie achilléenne, déficit releveurs/steppage) et/ou névrite optique rétro-bulbaire. PEC : sevrage, vitamine B1 injectable puis orale, renutrition/hydratation, suivi psycho-social.`
+        bilanAttendu: "Urgence en cas de confusion : NFS, glycémie, ionogramme, urée/créatinine, bilan hépatique, TSH, TPHA, TDM cérébrale, EEG, et PL / fond d'œil si contexte infectieux ou HTIC. En cas de démence : bilan cognitif, biologique (TSH, vitamines) et IRM/TDM cérébrale.",
+        contenu: `CONFUSION & DÉMENCES :
+- Syndrome confusionnel : trouble aigu et réversible de la conscience (obnubilation, désorientation temporo-spatiale, perplexité anxieuse, onirisme) d'origine organique à explorer en urgence.
+- Démence / Alzheimer : altération progressive de la mémoire et des fonctions supérieures (≥ 6 mois) retentissant sur l'autonomie.`
       }
     ];
 
@@ -1915,6 +1654,7 @@
       const clinicalCorpus = normalizeSearchText([
         formData.motif,
         formData.hdm,
+        formData.bilanParaclinique,
         formData.atcdPsy,
         formData.atcdTox,
         formData.atcdMed,
@@ -1947,16 +1687,11 @@
         .slice(0, maxCards)
         .map(item => item.card);
 
-      if (matched.length === 0) {
-        return [MEDOBS_COURSES_KB[0], MEDOBS_COURSES_KB[9]];
-      }
-      return matched;
+      return matched.length ? matched : [MEDOBS_COURSES_KB[0], MEDOBS_COURSES_KB[6]];
     }
   </script>
 
-  <!-- ========================================================================= -->
-  <!-- MOTEUR APPLICATION, PROMPT IA (2 COUCHES), SALLES/LITS, ÉVOLUTIONS & WORD -->
-  <!-- ========================================================================= -->
+  <!-- MOTEUR APPLICATION -->
   <script>
     const STORAGE_KEYS = {
       patients: "medobs_patients_v1",
@@ -1975,13 +1710,14 @@
 Règles strictes :
 1. Respecte exactement le squelette de l'observation médicale :
    - État civil & motif d'hospitalisation
-   - Antécédents (toxiques, psychiatriques, médicaux, gynéco-obstétricaux si patiente)
-   - Biographie (grossesse/naissance, développement psychomoteur, vie scolaire, puberté/vie affective/sexuelle, vie professionnelle, personnalité, entourage socio-économique)
-   - Histoire de la maladie (chronologie claire, facteurs déclenchants, sommeil, comportements, traitements reçus)
+   - Antécédents (toxiques rédigés séparément par substance, psychiatriques, médicaux, gynéco-obstétricaux si patiente)
+   - Biographie
+   - Histoire de la maladie
+   - Bilans paracliniques à demander & résultats attendus selon les cours
    - Examen physique et neurologique
-   - Examen psychiatrique (Présentation/Contact/Comportement, Conduites instinctuelles, Fonctions supérieures & Pensée, Affects & Humeur)
-   - Résumé syndromique et hypothèses diagnostiques (en t'appuyant sur les fiches du référentiel de cours fournies si pertinentes, sans inventer de faits absents du dossier)
-   - Traitement prescrit / Conduite à tenir
+   - Examen psychiatrique
+   - Traitement prescrit
+   - Hypothèse diagnostique, arguments pour et arguments contre (selon le cours)
 2. Utilise un vocabulaire sémiologique médical précis, clair et professionnel.
 3. N'invente jamais d'examens paracliniques ou d'antécédents non renseignés ; signale les éléments manquants ou à préciser si nécessaire.`
       },
@@ -1992,6 +1728,14 @@ Sois précis, structuré et concis :
 - Examen psychiatrique (Présentation/contact, conduites instinctuelles, fonctions supérieures/pensée, affects/humeur)
 - Examen somatique / neurologique du jour
 - Traitement & Conduite à tenir (CAT)`
+      },
+      hypotheses: {
+        system: `Tu es un clinicien enseignant en psychiatrie. À partir des éléments cliniques du patient et des fiches du référentiel de cours fournies, propose :
+1. Une hypothèse diagnostique principale claire.
+2. Un paragraphe d'ARGUMENTS POUR cette hypothèse en t'appuyant sur la sémiologie et les critères des cours.
+3. Un paragraphe d'ARGUMENTS CONTRE / diagnostics différentiels en t'appuyant sur les critères des cours.
+Réponds STRICTEMENT au format JSON suivant (sans markdown autour) :
+{"hypothese":"...","arguments_pour":"...","arguments_contre":"..."}`
       }
     };
 
@@ -2708,15 +2452,17 @@ Sois précis, structuré et concis :
       const ids = [
         "field-nom", "field-prenom", "field-age", "field-etatcivil", "field-profession",
         "field-nse", "field-scolarite", "field-religion", "field-fratrie", "field-origine",
-        "field-salle", "field-lit", "field-motif", "atcd-tox-debut", "atcd-tox-derniere-prise",
-        "atcd-tox-raison-arret", "atcd-tox-free", "atcd-psy-free", "atcd-med-free", "atcd-gyneco-free",
-        "bio-grossesse-naissance", "bio-dev-psychomoteur", "bio-vie-scolaire", "bio-puberte-affectif",
-        "bio-vie-professionnelle", "bio-personnalite", "field-biographie", "bio-personnalite-entourage",
-        "field-hdm", "om-gen-free", "om-constantes", "om-cardio-free", "om-pulmo-free",
-        "om-abdo-free", "om-neuro-free", "om-gang-free", "om-pres-free", "om-inst-free",
-        "om-pens-free", "om-aff-free", "field-traitement", "field-obs-medicale",
-        "evo-jour-tag", "evo-resume-text", "evo-pres-free", "evo-inst-free", "evo-pens-free",
-        "evo-aff-free", "evo-phy-free", "evo-cat-text", "evo-presentation-text"
+        "field-salle", "field-lit", "field-motif", "atcd-tox-free", "atcd-psy-free",
+        "atcd-med-free", "atcd-gyneco-free", "bio-grossesse-naissance", "bio-dev-psychomoteur",
+        "bio-vie-scolaire", "bio-puberte-affectif", "bio-vie-professionnelle", "bio-personnalite",
+        "bio-staged-input", "field-biographie", "bio-personnalite-entourage",
+        "field-hdm", "field-bilan-paraclinique", "om-gen-free", "om-constantes", "om-cardio-free",
+        "om-pulmo-free", "om-abdo-free", "om-neuro-free", "om-gang-free", "om-pres-free",
+        "om-inst-free", "om-pens-free", "om-aff-free", "field-traitement",
+        "field-hypothese-diagnostique", "field-arguments-pour", "field-arguments-contre",
+        "field-obs-medicale", "evo-jour-tag", "evo-resume-text", "evo-pres-free",
+        "evo-inst-free", "evo-pens-free", "evo-aff-free", "evo-phy-free", "evo-cat-text",
+        "evo-presentation-text"
       ];
       ids.forEach(id => {
         const el = document.getElementById(id);
@@ -2731,7 +2477,8 @@ Sois précis, structuré et concis :
       document.querySelectorAll("#view-form input[type='checkbox']").forEach(cb => {
         cb.checked = false;
       });
-      document.getElementById("tox-extra-fields")?.classList.add("hidden");
+      const toxContainer = document.getElementById("tox-per-substance-container");
+      if (toxContainer) toxContainer.innerHTML = "";
       document.getElementById("evo-count").textContent = "0";
       document.getElementById("evo-history-list").innerHTML = "";
     }
@@ -2745,11 +2492,256 @@ Sois précis, structuré et concis :
       switchFormTab("obs");
     }
 
+    // =========================================================================
+    // ANTÉCÉDENTS TOXIQUES SÉPARÉS PAR SUBSTANCE
+    // =========================================================================
+    function getSubstanceSlug(name) {
+      return normalizeSearchText(name).replace(/[^a-z0-9]+/g, "_");
+    }
+
+    function readToxicSubstanceDetailsFromDOM(existingMap = {}) {
+      const map = { ...existingMap };
+      document.querySelectorAll(".atcd-tox-chip").forEach(cb => {
+        const tox = cb.value;
+        const slug = getSubstanceSlug(tox);
+        const debutEl = document.getElementById(`tox-sub-debut-${slug}`);
+        const quantiteEl = document.getElementById(`tox-sub-quantite-${slug}`);
+        const derniereEl = document.getElementById(`tox-sub-derniere-${slug}`);
+        const arretEl = document.getElementById(`tox-sub-arret-${slug}`);
+        const redactionEl = document.getElementById(`tox-sub-redaction-${slug}`);
+        if (debutEl || quantiteEl || derniereEl || arretEl || redactionEl) {
+          map[tox] = {
+            debut: (debutEl?.value || "").trim(),
+            quantite: (quantiteEl?.value || "").trim(),
+            dernierePrise: (derniereEl?.value || "").trim(),
+            raisonArret: (arretEl?.value || "").trim(),
+            redaction: (redactionEl?.value || "").trim()
+          };
+        }
+      });
+      return map;
+    }
+
+    function syncToxicSubstanceBlocks(presetMap = null) {
+      const container = document.getElementById("tox-per-substance-container");
+      if (!container) return;
+
+      const noneChecked = !!document.getElementById("atcd-tox-none")?.checked;
+      if (noneChecked) {
+        container.innerHTML = "";
+        return;
+      }
+
+      const currentSaved = presetMap || readToxicSubstanceDetailsFromDOM();
+      const checkedTox = Array.from(document.querySelectorAll(".atcd-tox-chip"))
+        .filter(cb => cb.checked)
+        .map(cb => cb.value);
+
+      container.innerHTML = checkedTox.map(tox => {
+        const slug = getSubstanceSlug(tox);
+        const d = currentSaved[tox] || {};
+        return `
+          <div class="p-3 bg-white rounded-xl border border-amber-200/90 space-y-2 shadow-2xs" data-tox-substance="${escapeHtml(tox)}">
+            <div class="flex items-center justify-between border-b border-amber-100 pb-1.5">
+              <span class="font-extrabold text-amber-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-flask text-amber-600"></i> Questionnaire & Rédaction — ${escapeHtml(tox)}
+              </span>
+              <button type="button" onclick="composeSingleToxicDraft('${escapeHtml(tox)}')" class="px-2 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded text-[10px] font-bold">
+                Rédiger ${escapeHtml(tox)}
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+              <div>
+                <label class="font-medium text-slate-500 block">Début / Ancienneté (${escapeHtml(tox)})</label>
+                <input type="text" id="tox-sub-debut-${slug}" value="${escapeHtml(d.debut || "")}" placeholder="ex: Depuis 10 ans" class="w-full p-1.5 border rounded-lg bg-slate-50">
+              </div>
+              <div>
+                <label class="font-medium text-slate-500 block">Quantité / Fréquence</label>
+                <input type="text" id="tox-sub-quantite-${slug}" value="${escapeHtml(d.quantite || "")}" placeholder="ex: 1 paquet/j, 3 verres/j" class="w-full p-1.5 border rounded-lg bg-slate-50">
+              </div>
+              <div>
+                <label class="font-medium text-slate-500 text-rose-700 font-semibold block">Dernière prise</label>
+                <input type="text" id="tox-sub-derniere-${slug}" value="${escapeHtml(d.dernierePrise || "")}" placeholder="ex: Hier / Il y a 2 jours" class="w-full p-1.5 border border-rose-200 rounded-lg bg-slate-50">
+              </div>
+              <div>
+                <label class="font-medium text-slate-500 block">Arrêt / Sevrage / Motif</label>
+                <input type="text" id="tox-sub-arret-${slug}" value="${escapeHtml(d.raisonArret || "")}" placeholder="ex: Sevrage en cours" class="w-full p-1.5 border rounded-lg bg-slate-50">
+              </div>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700 block mb-0.5">Rédaction séparée pour ${escapeHtml(tox)}</label>
+              <textarea id="tox-sub-redaction-${slug}" rows="2" placeholder="Rédaction isolée concernant uniquement ${escapeHtml(tox)}..." class="w-full p-2 border rounded-lg bg-slate-50 font-mono text-xs focus:bg-white outline-none focus:ring-2 focus:ring-amber-400">${escapeHtml(d.redaction || "")}</textarea>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function composeSingleToxicDraft(toxName) {
+      const slug = getSubstanceSlug(toxName);
+      const debut = (document.getElementById(`tox-sub-debut-${slug}`)?.value || "").trim();
+      const quantite = (document.getElementById(`tox-sub-quantite-${slug}`)?.value || "").trim();
+      const derniere = (document.getElementById(`tox-sub-derniere-${slug}`)?.value || "").trim();
+      const arret = (document.getElementById(`tox-sub-arret-${slug}`)?.value || "").trim();
+      const redactionEl = document.getElementById(`tox-sub-redaction-${slug}`);
+      if (!redactionEl) return;
+
+      const items = [
+        debut ? `début : ${debut}` : "",
+        quantite ? `quantité/fréquence : ${quantite}` : "",
+        derniere ? `dernière prise : ${derniere}` : "",
+        arret ? `arrêt/précisions : ${arret}` : ""
+      ].filter(Boolean);
+
+      redactionEl.value = `${toxName} : ${items.length ? items.join(", ") : "consommation à préciser"}.`;
+      showToast(`Rédaction mise à jour pour ${toxName}.`);
+    }
+
+    function buildSeparateToxicLines(data) {
+      if (data.atcdToxNone) {
+        return ["- Toxiques : Aucune habitude toxique rapportée."];
+      }
+      const lines = [];
+      const chips = Array.isArray(data.atcdToxChips) ? data.atcdToxChips : [];
+      const detailsMap = data.atcdToxDetails || {};
+
+      chips.forEach(tox => {
+        const slug = getSubstanceSlug(tox);
+        const d = detailsMap[tox] || {};
+        if (d.redaction) {
+          lines.push(`- ${d.redaction.endsWith(".") ? d.redaction : d.redaction + "."}`);
+        } else {
+          const items = [
+            d.debut ? `début : ${d.debut}` : "",
+            d.quantite ? `quantité/fréquence : ${d.quantite}` : "",
+            d.dernierePrise ? `dernière prise : ${d.dernierePrise}` : "",
+            d.raisonArret ? `arrêt/précisions : ${d.raisonArret}` : ""
+          ].filter(Boolean);
+          lines.push(`- ${tox} : ${items.length ? items.join(", ") : "consommation rapportée (détails à préciser)"}.`);
+        }
+      });
+
+      if (data.atcdToxFree) {
+        lines.push(`- Autres précisions toxiques : ${data.atcdToxFree}`);
+      }
+      return lines;
+    }
+
+    // =========================================================================
+    // BILAN PARACLINIQUE SELON COURS & HYPOTHÈSES DIAGNOSTIIQUES (POUR / CONTRE)
+    // =========================================================================
+    function populateParaclinicFromCourses() {
+      const data = collectFormData();
+      const matched = selectRelevantCourseKnowledge(data, 3);
+      const ta = document.getElementById("field-bilan-paraclinique");
+      if (!ta) return;
+
+      const lines = matched.map(card =>
+        `• [${card.titre}]
+  Examens & résultats attendus : ${card.bilanAttendu}`
+      );
+      ta.value = lines.join("
+
+");
+      showToast("Bilans paracliniques & résultats attendus proposés selon les cours.");
+    }
+
+    function buildLocalHypotheses(data) {
+      const matched = selectRelevantCourseKnowledge(data, 2);
+      const primary = matched[0] || MEDOBS_COURSES_KB[0];
+      const secondary = matched[1] || MEDOBS_COURSES_KB[6];
+
+      const hypTitle = data.motif
+        ? `Hypothèse à discuter devant "${data.motif}" : ${primary.titre}`
+        : primary.titre;
+
+      const pourPara = [
+        `Selon le cours (${primary.titre}), les éléments cliniques recueillis (motif : ${data.motif || "non précisé"}; histoire de la maladie : ${data.hdm || "éléments d'anamnèse en cours"}; présentation psychiatrique : ${data.psyPres || "à préciser"}, pensée : ${data.psyPens || "à préciser"}, humeur : ${data.psyAff || "à préciser"}) orientent vers cette hypothèse.`,
+        `Les antécédents (${data.atcdPsy || data.atcdTox || "à préciser selon l'anamnèse"}) et la chronologie clinique s'accordent avec les repères sémiologiques de ce cadre nosographique.`
+      ].join(" ");
+
+      const contrePara = [
+        `À l'inverse, selon le référentiel (${secondary.titre}), il convient de vérifier l'absence d'étiologie organique, métabolique, toxique ou médicamenteuse avant toute conclusion définitive, et d'évaluer les critères différentiels (notamment l'état de conscience, l'orientation temporo-spatiale, la systématisation et l'ancienneté des troubles).`,
+        data.phyNeuro
+          ? `L'examen somatique et neurologique rapporté (${data.phyNeuro}) doit être confronté aux explorations paracliniques (${data.bilanParaclinique || "bilans biologiques et imagerie/EEG selon indication"}) pour écarter une organicité.`
+          : `Un examen somatique/neurologique complet et les bilans paracliniques adaptés restent nécessaires pour écarter une cause organique.`
+      ].join(" ");
+
+      return {
+        hypothese: hypTitle,
+        arguments_pour: pourPara,
+        arguments_contre: contrePara
+      };
+    }
+
+    async function generateHypothesesWithAI() {
+      const data = collectFormData();
+      const courseContext = buildCourseContextForAI(data);
+      const hypInput = document.getElementById("field-hypothese-diagnostique");
+      const pourTa = document.getElementById("field-arguments-pour");
+      const contreTa = document.getElementById("field-arguments-contre");
+
+      const userPrompt = [
+        "À partir des données cliniques suivantes, génère l'hypothèse diagnostique, un paragraphe d'arguments POUR et un paragraphe d'arguments CONTRE selon le cours :",
+        `Motif : ${data.motif || "Non précisé"}`,
+        `Antécédents : Toxiques [${data.atcdTox || "aucun"}], Psy [${data.atcdPsy || "aucun"}], Médicaux [${data.atcdMed || "aucun"}]`,
+        `Histoire de la maladie : ${data.hdm || "Non précisée"}`,
+        `Bilan paraclinique : ${data.bilanParaclinique || "Non précisé"}`,
+        `Examen physique/neurologique : ${data.phyNeuro || "Non précisé"}`,
+        `Examen psychiatrique : Présentation [${data.psyPres || ""}], Instincts [${data.psyInst || ""}], Pensée [${data.psyPens || ""}], Affects [${data.psyAff || ""}]`,
+        `Traitement : ${data.traitement || "Non précisé"}`,
+        "",
+        "=== FICHES DE COURS PERTINENTES ===",
+        courseContext
+      ].join("
+");
+
+      try {
+        showToast("Génération des hypothèses & arguments en cours...");
+        const raw = await callSelectedAIProvider(AI_PROMPTS_CONFIG.hypotheses.system, userPrompt);
+        if (raw) {
+          const cleaned = raw.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
+          const parsed = JSON.parse(cleaned);
+          if (parsed && (parsed.hypothese || parsed.arguments_pour || parsed.arguments_contre)) {
+            if (hypInput && parsed.hypothese) hypInput.value = parsed.hypothese;
+            if (pourTa && parsed.arguments_pour) pourTa.value = parsed.arguments_pour;
+            if (contreTa && parsed.arguments_contre) contreTa.value = parsed.arguments_contre;
+            showToast("Hypothèses et arguments générés. Vous pouvez les affiner.");
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn("Fallback local hypothèses:", err);
+      }
+
+      const local = buildLocalHypotheses(data);
+      if (hypInput) hypInput.value = local.hypothese;
+      if (pourTa) pourTa.value = local.arguments_pour;
+      if (contreTa) contreTa.value = local.arguments_contre;
+      showToast("Hypothèses générées selon les cours. Vous pouvez les affiner.");
+    }
+
+    // =========================================================================
+    // COLLECTE & CHARGEMENT DU FORMULAIRE
+    // =========================================================================
     function collectFormData() {
       const checkedVals = selector =>
         Array.from(document.querySelectorAll(selector))
           .filter(el => el.checked)
           .map(el => el.value);
+
+      const toxChips = checkedVals(".atcd-tox-chip");
+      const toxNone = !!document.getElementById("atcd-tox-none")?.checked;
+      const toxDetails = readToxicSubstanceDetailsFromDOM();
+      const toxFree = (document.getElementById("atcd-tox-free")?.value || "").trim();
+
+      const tempObj = {
+        atcdToxChips: toxChips,
+        atcdToxNone: toxNone,
+        atcdToxDetails: toxDetails,
+        atcdToxFree: toxFree
+      };
+      const separateToxSummary = buildSeparateToxicLines(tempObj).join(" ");
 
       return {
         id: currentPatientId || ("pat_" + Date.now()),
@@ -2770,16 +2762,11 @@ Sois précis, structuré et concis :
         sharedGroup: document.getElementById("field-shared-group")?.value || "",
         motif: (document.getElementById("field-motif")?.value || "").trim(),
 
-        atcdToxChips: checkedVals(".atcd-tox-chip"),
-        atcdToxNone: !!document.getElementById("atcd-tox-none")?.checked,
-        atcdToxDebut: (document.getElementById("atcd-tox-debut")?.value || "").trim(),
-        atcdToxDernierePrise: (document.getElementById("atcd-tox-derniere-prise")?.value || "").trim(),
-        atcdToxRaisonArret: (document.getElementById("atcd-tox-raison-arret")?.value || "").trim(),
-        atcdToxFree: (document.getElementById("atcd-tox-free")?.value || "").trim(),
-        atcdTox: [
-          ...checkedVals(".atcd-tox-chip"),
-          (document.getElementById("atcd-tox-free")?.value || "").trim()
-        ].filter(Boolean).join(" · "),
+        atcdToxChips: toxChips,
+        atcdToxNone: toxNone,
+        atcdToxDetails: toxDetails,
+        atcdToxFree: toxFree,
+        atcdTox: separateToxSummary,
 
         atcdPsyChips: checkedVals(".atcd-psy-chip"),
         atcdPsyNone: !!document.getElementById("atcd-psy-none")?.checked,
@@ -2805,10 +2792,12 @@ Sois précis, structuré et concis :
         bioPuberteAffectif: (document.getElementById("bio-puberte-affectif")?.value || "").trim(),
         bioVieProfessionnelle: (document.getElementById("bio-vie-professionnelle")?.value || "").trim(),
         bioPersonnalite: (document.getElementById("bio-personnalite")?.value || "").trim(),
+        bioStagedInput: (document.getElementById("bio-staged-input")?.value || "").trim(),
         biographie: (document.getElementById("field-biographie")?.value || "").trim(),
         bioPersonnaliteEntourage: (document.getElementById("bio-personnalite-entourage")?.value || "").trim(),
 
         hdm: (document.getElementById("field-hdm")?.value || "").trim(),
+        bilanParaclinique: (document.getElementById("field-bilan-paraclinique")?.value || "").trim(),
 
         omGenChips: checkedVals(".om-gen-chip"),
         omGenFree: (document.getElementById("om-gen-free")?.value || "").trim(),
@@ -2857,6 +2846,9 @@ Sois précis, structuré et concis :
         ].filter(Boolean).join(", "),
 
         traitement: (document.getElementById("field-traitement")?.value || "").trim(),
+        hypotheseDiagnostique: (document.getElementById("field-hypothese-diagnostique")?.value || "").trim(),
+        argumentsPour: (document.getElementById("field-arguments-pour")?.value || "").trim(),
+        argumentsContre: (document.getElementById("field-arguments-contre")?.value || "").trim(),
         obsMedicale: (document.getElementById("field-obs-medicale")?.value || "").trim()
       };
     }
@@ -2898,11 +2890,8 @@ Sois précis, structuré et concis :
 
       checkList(".atcd-tox-chip", p.atcdToxChips);
       if (document.getElementById("atcd-tox-none")) document.getElementById("atcd-tox-none").checked = !!p.atcdToxNone;
-      setVal("atcd-tox-debut", p.atcdToxDebut);
-      setVal("atcd-tox-derniere-prise", p.atcdToxDernierePrise);
-      setVal("atcd-tox-raison-arret", p.atcdToxRaisonArret);
       setVal("atcd-tox-free", p.atcdToxFree);
-      toggleToxDetails();
+      syncToxicSubstanceBlocks(p.atcdToxDetails || {});
 
       checkList(".atcd-psy-chip", p.atcdPsyChips);
       if (document.getElementById("atcd-psy-none")) document.getElementById("atcd-psy-none").checked = !!p.atcdPsyNone;
@@ -2921,10 +2910,12 @@ Sois précis, structuré et concis :
       setVal("bio-puberte-affectif", p.bioPuberteAffectif);
       setVal("bio-vie-professionnelle", p.bioVieProfessionnelle);
       setVal("bio-personnalite", p.bioPersonnalite);
+      setVal("bio-staged-input", p.bioStagedInput);
       setVal("field-biographie", p.biographie);
       setVal("bio-personnalite-entourage", p.bioPersonnaliteEntourage);
 
       setVal("field-hdm", p.hdm);
+      setVal("field-bilan-paraclinique", p.bilanParaclinique);
 
       checkList(".om-gen-chip", p.omGenChips);
       setVal("om-gen-free", p.omGenFree);
@@ -2950,6 +2941,9 @@ Sois précis, structuré et concis :
       setVal("om-aff-free", p.omAffFree);
 
       setVal("field-traitement", p.traitement);
+      setVal("field-hypothese-diagnostique", p.hypotheseDiagnostique);
+      setVal("field-arguments-pour", p.argumentsPour);
+      setVal("field-arguments-contre", p.argumentsContre);
       setVal("field-obs-medicale", p.obsMedicale || buildObservationTextFromPatient(p));
 
       document.getElementById("display-patient-name").textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
@@ -3026,22 +3020,22 @@ Sois précis, structuré et concis :
     }
 
     function addBioTag(tag) {
-      const l = normalizeSearchText(tag);
-      if (l.includes("grossesse") || l.includes("accouchement") || l.includes("cesarienne") || l.includes("voie basse")) {
-        appendToField("bio-grossesse-naissance", tag);
-      } else if (l.includes("allaitement") || l.includes("diversification") || l.includes("assise") || l.includes("parole") || l.includes("marche") || l.includes("circoncision")) {
-        appendToField("bio-dev-psychomoteur", tag);
-      } else if (l.includes("scolar") || l.includes("eleve") || l.includes("camarade") || l.includes("professeur")) {
-        appendToField("bio-vie-scolaire", tag);
-      } else if (l.includes("puberte") || l.includes("rapport sexuel") || l.includes("amoureuse")) {
-        appendToField("bio-puberte-affectif", tag);
-      } else if (l.includes("profession")) {
-        appendToField("bio-vie-professionnelle", tag);
-      } else if (l.includes("personnalite") || l.includes("sociable") || l.includes("reserve") || l.includes("irritable")) {
-        appendToField("bio-personnalite", tag);
-      } else {
-        appendToField("bio-personnalite-entourage", tag);
+      appendToField("bio-staged-input", tag);
+    }
+
+    function validateBioDraftToMain() {
+      const staged = document.getElementById("bio-staged-input");
+      const mainBio = document.getElementById("field-biographie");
+      if (!staged || !mainBio) return;
+      const val = staged.value.trim();
+      if (!val) {
+        showToast("Aucun élément biographique à valider.");
+        return;
       }
+      mainBio.value = mainBio.value.trim() ? `${mainBio.value.trim()}
+${val}` : val;
+      staged.value = "";
+      showToast("Intégré dans la biographie générale.");
     }
 
     function addTag(tag) {
@@ -3053,16 +3047,11 @@ Sois précis, structuré et concis :
       }
     }
 
-    function toggleToxDetails() {
-      const anyChecked = Array.from(document.querySelectorAll(".atcd-tox-chip")).some(c => c.checked);
-      const noneChecked = !!document.getElementById("atcd-tox-none")?.checked;
-      document.getElementById("tox-extra-fields")?.classList.toggle("hidden", !anyChecked || noneChecked);
-    }
-
     function checkToxNone(cb) {
       if (cb.checked) {
         document.querySelectorAll(".atcd-tox-chip").forEach(c => (c.checked = false));
-        document.getElementById("tox-extra-fields")?.classList.add("hidden");
+        const container = document.getElementById("tox-per-substance-container");
+        if (container) container.innerHTML = "";
       }
     }
 
@@ -3090,7 +3079,7 @@ Sois précis, structuré et concis :
     }
 
     // =========================================================================
-    // GÉNÉRATION OBSERVATION LOCALE + IA (AVEC RÉFÉRENTIEL COURS) + EXPORT WORD
+    // GÉNÉRATION OBSERVATION LOCALE + IA + EXPORT WORD
     // =========================================================================
     function buildObservationTextFromPatient(p) {
       const identite = [
@@ -3104,10 +3093,9 @@ Sois précis, structuré et concis :
       ].filter(Boolean).join(", ");
 
       const atcdLines = [];
-      if (p.atcdToxNone) {
-        atcdLines.push("- Toxiques : Aucune habitude toxique rapportée.");
-      } else if (p.atcdTox || p.atcdToxDebut || p.atcdToxDernierePrise || p.atcdToxRaisonArret) {
-        atcdLines.push(`- Toxiques : ${p.atcdTox || "À préciser"}${p.atcdToxDebut ? ` | Début : ${p.atcdToxDebut}` : ""}${p.atcdToxDernierePrise ? ` | Dernière prise : ${p.atcdToxDernierePrise}` : ""}${p.atcdToxRaisonArret ? ` | Précisions/arrêt : ${p.atcdToxRaisonArret}` : ""}`);
+      const toxLines = buildSeparateToxicLines(p);
+      if (toxLines.length) {
+        atcdLines.push(...toxLines);
       }
       if (p.atcdPsyNone) {
         atcdLines.push("- Psychiatriques : Aucun antécédent psychiatrique connu.");
@@ -3131,7 +3119,7 @@ Sois précis, structuré et concis :
         p.bioVieProfessionnelle ? `- Vie professionnelle : ${p.bioVieProfessionnelle}` : "",
         p.bioPersonnalite ? `- Personnalité : ${p.bioPersonnalite}` : "",
         p.bioPersonnaliteEntourage ? `- Entourage socio-économique : ${p.bioPersonnaliteEntourage}` : "",
-        p.biographie ? `- Synthèse biographique : ${p.biographie}` : ""
+        p.biographie ? `- Biographie générale : ${p.biographie}` : ""
       ].filter(Boolean);
 
       const phyLines = [
@@ -3151,8 +3139,11 @@ Sois précis, structuré et concis :
         p.psyAff ? `- Affects et humeur : ${p.psyAff}` : ""
       ].filter(Boolean);
 
-      const relevantCourses = selectRelevantCourseKnowledge(p, 3);
-      const courseHint = relevantCourses.map(c => c.titre).join(" ; ");
+      const hypLines = [
+        p.hypotheseDiagnostique ? `- Hypothèse diagnostique : ${p.hypotheseDiagnostique}` : "",
+        p.argumentsPour ? `- Arguments pour (selon le cours) : ${p.argumentsPour}` : "",
+        p.argumentsContre ? `- Arguments contre (selon le cours) : ${p.argumentsContre}` : ""
+      ].filter(Boolean);
 
       return [
         `OBSERVATION MÉDICALE PSYCHIATRIQUE`,
@@ -3171,15 +3162,20 @@ Sois précis, structuré et concis :
         `IV. HISTOIRE DE LA MALADIE`,
         p.hdm || "Non renseignée.",
         ``,
-        `V. EXAMEN PHYSIQUE & NEUROLOGIQUE`,
+        `V. BILAN PARACLINIQUE & RÉSULTATS ATTENDUS (SELON COURS)`,
+        p.bilanParaclinique || "Non renseigné.",
+        ``,
+        `VI. EXAMEN PHYSIQUE & NEUROLOGIQUE`,
         phyLines.length ? phyLines.join("\n") : "- Non renseigné.",
         ``,
-        `VI. EXAMEN PSYCHIATRIQUE`,
+        `VII. EXAMEN PSYCHIATRIQUE`,
         psyLines.length ? psyLines.join("\n") : "- Non renseigné.",
         ``,
-        `VII. ORIENTATION SYNDROMIQUE & CONDUITE À TENIR`,
-        `Fiches de référence mobilisées : ${courseHint}.`,
-        `Traitement / CAT : ${p.traitement || "À préciser."}`
+        `VIII. TRAITEMENT PRESCRIT`,
+        p.traitement || "À préciser.",
+        ``,
+        `IX. HYPOTHÈSE DIAGNOSTIQUE & DISCUSSION (POUR / CONTRE)`,
+        hypLines.length ? hypLines.join("\n") : "- Non renseignée."
       ].filter(line => line !== undefined).join("\n");
     }
 
@@ -3196,7 +3192,7 @@ Sois précis, structuré et concis :
       const selected = selectRelevantCourseKnowledge(formData, 4);
       if (!selected.length) return "";
       return selected
-        .map(card => `--- FICHE DE COURS : ${card.titre} ---\n${card.contenu}`)
+        .map(card => `--- FICHE DE COURS : ${card.titre} ---\n${card.contenu}\nBilan & résultats attendus : ${card.bilanAttendu}`)
         .join("\n\n");
     }
 
@@ -3257,7 +3253,7 @@ Sois précis, structuré et concis :
 
       const userPrompt = [
         "Rédige l'observation médicale psychiatrique complète et structurée à partir des données du patient ci-dessous.",
-        "Utilise les fiches de référence du cours de psychiatrie uniquement pour structurer l'analyse sémiologique et syndromique de manière rigoureuse.",
+        "Garde chaque substance toxique rédigée séparément, intègre les bilans paracliniques/résultats attendus et l'hypothèse diagnostique avec arguments pour/contre selon les cours.",
         "",
         "=== DONNÉES DU DOSSIER PATIENT ===",
         localDraft,
@@ -3354,19 +3350,18 @@ Sois précis, structuré et concis :
       const cat = (document.getElementById("evo-cat-text")?.value || "").trim();
 
       const lines = [
-        `${jour || "Évolution journalière"} (${new Date().toLocaleDateString("fr-FR")})`,
-        resume ? `Résumé : ${resume}` : "",
-        pres ? `Présentation / Contact : ${pres}` : "",
+        jour ? `[${jour}] ${resume || ""}`.trim() : resume,
+        pres ? `Psychiatrie — Présentation/Contact : ${pres}` : "",
         inst ? `Conduites instinctuelles : ${inst}` : "",
-        pens ? `Fonctions supérieures & Pensée : ${pens}` : "",
-        aff ? `Affects & Humeur : ${aff}` : "",
-        phy ? `Examen physique & neurologique : ${phy}` : "",
-        cat ? `CAT / Traitement : ${cat}` : ""
+        pens ? `Fonctions supérieures/Pensée : ${pens}` : "",
+        aff ? `Affects/Humeur : ${aff}` : "",
+        phy ? `Examen physique/neurologique : ${phy}` : "",
+        cat ? `CAT : ${cat}` : ""
       ].filter(Boolean);
 
       const finalText = lines.join("\n");
-      const out = document.getElementById("evo-presentation-text");
-      if (out) out.value = finalText;
+      const ta = document.getElementById("evo-presentation-text");
+      if (ta) ta.value = finalText;
       return finalText;
     }
 
@@ -3374,156 +3369,62 @@ Sois précis, structuré et concis :
       saveCurrentPatient(true);
       const p = patientsList.find(item => item.id === currentPatientId);
       if (!p) {
-        showToast("Enregistrez d'abord le dossier patient.");
+        showToast("Enregistrez d'abord un patient.");
         return;
       }
-      const jour = (document.getElementById("evo-jour-tag")?.value || "").trim() || `Évolution #${(p.evolutions?.length || 0) + 1}`;
+
+      const jour = (document.getElementById("evo-jour-tag")?.value || "").trim() || `J${(p.evolutions?.length || 0) + 1}`;
       const resume = (document.getElementById("evo-resume-text")?.value || "").trim();
-      const pres = (document.getElementById("evo-presentation-text")?.value || "").trim() || generateEvolutionText();
       const cat = (document.getElementById("evo-cat-text")?.value || "").trim();
+      const presentation = (document.getElementById("evo-presentation-text")?.value || "").trim() || generateEvolutionText();
+
+      if (!presentation && !resume) {
+        showToast("Renseignez au moins un résumé ou une évolution.");
+        return;
+      }
 
       if (!Array.isArray(p.evolutions)) p.evolutions = [];
       p.evolutions.push({
         id: "evo_" + Date.now(),
-        date: new Date().toISOString(),
+        date: getTodayISO(),
+        createdAt: new Date().toISOString(),
         jour,
         resume,
-        presentation: pres,
-        cat
+        cat,
+        presentation
       });
       p.updatedAt = new Date().toISOString();
       persistPatients();
+
+      document.getElementById("evo-count").textContent = String(p.evolutions.length);
+      document.getElementById("evo-resume-text").value = "";
+      document.getElementById("evo-presentation-text").value = "";
       renderEvolutionsHistory();
       renderRoomsView();
       showToast("Évolution enregistrée.");
     }
 
     function renderEvolutionsHistory() {
-      const p = patientsList.find(item => item.id === currentPatientId);
       const listEl = document.getElementById("evo-history-list");
-      const countEl = document.getElementById("evo-count");
-      const evos = Array.isArray(p?.evolutions) ? p.evolutions : [];
-      if (countEl) countEl.textContent = String(evos.length);
+      const p = patientsList.find(item => item.id === currentPatientId);
       if (!listEl) return;
-
-      if (evos.length === 0) {
-        listEl.innerHTML = `<div class="bg-white p-4 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-400 text-center">Aucune évolution enregistrée pour ce patient.</div>`;
+      const evos = Array.isArray(p?.evolutions) ? [...p.evolutions].reverse() : [];
+      if (!evos.length) {
+        listEl.innerHTML = `<div class="bg-white p-3 rounded-xl border text-xs text-slate-400 text-center">Aucune évolution enregistrée.</div>`;
         return;
       }
-
-      listEl.innerHTML = [...evos].reverse().map((ev, revIdx) => {
-        const realIdx = evos.length - 1 - revIdx;
-        return `
-          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-medical-700">${escapeHtml(ev.jour)} · ${escapeHtml(formatDateFr(ev.date))}</span>
-              <button type="button" onclick="deleteEvolutionFromForm(${realIdx})" class="text-rose-600 hover:text-rose-800 text-[11px] font-bold">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-            ${ev.resume ? `<div class="font-semibold text-slate-700">${escapeHtml(ev.resume)}</div>` : ""}
-            <p class="whitespace-pre-line text-slate-600 font-mono text-[11px]">${escapeHtml(ev.presentation || "")}</p>
-            ${ev.cat ? `<div class="text-[11px] text-emerald-700 font-bold">CAT : ${escapeHtml(ev.cat)}</div>` : ""}
+      listEl.innerHTML = evos.map(ev => `
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-1">
+          <div class="flex items-center justify-between font-bold text-medical-700">
+            <span>${escapeHtml(ev.jour || "Évolution")}</span>
+            <span class="text-[11px] text-slate-400">${escapeHtml(formatDateFr(ev.date))}</span>
           </div>
-        `;
-      }).join("");
+          <p class="text-slate-700 whitespace-pre-line">${escapeHtml(ev.presentation || ev.resume || "")}</p>
+          ${ev.cat ? `<div class="text-[11px] text-emerald-700 font-semibold pt-1">CAT : ${escapeHtml(ev.cat)}</div>` : ""}
+        </div>
+      `).join("");
     }
 
-    function deleteEvolutionFromForm(idx) {
-      const p = patientsList.find(item => item.id === currentPatientId);
-      if (!p || !Array.isArray(p.evolutions)) return;
-      p.evolutions.splice(idx, 1);
-      persistPatients();
-      renderEvolutionsHistory();
-      renderRoomsView();
-      showToast("Évolution supprimée.");
-    }
-
-    function refreshPresentationTab() {
-      const p = patientsList.find(item => item.id === currentPatientId);
-      const titleEl = document.getElementById("pres-patient-title");
-      const metaEl = document.getElementById("pres-patient-meta");
-      const obsOut = document.getElementById("pres-obs-output");
-      const evoOut = document.getElementById("pres-evo-output");
-      const datesBar = document.getElementById("evo-dates-bar");
-      const cardsStream = document.getElementById("evo-cards-stream");
-      const badgeEl = document.getElementById("pres-active-date-badge");
-
-      if (!p) {
-        if (titleEl) titleEl.textContent = "Présentation clinique";
-        if (metaEl) metaEl.textContent = "Aucun patient sélectionné";
-        if (obsOut) obsOut.textContent = "Aucune observation rédigée pour le moment.";
-        if (evoOut) evoOut.textContent = "Aucune évolution rédigée pour le moment.";
-        return;
-      }
-
-      if (titleEl) titleEl.textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
-      if (metaEl) metaEl.textContent = `${p.age || ""} · ${p.salle || "Salle ?"} · ${p.lit || "Lit ?"} · ${p.motif || ""}`;
-      if (obsOut) obsOut.textContent = (document.getElementById("field-obs-medicale")?.value || "").trim() || p.obsMedicale || buildObservationTextFromPatient(p);
-
-      const evos = Array.isArray(p.evolutions) ? [...p.evolutions].reverse() : [];
-      const totalDays = 7 + presentationPastDaysOffset;
-      const dateList = [];
-      for (let i = 0; i < totalDays; i++) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        dateList.push(d.toISOString().slice(0, 10));
-      }
-
-      if (!activePresentationDate) {
-        activePresentationDate = evos[0]?.date ? String(evos[0].date).slice(0, 10) : dateList[0];
-      }
-      if (badgeEl) badgeEl.textContent = formatDateFr(activePresentationDate);
-
-      if (datesBar) {
-        datesBar.innerHTML = dateList.map(iso => {
-          const isAct = iso === activePresentationDate;
-          return `<button type="button" onclick="selectPresentationDate('${iso}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border ${isAct ? "bg-sky-600 text-white border-sky-600" : "bg-slate-50 text-slate-700 border-slate-200"}">${escapeHtml(formatDateFr(iso))}</button>`;
-        }).join("");
-      }
-
-      if (cardsStream) {
-        cardsStream.innerHTML = evos.length
-          ? evos.map(ev => {
-            const iso = String(ev.date || "").slice(0, 10);
-            const isSel = iso === activePresentationDate;
-            return `
-              <div onclick="selectPresentationDate('${escapeHtml(iso)}')" class="snap-start shrink-0 w-64 p-3 rounded-xl border cursor-pointer text-xs space-y-1 ${isSel ? "border-sky-600 bg-sky-50/60" : "border-slate-200 bg-slate-50"}">
-                <div class="font-extrabold text-slate-800">${escapeHtml(ev.jour || "Évolution")} · ${escapeHtml(formatDateFr(ev.date))}</div>
-                <p class="text-slate-600 line-clamp-3">${escapeHtml(ev.presentation || ev.resume || "")}</p>
-              </div>
-            `;
-          }).join("")
-          : `<div class="text-xs text-slate-400 italic py-2">Aucune évolution enregistrée dans l'historique.</div>`;
-      }
-
-      const matchingEvos = evos.filter(ev => String(ev.date || "").slice(0, 10) === activePresentationDate);
-      const displayedEvos = matchingEvos.length ? matchingEvos : evos.slice(0, 1);
-      if (evoOut) {
-        evoOut.textContent = displayedEvos.length
-          ? displayedEvos.map(ev => `${ev.jour || "Évolution"} (${formatDateFr(ev.date)})\n${ev.presentation || ev.resume || ""}${ev.cat ? `\nCAT : ${ev.cat}` : ""}`).join("\n\n---\n\n")
-          : "Aucune évolution rédigée pour le moment.";
-      }
-    }
-
-    function selectPresentationDate(iso) {
-      activePresentationDate = iso;
-      refreshPresentationTab();
-    }
-
-    function extendEvolutionHistory(days) {
-      presentationPastDaysOffset += days || 7;
-      refreshPresentationTab();
-    }
-
-    function jumpToTodayEvolution() {
-      activePresentationDate = getTodayISO();
-      refreshPresentationTab();
-    }
-
-    // =========================================================================
-    // GESTIONNAIRE DES ENREGISTREMENTS (LISTE PATIENTS)
-    // =========================================================================
     function openRecordsManager(patientId) {
       const p = patientsList.find(item => item.id === patientId);
       if (!p) return;
@@ -3535,7 +3436,7 @@ Sois précis, structuré et concis :
       if (!panel) return;
       panel.classList.remove("hidden");
       document.getElementById("mgr-patient-title").textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
-      document.getElementById("mgr-patient-meta").textContent = `${p.age || ""} · ${p.salle || "Salle ?"} · ${p.lit || "Lit ?"} · ${p.motif || ""}`;
+      document.getElementById("mgr-patient-meta").textContent = `${p.age || ""} · ${p.salle || "Sans salle"} · ${p.lit || "Sans lit"}`;
 
       document.getElementById("mgr-edit-obs-btn").onclick = () => {
         loadPatientIntoForm(p.id);
@@ -3547,45 +3448,39 @@ Sois précis, structuré et concis :
         showToast("Dossier synchronisé localement.");
       };
 
-      renderManagerEvolutions(p);
+      const listEl = document.getElementById("mgr-evolutions-list");
+      const evos = Array.isArray(p.evolutions) ? p.evolutions : [];
+      if (!listEl) return;
+      listEl.innerHTML = evos.length
+        ? evos.map((ev, idx) => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border flex items-start justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800">${escapeHtml(ev.jour || "Évolution")} · <span class="text-slate-400">${escapeHtml(formatDateFr(ev.date))}</span></div>
+              <p class="text-slate-600 whitespace-pre-line mt-0.5">${escapeHtml(ev.presentation || ev.resume || "")}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="startEditEvolution(${idx})" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg font-bold">Modifier</button>
+              <button type="button" onclick="deleteEvolution(${idx})" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-lg font-bold">Suppr.</button>
+            </div>
+          </div>
+        `).join("")
+        : `<p class="text-xs text-slate-400 italic">Aucune évolution pour ce patient.</p>`;
     }
 
     function closeRecordsManager() {
       document.getElementById("records-manager-panel")?.classList.add("hidden");
     }
 
-    function renderManagerEvolutions(p) {
-      const list = document.getElementById("mgr-evolutions-list");
-      if (!list) return;
-      const evos = Array.isArray(p.evolutions) ? p.evolutions : [];
-      if (!evos.length) {
-        list.innerHTML = `<div class="text-xs text-slate-400 italic">Aucune évolution enregistrée.</div>`;
-        return;
-      }
-      list.innerHTML = evos.map((ev, idx) => `
-        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2 text-xs">
-          <div class="min-w-0">
-            <div class="font-bold text-slate-800">${escapeHtml(ev.jour || "Évolution")} · ${escapeHtml(formatDateFr(ev.date))}</div>
-            <p class="text-slate-600 line-clamp-2">${escapeHtml(ev.presentation || ev.resume || "")}</p>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" onclick="startEditEvolution(${idx})" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg font-bold text-[11px]">Modifier</button>
-            <button type="button" onclick="deleteEvolutionFromManager(${idx})" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-lg font-bold text-[11px]">Suppr.</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
     function startEditEvolution(idx) {
       const p = patientsList.find(item => item.id === currentPatientId);
-      if (!p || !Array.isArray(p.evolutions) || !p.evolutions[idx]) return;
+      const ev = p?.evolutions?.[idx];
+      if (!ev) return;
       editingEvoIndex = idx;
-      const ev = p.evolutions[idx];
+      document.getElementById("mgr-evo-edit-box")?.classList.remove("hidden");
       document.getElementById("mgr-edit-evo-jour").value = ev.jour || "";
       document.getElementById("mgr-edit-evo-resume").value = ev.resume || "";
       document.getElementById("mgr-edit-evo-pres").value = ev.presentation || "";
       document.getElementById("mgr-edit-evo-cat").value = ev.cat || "";
-      document.getElementById("mgr-evo-edit-box")?.classList.remove("hidden");
     }
 
     function cancelEditEvolution() {
@@ -3595,87 +3490,153 @@ Sois précis, structuré et concis :
 
     function saveEditedEvolution() {
       const p = patientsList.find(item => item.id === currentPatientId);
-      if (!p || editingEvoIndex === null || !p.evolutions[editingEvoIndex]) return;
+      if (!p || editingEvoIndex === null || !p.evolutions?.[editingEvoIndex]) return;
       p.evolutions[editingEvoIndex].jour = (document.getElementById("mgr-edit-evo-jour")?.value || "").trim();
       p.evolutions[editingEvoIndex].resume = (document.getElementById("mgr-edit-evo-resume")?.value || "").trim();
       p.evolutions[editingEvoIndex].presentation = (document.getElementById("mgr-edit-evo-pres")?.value || "").trim();
       p.evolutions[editingEvoIndex].cat = (document.getElementById("mgr-edit-evo-cat")?.value || "").trim();
       persistPatients();
-      renderManagerEvolutions(p);
+      openRecordsManager(p.id);
       renderRoomsView();
-      cancelEditEvolution();
-      showToast("Évolution modifiée.");
+      showToast("Évolution mise à jour.");
     }
 
-    function deleteEvolutionFromManager(idx) {
+    function deleteEvolution(idx) {
       const p = patientsList.find(item => item.id === currentPatientId);
       if (!p || !Array.isArray(p.evolutions)) return;
       p.evolutions.splice(idx, 1);
       persistPatients();
-      renderManagerEvolutions(p);
+      openRecordsManager(p.id);
       renderRoomsView();
       showToast("Évolution supprimée.");
     }
 
+    function getRollingDates(daysPast = 7) {
+      const dates = [];
+      for (let i = 0; i <= daysPast; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        dates.push(d.toISOString().slice(0, 10));
+      }
+      return dates;
+    }
+
+    function extendEvolutionHistory(extraDays) {
+      presentationPastDaysOffset += extraDays;
+      refreshPresentationTab();
+    }
+
+    function jumpToTodayEvolution() {
+      activePresentationDate = getTodayISO();
+      refreshPresentationTab();
+    }
+
+    function refreshPresentationTab() {
+      const p = patientsList.find(item => item.id === currentPatientId) || collectFormData();
+      const titleEl = document.getElementById("pres-patient-title");
+      const metaEl = document.getElementById("pres-patient-meta");
+      const badgeEl = document.getElementById("pres-active-date-badge");
+
+      if (titleEl) titleEl.textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Présentation clinique";
+      if (metaEl) metaEl.textContent = `${p.age || ""} · ${p.salle || ""} ${p.lit || ""} · ${p.motif || ""}`.trim();
+
+      const dates = getRollingDates(7 + presentationPastDaysOffset);
+      if (!activePresentationDate) activePresentationDate = dates[0];
+      if (badgeEl) badgeEl.textContent = formatDateFr(activePresentationDate);
+
+      const datesBar = document.getElementById("evo-dates-bar");
+      if (datesBar) {
+        datesBar.innerHTML = dates.map(dt => {
+          const isAct = dt === activePresentationDate;
+          return `<button type="button" onclick="activePresentationDate='${dt}'; refreshPresentationTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${isAct ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${escapeHtml(formatDateFr(dt))}</button>`;
+        }).join("");
+      }
+
+      const evos = Array.isArray(p.evolutions) ? [...p.evolutions].reverse() : [];
+      const cardsStream = document.getElementById("evo-cards-stream");
+      if (cardsStream) {
+        cardsStream.innerHTML = evos.length
+          ? evos.map(ev => `
+            <div onclick="activePresentationDate='${escapeHtml(ev.date || getTodayISO())}'; refreshPresentationTab();" class="min-w-[220px] p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50/50 cursor-pointer shrink-0 snap-start text-xs space-y-1">
+              <div class="font-bold text-sky-700">${escapeHtml(ev.jour || "Évolution")} · ${escapeHtml(formatDateFr(ev.date))}</div>
+              <p class="text-slate-700 line-clamp-3">${escapeHtml(ev.presentation || ev.resume || "")}</p>
+            </div>
+          `).join("")
+          : `<div class="text-xs text-slate-400 italic py-2">Aucune évolution enregistrée pour ce patient.</div>`;
+      }
+
+      const dayEvo = evos.find(ev => String(ev.date || "").startsWith(activePresentationDate)) || evos[0];
+      const evoOut = document.getElementById("pres-evo-output");
+      if (evoOut) {
+        evoOut.textContent = dayEvo
+          ? `${dayEvo.jour || "Évolution"} (${formatDateFr(dayEvo.date)})\n\n${dayEvo.presentation || dayEvo.resume || ""}${dayEvo.cat ? `\n\nCAT : ${dayEvo.cat}` : ""}`
+          : "Aucune évolution rédigée pour le moment.";
+      }
+
+      const obsOut = document.getElementById("pres-obs-output");
+      if (obsOut) {
+        obsOut.textContent = (document.getElementById("field-obs-medicale")?.value || "").trim() || buildObservationTextFromPatient(p);
+      }
+    }
+
     // =========================================================================
-    // COPIE PRESSE-PAPIER POUR L'IA & PRÉSENTATION
+    // COPIE PRESSE-PAPIERS
     // =========================================================================
-    function copyToClipboard(text, successMsg = "Copié dans le presse-papiers.") {
+    function copyToClipboard(text, msg = "Copié dans le presse-papiers.") {
       if (!text) {
         showToast("Rien à copier.");
         return;
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
-          fallbackCopy(text, successMsg);
-        });
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
       } else {
-        fallbackCopy(text, successMsg);
+        fallbackCopy(text, msg);
       }
     }
 
-    function fallbackCopy(text, successMsg) {
+    function fallbackCopy(text, msg) {
       const ta = document.createElement("textarea");
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand("copy");
+      try {
+        document.execCommand("copy");
+        showToast(msg);
+      } catch (e) {
+        showToast("Copie impossible.");
+      }
       document.body.removeChild(ta);
-      showToast(successMsg);
     }
 
     function copyObservationForAI() {
-      const formData = collectFormData();
-      const obs = (document.getElementById("field-obs-medicale")?.value || "").trim() || buildObservationTextFromPatient(formData);
-      const courses = buildCourseContextForAI(formData);
+      const data = collectFormData();
+      const obs = (document.getElementById("field-obs-medicale")?.value || "").trim() || buildObservationTextFromPatient(data);
+      const courses = buildCourseContextForAI(data);
       const payload = `${AI_PROMPTS_CONFIG.observation.system}\n\n${obs}\n\n${courses}`;
-      copyToClipboard(payload, "Observation + référentiel de cours copiés pour l'IA.");
+      copyToClipboard(payload, "Observation + contexte cours copiés pour l'IA.");
     }
 
     function copyEvolutionForAI() {
-      const formData = collectFormData();
       const evo = (document.getElementById("evo-presentation-text")?.value || "").trim() || generateEvolutionText();
-      const courses = buildCourseContextForAI(formData);
-      const payload = `${AI_PROMPTS_CONFIG.evolution.system}\n\n${evo}\n\n${courses}`;
-      copyToClipboard(payload, "Évolution + cours copiés pour l'IA.");
+      copyToClipboard(`${AI_PROMPTS_CONFIG.evolution.system}\n\n${evo}`, "Évolution copiée pour l'IA.");
     }
 
-    function copyElementText(elementId) {
-      const txt = document.getElementById(elementId)?.textContent || "";
+    function copyElementText(elId) {
+      const txt = document.getElementById(elId)?.textContent || "";
       copyToClipboard(txt, "Section copiée.");
     }
 
     function copyPresentationFull() {
       const evo = document.getElementById("pres-evo-output")?.textContent || "";
       const obs = document.getElementById("pres-obs-output")?.textContent || "";
-      copyToClipboard(`${evo}\n\n====================\n\n${obs}`, "Présentation complète copiée.");
+      copyToClipboard(`${evo}\n\n==============================\n\n${obs}`, "Présentation complète copiée.");
     }
 
     // =========================================================================
     // GROUPES & MESSAGERIE BRAINSTORMING
     // =========================================================================
     function openGroupsModal() {
-      renderGroupsList();
+      renderGroupsModalList();
       document.getElementById("groups-modal")?.classList.remove("hidden");
     }
 
@@ -3685,45 +3646,35 @@ Sois précis, structuré et concis :
 
     function handleCreateGroup() {
       const name = (document.getElementById("new-group-name")?.value || "").trim();
-      const membersRaw = (document.getElementById("new-group-emails")?.value || "").trim();
+      const members = (document.getElementById("new-group-emails")?.value || "").trim();
       if (!name) {
         showToast("Saisissez un nom de groupe.");
         return;
       }
       const groups = loadJson(STORAGE_KEYS.groups, []);
-      const members = membersRaw ? membersRaw.split(",").map(s => s.trim()).filter(Boolean) : [];
       groups.push({ id: "grp_" + Date.now(), name, members });
       saveJson(STORAGE_KEYS.groups, groups);
       document.getElementById("new-group-name").value = "";
       document.getElementById("new-group-emails").value = "";
-      renderGroupsList();
+      renderGroupsModalList();
       refreshGroupsSelect();
       showToast(`Groupe "${name}" créé.`);
     }
 
-    function renderGroupsList() {
-      const container = document.getElementById("groups-list-container");
-      if (!container) return;
+    function renderGroupsModalList() {
+      const el = document.getElementById("groups-list-container");
+      if (!el) return;
       const groups = loadJson(STORAGE_KEYS.groups, []);
-      if (!groups.length) {
-        container.innerHTML = `<div class="text-slate-400 italic">Aucun groupe créé.</div>`;
-        return;
-      }
-      container.innerHTML = groups.map(g => `
-        <div class="p-2 rounded-lg bg-slate-50 border flex items-center justify-between">
-          <div>
-            <div class="font-bold text-slate-800">${escapeHtml(g.name)}</div>
-            <div class="text-[10px] text-slate-500">${escapeHtml((g.members || []).join(", ") || "Aucun membre listé")}</div>
-          </div>
-        </div>
-      `).join("");
+      el.innerHTML = groups.length
+        ? groups.map(g => `<div class="p-2 rounded-lg bg-slate-50 border flex items-center justify-between"><span class="font-bold text-slate-700">${escapeHtml(g.name)}</span><span class="text-[10px] text-slate-400 truncate max-w-[140px]">${escapeHtml(g.members || "")}</span></div>`).join("")
+        : `<p class="text-[11px] text-slate-400 italic">Aucun groupe créé.</p>`;
     }
 
     function refreshGroupsSelect() {
       const groups = loadJson(STORAGE_KEYS.groups, []);
-      const sharedSel = document.getElementById("field-shared-group");
-      if (sharedSel) {
-        sharedSel.innerHTML = `<option value="">Privé (moi uniquement)</option>` +
+      const formSel = document.getElementById("field-shared-group");
+      if (formSel) {
+        formSel.innerHTML = `<option value="">Privé (moi uniquement)</option>` +
           groups.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
       }
       const msgSel = document.getElementById("messenger-group-select");
@@ -3734,16 +3685,12 @@ Sois précis, structuré et concis :
     }
 
     function toggleMessengerBubble() {
-      toggleMessengerWindow();
+      const win = document.getElementById("messenger-window");
+      if (win) win.classList.toggle("hidden");
     }
 
     function toggleMessengerWindow() {
-      const win = document.getElementById("messenger-window");
-      if (!win) return;
-      win.classList.toggle("hidden");
-      if (!win.classList.contains("hidden")) {
-        renderMessengerMessages();
-      }
+      toggleMessengerBubble();
     }
 
     function switchMessengerGroup() {
@@ -3754,72 +3701,39 @@ Sois précis, structuré et concis :
       const input = document.getElementById("messenger-input");
       const text = (input?.value || "").trim();
       if (!text) return;
-      const grp = document.getElementById("messenger-group-select")?.value || "global";
-      const msgs = loadJson(STORAGE_KEYS.messages, []);
-      msgs.push({
+      const channel = document.getElementById("messenger-group-select")?.value || "global";
+      const messages = loadJson(STORAGE_KEYS.messages, []);
+      messages.push({
         id: "msg_" + Date.now(),
-        groupId: grp,
-        author: currentUserSession?.displayName || currentUserSession?.matricule || "Moi",
+        channel,
+        author: currentUserSession?.displayName || currentUserSession?.matricule || "Interne",
         text,
         time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
       });
-      saveJson(STORAGE_KEYS.messages, msgs);
+      saveJson(STORAGE_KEYS.messages, messages);
       if (input) input.value = "";
       renderMessengerMessages();
     }
 
     function renderMessengerMessages() {
-      const container = document.getElementById("messenger-messages");
-      if (!container) return;
-      const grp = document.getElementById("messenger-group-select")?.value || "global";
-      const msgs = loadJson(STORAGE_KEYS.messages, []).filter(m => (m.groupId || "global") === grp);
-      if (!msgs.length) {
-        container.innerHTML = `<div class="text-center text-slate-400 text-[11px] py-4">Aucun message pour le moment.</div>`;
+      const el = document.getElementById("messenger-messages");
+      if (!el) return;
+      const channel = document.getElementById("messenger-group-select")?.value || "global";
+      const messages = loadJson(STORAGE_KEYS.messages, []).filter(m => m.channel === channel);
+      if (!messages.length) {
+        el.innerHTML = `<div class="text-center text-slate-400 text-[11px] py-4">Aucun message pour le moment.</div>`;
         return;
       }
-      container.innerHTML = msgs.map(m => `
+      el.innerHTML = messages.map(m => `
         <div class="p-2 rounded-xl bg-white border border-slate-200 space-y-0.5">
-          <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold">
-            <span class="text-indigo-700">${escapeHtml(m.author)}</span>
-            <span>${escapeHtml(m.time)}</span>
+          <div class="flex items-center justify-between text-[10px] font-bold text-indigo-700">
+            <span>${escapeHtml(m.author)}</span>
+            <span class="text-slate-400">${escapeHtml(m.time)}</span>
           </div>
           <p class="text-slate-700 whitespace-pre-line">${escapeHtml(m.text)}</p>
         </div>
       `).join("");
-      container.scrollTop = container.scrollHeight;
-    }
-
-    // =========================================================================
-    // FONCTIONS COMPLÉMENTAIRES AJOUTÉES (BROUILLON & SAUVEGARDE JSON)
-    // =========================================================================
-    function clearEvolutionDraftFields() {
-      ["evo-jour-tag", "evo-resume-text", "evo-pres-free", "evo-inst-free", "evo-pens-free", "evo-aff-free", "evo-phy-free", "evo-cat-text", "evo-presentation-text"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = "";
-      });
-      document.querySelectorAll("#tab-content-evo input[type='checkbox']").forEach(cb => {
-        cb.checked = false;
-      });
-      showToast("Brouillon d'évolution vidé.");
-    }
-
-    function exportBackupJson() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        user: currentUserSession,
-        rooms: roomsData,
-        patients: patientsList,
-        groups: loadJson(STORAGE_KEYS.groups, []),
-        messages: loadJson(STORAGE_KEYS.messages, [])
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `MedObs_Sauvegarde_${getTodayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Sauvegarde JSON téléchargée.");
+      el.scrollTop = el.scrollHeight;
     }
 
     // =========================================================================
@@ -3833,12 +3747,13 @@ Sois précis, structuré et concis :
       syncThemeButton();
       initApiConfig();
 
-      const savedSession = loadJson(STORAGE_KEYS.session, null);
-      if (savedSession && (savedSession.matricule || savedSession.email)) {
-        currentUserSession = savedSession;
+      const existingSession = loadJson(STORAGE_KEYS.session, null);
+      if (existingSession && existingSession.uid) {
+        currentUserSession = existingSession;
         enterApp();
       } else {
         document.getElementById("auth-screen")?.classList.remove("hidden");
+        document.getElementById("app-container")?.classList.add("hidden");
       }
     });
   </script>
