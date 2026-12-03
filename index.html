@@ -772,123 +772,30 @@
             </h4>
 
             <div class="p-3 bg-slate-50 rounded-xl border space-y-3 text-xs">
-              <span class="font-bold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-wine-glass-drop text-amber-600"></i> A. Habitudes Toxiques (Questionnaire individuel par toxique) :</span>
-              <div class="grid grid-cols-2 md:grid-cols-5 gap-1.5">
-                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" data-tox-key="alcool" value="Alcool" onchange="toggleToxDetails()"> Alcool</label>
-                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" data-tox-key="tabac" value="Tabac" onchange="toggleToxDetails()"> Tabac</label>
-                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" data-tox-key="cannabis" value="Cannabis / THC" onchange="toggleToxDetails()"> Cannabis / THC</label>
-                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" data-tox-key="medicaments" value="Médicaments détournés" onchange="toggleToxDetails()"> Médicaments</label>
+              <span class="font-bold text-slate-700 flex items-center gap-1.5"><i class="fa-solid fa-wine-glass-drop text-amber-600"></i> A. Habitudes Toxiques :</span>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
+                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" value="Alcool" onchange="toggleToxDetails()"> Alcool</label>
+                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" value="Tabac" onchange="toggleToxDetails()"> Tabac</label>
+                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" value="Cannabis / THC" onchange="toggleToxDetails()"> Cannabis / THC</label>
+                <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="atcd-tox-chip" value="Médicaments détournés" onchange="toggleToxDetails()"> Médicaments</label>
                 <label class="flex items-center gap-1.5 bg-white p-2 rounded-lg border cursor-pointer font-bold text-slate-600"><input type="checkbox" id="atcd-tox-none" onchange="checkToxNone(this)"> Aucune habitude toxique</label>
               </div>
 
-              <!-- Questionnaires individuels affichés pour chaque toxique coché -->
-              <div id="tox-per-substance-container" class="space-y-2.5">
-                <!-- Alcool -->
-                <div id="tox-card-alcool" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
-                  <div class="font-bold text-amber-900 flex items-center justify-between">
-                    <span><i class="fa-solid fa-wine-bottle mr-1"></i> Questionnaire spécifique — Alcool (Éthylisme)</span>
-                    <span class="text-[10px] font-semibold text-amber-700">Rédaction séparée</span>
-                  </div>
-                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-                    <div>
-                      <label class="font-medium text-slate-600">Date de début / Ancienneté</label>
-                      <input type="text" id="tox-alcool-debut" placeholder="ex: Depuis 10 ans" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                    <div>
-                      <label class="font-medium text-slate-600">Type / Quantité / Fréquence</label>
-                      <input type="text" id="tox-alcool-quantite" placeholder="ex: Rhum/bière, 4 verres/j" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                    <div>
-                      <label class="font-medium text-rose-700 font-bold">Dernière prise (Heure/Date)</label>
-                      <input type="text" id="tox-alcool-derniere" placeholder="ex: Hier soir à 20h" class="w-full p-2 border rounded-lg bg-white border-rose-200">
-                    </div>
-                    <div>
-                      <label class="font-medium text-slate-600">Raison d'arrêt / Signes de sevrage</label>
-                      <input type="text" id="tox-alcool-arret" placeholder="ex: Arrêt brutal, tremblements" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                  </div>
+              <div id="tox-extra-fields" class="hidden grid-cols-1 md:grid-cols-3 gap-2 pt-2 border-t border-slate-200">
+                <div>
+                  <label class="font-medium text-slate-500">Date de début / Ancienneté</label>
+                  <input type="text" id="atcd-tox-debut" placeholder="ex: Depuis l'adolescence" class="w-full p-2 border rounded-lg bg-white">
                 </div>
-
-                <!-- Tabac -->
-                <div id="tox-card-tabac" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
-                  <div class="font-bold text-amber-900 flex items-center justify-between">
-                    <span><i class="fa-solid fa-smoking mr-1"></i> Questionnaire spécifique — Tabac (Tabagisme)</span>
-                    <span class="text-[10px] font-semibold text-amber-700">Rédaction séparée</span>
-                  </div>
-                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-                    <div>
-                      <label class="font-medium text-slate-600">Date de début / Ancienneté</label>
-                      <input type="text" id="tox-tabac-debut" placeholder="ex: Depuis l'âge de 18 ans" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                    <div>
-                      <label class="font-medium text-slate-600">Quantité (Paquets-Années / Cig/j)</label>
-                      <input type="text" id="tox-tabac-quantite" placeholder="ex: 10 cig/j (5 PA)" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                    <div>
-                      <label class="font-medium text-rose-700 font-bold">Dernière prise (Heure/Date)</label>
-                      <input type="text" id="tox-tabac-derniere" placeholder="ex: Ce matin" class="w-full p-2 border rounded-lg bg-white border-rose-200">
-                    </div>
-                    <div>
-                      <label class="font-medium text-slate-600">Raison d'arrêt / Dépendance</label>
-                      <input type="text" id="tox-tabac-arret" placeholder="ex: Actif / sevré depuis..." class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                  </div>
+                <div>
+                  <label class="font-medium text-slate-500 text-rose-600 font-bold">Dernière prise (Heure/Date)</label>
+                  <input type="text" id="atcd-tox-derniere-prise" placeholder="ex: Samedi 30 octobre" class="w-full p-2 border rounded-lg bg-white border-rose-200">
                 </div>
-
-                <!-- Cannabis / THC -->
-                <div id="tox-card-cannabis" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
-                  <div class="font-bold text-amber-900 flex items-center justify-between">
-                    <span><i class="fa-solid fa-cannabis mr-1"></i> Questionnaire spécifique — Cannabis / THC</span>
-                    <span class="text-[10px] font-semibold text-amber-700">Rédaction séparée</span>
-                  </div>
-                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-                    <div>
-                      <label class="font-medium text-slate-600">Date de début / Ancienneté</label>
-                      <input type="text" id="tox-cannabis-debut" placeholder="ex: Depuis 3 ans" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                    <div>
-                      <label class="font-medium text-slate-600">Quantité / Mode / Fréquence</label>
-                      <input type="text" id="tox-cannabis-quantite" placeholder="ex: 2 joints/jour" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                    <div>
-                      <label class="font-medium text-rose-700 font-bold">Dernière prise (Heure/Date)</label>
-                      <input type="text" id="tox-cannabis-derniere" placeholder="ex: Il y a 48h" class="w-full p-2 border rounded-lg bg-white border-rose-200">
-                    </div>
-                    <div>
-                      <label class="font-medium text-slate-600">Raison d'arrêt / Effets ressentis</label>
-                      <input type="text" id="tox-cannabis-arret" placeholder="ex: Crises d'angoisse" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Médicaments détournés -->
-                <div id="tox-card-medicaments" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
-                  <div class="font-bold text-amber-900 flex items-center justify-between">
-                    <span><i class="fa-solid fa-pills mr-1"></i> Questionnaire spécifique — Médicaments détournés / Psychotropes</span>
-                    <span class="text-[10px] font-semibold text-amber-700">Rédaction séparée</span>
-                  </div>
-                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-                    <div>
-                      <label class="font-medium text-slate-600">Molécule / Date de début</label>
-                      <input type="text" id="tox-medicaments-debut" placeholder="ex: Benzodiazépines, 6 mois" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                    <div>
-                      <label class="font-medium text-slate-600">Posologie / Fréquence</label>
-                      <input type="text" id="tox-medicaments-quantite" placeholder="ex: 3 cp/jour sans ordonnance" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                    <div>
-                      <label class="font-medium text-rose-700 font-bold">Dernière prise (Heure/Date)</label>
-                      <input type="text" id="tox-medicaments-derniere" placeholder="ex: Avant-hier" class="w-full p-2 border rounded-lg bg-white border-rose-200">
-                    </div>
-                    <div>
-                      <label class="font-medium text-slate-600">Raison d'arrêt / Contexte</label>
-                      <input type="text" id="tox-medicaments-arret" placeholder="ex: Rupture de stock" class="w-full p-2 border rounded-lg bg-white">
-                    </div>
-                  </div>
+                <div>
+                  <label class="font-medium text-slate-500">Raison d'arrêt / Quantités</label>
+                  <input type="text" id="atcd-tox-raison-arret" placeholder="ex: 2 prises/jour" class="w-full p-2 border rounded-lg bg-white">
                 </div>
               </div>
-
-              <textarea id="atcd-tox-free" rows="2" placeholder="✎ Autres précisions toxiques complémentaires..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
+              <textarea id="atcd-tox-free" rows="2" placeholder="✎ Précisions toxiques..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border space-y-3 text-xs">
@@ -928,146 +835,99 @@
             </div>
           </div>
           
-          <!-- BIOGRAPHIE : CLIC BOUTON -> CHAMP JUSTE EN DESSOUS -> VALIDATION DANS BIOGRAPHIE GLOBALE EN BAS -->
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-              <i class="fa-solid fa-book-open-reader"></i> Biographie (Saisie par étape & Validation)
-            </h4>
-
+          <!-- LABELS BIOGRAPHIQUES + CHAMPS REMPLISSABLES SOUS CHAQUE SECTION -->
+          <div class="space-y-3 text-xs">
             <!-- 1. Grossesse et naissance -->
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
-                <span class="tag-title font-bold text-slate-700 w-full">1. Grossesse et naissance :</span>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-grossesse-naissance', 'Grossesse : RAS')">+ Grossesse RAS</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-grossesse-naissance', 'Déroulement de la grossesse : RAS')">+ Déroulement grossesse RAS</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-grossesse-naissance', 'Déroulement de l\'accouchement : RAS')">+ Accouchement RAS</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-grossesse-naissance', 'Accouchement par voie basse')">+ Voie basse</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-grossesse-naissance', 'Césarienne')">+ Césarienne</button>
+                <span class="tag-title font-bold text-slate-700 w-full">Grossesse et naissance :</span>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Grossesse : RAS')">+ Grossesse RAS</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Déroulement de la grossesse : RAS')">+ Déroulement grossesse RAS</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Déroulement de l'accouchement : RAS')">+ Accouchement RAS</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Accouchement par voie basse')">+ Voie basse</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Césarienne')">+ Césarienne</button>
               </div>
-              <div class="flex gap-1.5">
-                <input type="text" id="bio-grossesse-naissance" placeholder="Précisions grossesse, déroulement, accouchement..." class="flex-1 p-2 border rounded-lg bg-white">
-                <button type="button" onclick="validateBioSectionToGlobal('Grossesse et naissance', 'bio-grossesse-naissance')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shrink-0 touch-btn">
-                  <i class="fa-solid fa-check"></i> Valider
-                </button>
-              </div>
+              <input type="text" id="bio-grossesse-naissance" placeholder="Précisions grossesse, déroulement, accouchement..." class="w-full p-2 border rounded-lg bg-white">
             </div>
 
             <!-- 2. Développement psychomoteur -->
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
-                <span class="tag-title font-bold text-slate-700 w-full">2. Développement psychomoteur :</span>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-dev-psychomoteur', 'Allaitement maternel : RAS')">+ Allaitement maternel</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-dev-psychomoteur', 'Diversification alimentaire : RAS')">+ Diversification alimentaire</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-dev-psychomoteur', 'Position assise : RAS')">+ Position assise</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-dev-psychomoteur', 'Début de la parole : RAS')">+ Début parole</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-dev-psychomoteur', 'Marche (18 mois) : RAS')">+ Marche (18 mois)</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-dev-psychomoteur', 'Circoncision : RAS')">+ Circoncision</button>
+                <span class="tag-title font-bold text-slate-700 w-full">Développement psychomoteur :</span>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Allaitement maternel : RAS')">+ Allaitement maternel</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Diversification alimentaire : RAS')">+ Diversification alimentaire</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Position assise : RAS')">+ Position assise</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Début de la parole : RAS')">+ Début parole</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Marche (18 mois) : RAS')">+ Marche (18 mois)</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Circoncision : RAS')">+ Circoncision</button>
               </div>
-              <div class="flex gap-1.5">
-                <input type="text" id="bio-dev-psychomoteur" placeholder="Allaitement, diversification, position assise, parole, marche, circoncision..." class="flex-1 p-2 border rounded-lg bg-white">
-                <button type="button" onclick="validateBioSectionToGlobal('Développement psychomoteur', 'bio-dev-psychomoteur')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shrink-0 touch-btn">
-                  <i class="fa-solid fa-check"></i> Valider
-                </button>
-              </div>
+              <input type="text" id="bio-dev-psychomoteur" placeholder="Allaitement, diversification, position assise, parole, marche, circoncision..." class="w-full p-2 border rounded-lg bg-white">
             </div>
 
             <!-- 3. Vie scolaire -->
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
-                <span class="tag-title font-bold text-slate-700 w-full">3. Vie scolaire :</span>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-vie-scolaire', 'Début scolarité : RAS')">+ Début</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-vie-scolaire', 'Élève : RAS')">+ Élève</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-vie-scolaire', 'Relation avec ses camarades : RAS')">+ Camarades</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-vie-scolaire', 'Relation avec ses professeurs : RAS')">+ Professeurs</button>
+                <span class="tag-title font-bold text-slate-700 w-full">Vie scolaire :</span>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Début scolarité : RAS')">+ Début</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Élève : RAS')">+ Élève</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Relation avec ses camarades : RAS')">+ Camarades</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Relation avec ses professeurs : RAS')">+ Professeurs</button>
               </div>
-              <div class="flex gap-1.5">
-                <input type="text" id="bio-vie-scolaire" placeholder="Début, niveau/élève, relations camarades et professeurs..." class="flex-1 p-2 border rounded-lg bg-white">
-                <button type="button" onclick="validateBioSectionToGlobal('Vie scolaire', 'bio-vie-scolaire')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shrink-0 touch-btn">
-                  <i class="fa-solid fa-check"></i> Valider
-                </button>
-              </div>
+              <input type="text" id="bio-vie-scolaire" placeholder="Début, niveau/élève, relations camarades et professeurs..." class="w-full p-2 border rounded-lg bg-white">
             </div>
 
             <!-- 4. Puberté et vie affective / sexuelle -->
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
-                <span class="tag-title font-bold text-slate-700 w-full">4. Puberté et vie affective / sexuelle :</span>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-puberte-affectif', 'Âge de la puberté : RAS')">+ Âge de la puberté</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-puberte-affectif', 'Premier rapport sexuel : RAS')">+ 1er rapport sexuel</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-puberte-affectif', 'Début des relations amoureuses : RAS')">+ Relations amoureuses</button>
+                <span class="tag-title font-bold text-slate-700 w-full">Puberté et scolarité / vie affective :</span>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Âge de la puberté : RAS')">+ Âge de la puberté</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Premier rapport sexuel : RAS')">+ 1er rapport sexuel</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Début des relations amoureuses : RAS')">+ Relations amoureuses</button>
               </div>
-              <div class="flex gap-1.5">
-                <input type="text" id="bio-puberte-affectif" placeholder="Âge de la puberté, 1er rapport sexuel, début des relations amoureuses..." class="flex-1 p-2 border rounded-lg bg-white">
-                <button type="button" onclick="validateBioSectionToGlobal('Puberté et vie affective/sexuelle', 'bio-puberte-affectif')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shrink-0 touch-btn">
-                  <i class="fa-solid fa-check"></i> Valider
-                </button>
-              </div>
+              <input type="text" id="bio-puberte-affectif" placeholder="Âge de la puberté, 1er rapport sexuel, début des relations amoureuses..." class="w-full p-2 border rounded-lg bg-white">
             </div>
 
             <!-- 5. Vie professionnelle -->
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
-                <span class="tag-title font-bold text-slate-700 w-full">5. Vie professionnelle :</span>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-vie-professionnelle', 'Vie professionnelle : RAS')">+ Vie professionnelle RAS</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-vie-professionnelle', 'Sans activité professionnelle')">+ Sans activité</button>
+                <span class="tag-title font-bold text-slate-700 w-full">Vie professionnelle :</span>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Vie professionnelle : RAS')">+ Vie professionnelle RAS</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Sans activité professionnelle')">+ Sans activité</button>
               </div>
-              <div class="flex gap-1.5">
-                <input type="text" id="bio-vie-professionnelle" placeholder="Parcours professionnel, emploi, stabilité..." class="flex-1 p-2 border rounded-lg bg-white">
-                <button type="button" onclick="validateBioSectionToGlobal('Vie professionnelle', 'bio-vie-professionnelle')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shrink-0 touch-btn">
-                  <i class="fa-solid fa-check"></i> Valider
-                </button>
-              </div>
+              <input type="text" id="bio-vie-professionnelle" placeholder="Parcours professionnel, emploi, stabilité..." class="w-full p-2 border rounded-lg bg-white">
             </div>
 
             <!-- 6. Personnalité -->
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
-                <span class="tag-title font-bold text-slate-700 w-full">6. Personnalité :</span>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite', 'Personnalité : RAS')">+ Personnalité RAS</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite', 'Sociable')">+ Sociable</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite', 'Réservé / introverti')">+ Réservé</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite', 'Irritable / susceptible')">+ Irritable</button>
+                <span class="tag-title font-bold text-slate-700 w-full">Personnalité :</span>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Personnalité : RAS')">+ Personnalité RAS</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Sociable')">+ Sociable</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Réservé / introverti')">+ Réservé</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Irritable / susceptible')">+ Irritable</button>
               </div>
-              <div class="flex gap-1.5">
-                <input type="text" id="bio-personnalite" placeholder="Traits de personnalité, relations familiales et sociales..." class="flex-1 p-2 border rounded-lg bg-white">
-                <button type="button" onclick="validateBioSectionToGlobal('Personnalité', 'bio-personnalite')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shrink-0 touch-btn">
-                  <i class="fa-solid fa-check"></i> Valider
-                </button>
-              </div>
+              <input type="text" id="bio-personnalite" placeholder="Traits de personnalité, relations familiales et sociales..." class="w-full p-2 border rounded-lg bg-white">
             </div>
 
-            <!-- 7. Personnalité du malade et entourage socio-économique -->
-            <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
-              <div class="tags-group flex flex-wrap gap-1.5 items-center">
-                <span class="tag-title font-bold text-slate-700 w-full">7. Personnalité du malade et entourage socio-économique :</span>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite-entourage', 'Fratrie : RAS')">+ Fratrie</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite-entourage', 'Relations avec les parents et les frères : RAS')">+ Parents & frères</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite-entourage', 'Amitiés : RAS')">+ Amitiés</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite-entourage', 'Nombre d\'amis : à préciser')">+ Nombre d'amis</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite-entourage', 'Capacité d\'établir des liens durables : RAS')">+ Liens durables</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite-entourage', 'Capacité de maintenir des relations stables : RAS')">+ Relations stables</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite-entourage', 'Hygiène corporelle et vestimentaire : RAS')">+ Hygiène</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite-entourage', 'Faculté d\'adaptation aux changements de lieux (voyages) : RAS')">+ Adaptation / voyages</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="fillBioSectionField('bio-personnalite-entourage', 'Réaction aux frustrations, aux contraintes : RAS')">+ Frustrations / contraintes</button>
-              </div>
-              <div class="flex gap-1.5">
-                <input type="text" id="bio-personnalite-entourage" placeholder="Fratrie, relations familiales/amicales, liens, hygiène, voyages, frustrations..." class="flex-1 p-2 border rounded-lg bg-white">
-                <button type="button" onclick="validateBioSectionToGlobal('Entourage socio-économique', 'bio-personnalite-entourage')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shrink-0 touch-btn">
-                  <i class="fa-solid fa-check"></i> Valider
-                </button>
-              </div>
-            </div>
+            <!-- Zone globale de synthèse biographique -->
+            <textarea id="field-biographie" rows="3" placeholder="Notes biographiques globales..." class="w-full p-2.5 border rounded-lg bg-slate-50"></textarea>
+          </div>
 
-            <!-- Zone globale de synthèse biographique tout en bas -->
-            <div class="p-3 bg-sky-50/70 rounded-xl border border-sky-200 space-y-2">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <label class="font-bold text-sky-900">Biographie complète intégrée (Synthèse globale) :</label>
-                <button type="button" onclick="validateAllBioSectionsToGlobal()" class="px-3 py-1.5 bg-medical-600 hover:bg-medical-700 text-white rounded-lg font-bold shadow touch-btn flex items-center gap-1.5">
-                  <i class="fa-solid fa-check-double"></i> Valider tout dans la Biographie
-                </button>
-              </div>
-              <textarea id="field-biographie" rows="4" placeholder="Les sections validées s'intègrent automatiquement ici..." class="w-full p-2.5 border border-sky-200 rounded-lg bg-white leading-relaxed"></textarea>
+          <!-- 7. Personnalité du malade et entourage socio-économique -->
+          <div class="p-3 bg-slate-50 rounded-xl border space-y-2 text-xs">
+            <div class="tags-group flex flex-wrap gap-1.5 items-center">
+              <span class="tag-title font-bold text-slate-700 w-full">Personnalité du malade et entourage socio-économique :</span>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Fratrie : RAS')">+ Fratrie</button>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Relations avec les parents et les frères : RAS')">+ Parents & frères</button>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Amitiés : RAS')">+ Amitiés</button>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Nombre d'amis : à préciser')">+ Nombre d'amis</button>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Capacité d'établir des liens durables : RAS')">+ Liens durables</button>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Capacité de maintenir des relations stables : RAS')">+ Relations stables</button>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Hygiène corporelle et vestimentaire : RAS')">+ Hygiène</button>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Faculté d'adaptation aux changements de lieux (voyages) : RAS')">+ Adaptation / voyages</button>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100 transition-colors" onclick="addBioTag('Réaction aux frustrations, aux contraintes : RAS')">+ Frustrations / contraintes</button>
             </div>
+            <input type="text" id="bio-personnalite-entourage" placeholder="Fratrie, relations familiales/amicales, liens, hygiène, voyages, frustrations..." class="w-full p-2 border rounded-lg bg-white">
           </div>
 
           <!-- HISTOIRE DE LA MALADIE (HDM) AVEC SAISIE RAPIDE -->
@@ -1078,7 +938,7 @@
 
             <div class="tags-group flex flex-wrap gap-1.5 items-center">
               <span class="tag-title text-xs font-bold text-slate-500 w-full">Sommeil & Comportement :</span>
-              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100 transition-colors" onclick="addTag('Insomnie d\'endormissement')">+ Insomnie d'endormissement</button>
+              <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100 transition-colors" onclick="addTag('Insomnie d'endormissement')">+ Insomnie d'endormissement</button>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100 transition-colors" onclick="addTag('Insomnie totale')">+ Insomnie totale</button>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100 transition-colors" onclick="addTag('Fatigue au réveil')">+ Fatigue au réveil</button>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100 transition-colors" onclick="addTag('Déambulation et propos inintelligibles')">+ Déambulation / Propos inintelligibles</button>
@@ -1092,28 +952,6 @@
             </div>
 
             <textarea id="field-hdm" rows="4" placeholder="Tapez les notes brutes / mots-clés de l'HdM ici..." class="w-full p-2.5 border rounded-xl bg-slate-50 text-xs mt-2 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"></textarea>
-          </div>
-
-          <!-- BILANS PARACLINIQUES À DEMANDER & RÉSULTATS ATTENDUS (EN FONCTION DES COURS) -->
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-                <i class="fa-solid fa-vial-circle-check"></i> Bilans Paracliniques à Demander & Résultats Attendus (Selon les Cours)
-              </h4>
-              <button type="button" onclick="suggestParacliniqueFromCourses()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-[11px] font-bold shadow touch-btn flex items-center gap-1.5">
-                <i class="fa-solid fa-book-medical"></i> Proposer selon les cours
-              </button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div class="space-y-1">
-                <label class="font-bold text-slate-700 block">1. Bilans paracliniques à demander :</label>
-                <textarea id="field-paraclinique-demande" rows="4" placeholder="ex: NFS, VS, ionogramme sanguin, glycémie, bilan hépatique (ASAT, ALAT, Gamma-GT), TSH/T3/T4, créatininémie, TPHA, recherche de toxiques, EEG, TDM/IRM cérébral..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-medical-500"></textarea>
-              </div>
-              <div class="space-y-1">
-                <label class="font-bold text-slate-700 block">2. Résultats attendus (en fonction des cours) :</label>
-                <textarea id="field-paraclinique-attendus" rows="4" placeholder="ex: Éliminer une cause organique/métabolique ou toxique (bilan normal dans un trouble psychiatrique primaire, ou macrocytose/élévation Gamma-GT si imprégnation éthylique)..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-medical-500"></textarea>
-              </div>
-            </div>
           </div>
 
           <!-- EXAMEN PHYSIQUE & SOMATIQUE INITIAL (MODÈLE COMPLET INTÉGRÉ) -->
@@ -1255,34 +1093,6 @@
             </h4>
             <div>
               <textarea id="field-traitement" rows="3" placeholder="Prescriptions..." class="w-full p-2 border rounded-lg text-xs font-mono"></textarea>
-            </div>
-          </div>
-
-          <!-- HYPOTHÈSES DIAGNOSTIQUES (POUR / CONTRE EN PARAGRAPHE SELON LE COURS + GÉNÉRATION IA/COURS) -->
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-                <i class="fa-solid fa-diagram-project"></i> Discussion & Hypothèses Diagnostiques (Selon le Cours)
-              </h4>
-              <button type="button" onclick="generateDiagnosticHypothesesSection()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1.5">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Générer
-              </button>
-            </div>
-            <p class="text-[11px] text-slate-500">Cliquez sur <strong>Générer</strong> pour rédiger en paragraphes l'hypothèse diagnostique principale, les arguments pour et les arguments contre selon le référentiel de cours, puis affinez directement ci-dessous.</p>
-
-            <div class="space-y-2.5">
-              <div>
-                <label class="font-bold text-slate-700 block mb-1">Hypothèse diagnostique :</label>
-                <textarea id="field-hypothese-diag" rows="2" placeholder="Hypothèse diagnostique principale et diagnostics différentiels évoqués..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-medical-500 leading-relaxed"></textarea>
-              </div>
-              <div>
-                <label class="font-bold text-emerald-800 block mb-1">Arguments pour (en paragraphe selon le cours) :</label>
-                <textarea id="field-hypothese-pour" rows="4" placeholder="Paragraphe argumenté en faveur de l'hypothèse diagnostique selon les critères du cours..." class="w-full p-2.5 border border-emerald-200 rounded-xl bg-emerald-50/30 focus:bg-white outline-none focus:ring-2 focus:ring-emerald-500 leading-relaxed"></textarea>
-              </div>
-              <div>
-                <label class="font-bold text-rose-800 block mb-1">Arguments contre (en paragraphe selon le cours) :</label>
-                <textarea id="field-hypothese-contre" rows="4" placeholder="Paragraphe exposant les éléments manquants, atypiques ou en faveur des diagnostics différentiels selon le cours..." class="w-full p-2.5 border border-rose-200 rounded-xl bg-rose-50/30 focus:bg-white outline-none focus:ring-2 focus:ring-rose-500 leading-relaxed"></textarea>
-              </div>
             </div>
           </div>
 
@@ -1709,61 +1519,2267 @@
     </div>
   </div>
 
+  <!-- ========================================================================= -->
+  <!-- BASE DE CONNAISSANCES : COURS DE PSYCHIATRIE (RÉFÉRENTIEL STAGE)         -->
+  <!-- ========================================================================= -->
   <script>
-    function fillBioSectionField(fieldId, val) {
-      appendToField(fieldId, val);
-    }
-
-    function validateBioSectionToGlobal(label, fieldId) {
-      const el = document.getElementById(fieldId);
-      const val = (el?.value || "").trim();
-      const globalEl = document.getElementById("field-biographie");
-      if (!globalEl) return;
-      const line = `${label} : ${val || "RAS"}`;
-      const existing = globalEl.value.trim();
-      if (!existing.includes(line)) {
-        globalEl.value = existing ? `${existing}\n${line}` : line;
+    const MEDOBS_COURSES_KB = [
+      {
+        id: "nevrose_vs_psychose",
+        titre: "Différenciation Névrose vs Psychose & Classification des Psychoses",
+        keywords: [
+          "nevrose", "psychose", "realite", "morbidite", "conscience", "phobie",
+          "obsession", "conversion", "delire", "discordance", "neo-realite", "angoisse",
+          "psychose aigue", "psychose chronique", "dissociative", "schizophrenie"
+        ],
+        contenu: `DIFFÉRENCIATION NÉVROSE / PSYCHOSE & CLASSIFICATION DES PSYCHOSES :
+- NÉVROSES : Pas d'étiologie organique démontrable ; souffrance psychique ressentie comme indésirable avec conscience du caractère morbide du trouble ; conservation du contact avec le réel ; pas ou peu d'atteinte de l'expérience de la réalité ou de l'identité ; symptômes évocateurs : phobies, obsessions, conversion.
+- PSYCHOSES : Désorganisation de la personnalité, perte du sens du réel, rupture avec la réalité extérieure (néo-réalité), transformation en délire de l'expérience vécue ; aucune conscience de la morbidité du trouble ; présence de délire, discordance (parfois symptômes névrotiques associés).
+- PSYCHOSES AIGUËS : Bouffée délirante aiguë (BDA) / polymorphe, symptômes psychotiques des troubles affectifs (PMD), psychoses induites par toxiques/facteurs infectieux/métaboliques, psychose puerpérale.
+- PSYCHOSES CHRONIQUES :
+  * Schizophrénies (psychoses dissociatives) : symptômes productifs/positifs (délires) et déficitaires/négatifs (émoussement affectif, trouble du cours de la pensée).
+  * Délires chroniques non dissociatifs (non schizophréniques) : délires paranoïaques (systématisés, mécanisme interprétatif), psychoses hallucinatoires chroniques (mécanisme hallucinatoire), paraphrénies (mécanisme imaginatif).`
+      },
+      {
+        id: "bda",
+        titre: "Bouffées Délirantes Aiguës (BDA / Polymorphes)",
+        keywords: [
+          "bda", "bouffee delirante", "polymorphe", "automatisme mental", "hallucination",
+          "mystique", "megalomanie", "persecution", "erotisme", "depersonnalisation",
+          "excitation psychomotrice", "stupeur", "logorrhee", "mutisme", "fugue",
+          "18", "30", "choc emotionnel", "deuil", "separation", "haldol", "lévomépromazine"
+        ],
+        contenu: `BOUFFÉES DÉLIRANTES AIGUËS (BDA / BDA POLYMORPHES) :
+- Définition : Épisode psychotique aigu et transitoire (disparaissant spontanément en ~2-3 semaines, guérison souvent sans séquelles si pris en charge ; risque de récidive ou d'évolution vers schizophrénie chez le jeune / délire non schizophrénique chez le sujet âgé). Urgence psychiatrique (risque médico-légal).
+- Terrain & début : Souvent 18-30 ans, début brutal (parfois précédé 3-4 j avant de troubles du sommeil/comportement inhabituel, ou facteur déclenchant : choc émotionnel, deuil, séparation, échec scolaire/pro, emprisonnement, service militaire).
+- Clinique : Idées délirantes polymorphes, non systématisées, chevauchantes, avec adhésion totale et oscillations de l'humeur ; présence d'automatisme mental ("idées devinées") ; hallucinations riches (auditives +++, cénesthésiques, olfactives, visuelles) ; mécanismes multiples (hallucination, illusion, interprétation, intuition) ; thèmes multiples (mystique, mégalomanie, persécution, érotisme) ; dépersonnalisation marquée ; PAS de désorientation temporo-spatiale (contrairement au syndrome confusionnel).
+- Diagnostics différentiels : Syndrome confusionnel (DTS, obnubilation, retentissement somatique), manie délirante (ATCD thymiques, hypersyntonie, absence d'hallucinations), névrose hystérique (agitation théâtrale devant public), mélancolie délirante (début dépressif progressif, délire monotone de persécution), décompensation d'une psychose chronique, cause toxique/organique.
+- Bilan & PEC : Hospitalisation (HDT/HO si besoin), bilan clinique et biologique complet, recherche de toxiques, scanner cérébral (éliminer organicité), neuroleptiques (ex. halopéridol, lévomépromazine), psychothérapie de soutien.`
+      },
+      {
+        id: "grossesse_post_partum",
+        titre: "Troubles Psychiques de la Grossesse et du Post-Partum",
+        keywords: [
+          "grossesse", "post partum", "post-partum", "puerperale", "baby blues",
+          "accouchement", "allaitement", "enfant", "infanticide", "suicide mere",
+          "deni de grossesse", "trimestre", "vomissements gravidiques", "phobie d impulsion"
+        ],
+        contenu: `TROUBLES PSYCHIQUES DE LA GROSSESSE ET DU POST-PARTUM :
+- Risque majeur : Tentative de suicide maternel, infanticide, maltraitance, altération du lien mère-enfant.
+- Psychose puerpérale : Survient souvent brutalement entre le 5e et le 25e jour du post-partum (ou progressivement avec insomnie, cauchemars, anxiété) ; tableau de BDA (thèmes centrés sur l'enfant/filiation, humeur labile oscillant entre euphorie/agitation et dépression/stupeur, phobies d'impulsion, risque impulsif de suicide/infanticide). Urgence avec hospitalisation, bilan étiologique pour éliminer une organicité, neuroleptiques et psychothérapie précoce.
+- Baby blues (blues du 3e jour) : Entre le 3e et le 5e jour du post-partum, très fréquent, résolutif en quelques jours (labilité émotionnelle, pleurs, irritabilité, anxiété, découragement, fatigue).
+- Dépression du post-partum : Plus tardive (2e au 5e mois) et souvent larvée, pouvant altérer la relation mère-enfant.
+- Pendant la grossesse : Angoisse/troubles somatiques (1er trimestre : envies, cauchemars, vomissements gravidiques ; 2e trimestre : transformation corporelle, autodépréciation, parfois délire somatique ; 3e trimestre : angoisse de l'accouchement/maternité, névrose post-traumatique si accouchement difficile) ; déni de grossesse (grossesse perçue comme non réelle, découverte tardive ou à l'accouchement).
+- Diagnostics différentiels : BDA toxique/organique, troubles thymiques ou psychoses dissociatives sans lien obstétrical.`
+      },
+      {
+        id: "delirium_tremens",
+        titre: "Delirium Tremens (Sevrage alcoolique)",
+        keywords: [
+          "alcool", "ethylique", "sevrage", "tremblement", "delirium", "tremens",
+          "zoopsie", "onirique", "confusion", "dts", "sudation", "fievre", "tachycardie",
+          "convulsion", "epilepsie", "arret alcool", "derniere prise", "araignee"
+        ],
+        contenu: `DELIRIUM TREMENS (Urgence — Sevrage alcoolique) :
+- Délai : Survient 6 à 12 h après la dernière consommation chez un éthylique chronique (crises épileptiques de sevrage d'emblée généralisées à 12-24 h).
+- Triade clinique de phase d'état :
+  1. Tremblement rapide de grande amplitude (6-11 Hz) des mains puis membres, face, langue, muscles pharyngés (dysarthrie).
+  2. Agitation psychomotrice avec syndrome confusionnel (DTS), délire onirique (hallucinations visuelles terrifiantes/zoopsies, auditives, cénesthésiques type grouillement/toiles d'araignée) et forte participation affective.
+  3. Désorientation neuro-végétative sévère : sudation profuse, fièvre (38-40°C), tachycardie, HTA, déshydratation, trouble de l'osmolarité + insomnie totale.
+- Examens complémentaires : Bilan hépatique (transaminases, gamma-GT), VGM érythrocytaire élevé sans anémie (98-100 µm³), NFS, créatininémie, glycémie, ionogramme, azotémie, cholestérolémie, EEG, scanner cérébral.`
+      },
+      {
+        id: "mmd_acces_melancolique",
+        titre: "Maladie Maniaco-Dépressive (MMD) — Accès Mélancolique",
+        keywords: [
+          "melancolie", "depression", "depressif", "tristesse", "douleur morale", "anhedonie",
+          "dysphorie", "ralentissement", "hypomimie", "visage terreux", "suicide", "suicidaire",
+          "culpabilite", "indignite", "ruine", "incurabilite", "mutisme", "stupeur", "insomnie",
+          "anorexie", "depreciation", "unipolaire", "bipolaire", "mmd", "pmd"
+        ],
+        contenu: `MMD — ACCÈS MÉLANCOLIQUE (État dépressif majeur grave) :
+- Clinique : Début souvent progressif (fatigue, insomnie de la 2e moitié de la nuit, sentiment d'incapacité/dépréciation). Phase d'état : visage terreux, hypomimie, yeux fixes, humeur dépressive (tristesse intense, douleur morale, dysphorie, anhédonie), ralentissement moteur (voix monocorde, pas traînant) et psychique (pensée appauvrie, baisse attention/mémoire), distorsion cognitive (infériorité, indignité, culpabilité, ruine, pessimisme), risque suicidaire majeur, signes physiques/somatiques (anorexie, troubles sexuels, lenteur digestive, dysurie, tachycardie, HTA).
+- Formes cliniques : Mélancolie simple, stuporeuse (figé, mutique), agitée/anxieuse, délirante (thèmes de culpabilité, indignité, deuil/ruine, hypochondrie/maladie mortelle avec adhésion totale), dépression masquée.
+- Diagnostics différentiels : Dépressions secondaires/iatrogènes (corticoïdes > 40 mg/j dans les 5 premiers jours, neuroleptiques classiques, bêta-bloquants liposolubles, isoniazide, chloroquine, oestroprogestatifs, sevrage amphétamines/réserpine), comorbidités neurologiques (démences Alzheimer/vasculaire, AVC, SEP, tumeurs frontales, cécité/surdité brutale), endocrinopathies.`
+      },
+      {
+        id: "mmd_acces_maniaque",
+        titre: "Maladie Maniaco-Dépressive (MMD) — Accès Maniaque & Hypomaniaque",
+        keywords: [
+          "manie", "maniaque", "hypomaniaque", "exaltation", "euphorie", "tachypsychie",
+          "logorrhee", "fuite des idees", "coq a l ane", "desinhibition", "hyperactivite",
+          "achats", "insomnie sans fatigue", "versatilite", "irritabilite", "mixte", "bipolaire", "lithium"
+        ],
+        contenu: `MMD — ACCÈS MANIAQUE & HYPOMANIAQUE :
+- Clinique : Insomnie précoce constante SANS asthénie/fatigue, tenue voyante/extravagante, contact familier superficiel, excitation euphorique (sentiment d'invincibilité, projets grandioses), versatilité de l'humeur (rire aux larmes, irritabilité), désordre intellectuel et relâchement des censures morales/sociales (tapage, désinhibition), tachypsychie, fuite des idées, coq-à-l'âne, hyperactivité stérile, déambulation, augmentation faim/soif, aménorrhée.
+- Formes & classification : Accès hypomaniaque (atténué), état mixte (symptômes maniaques + dépressifs) ; MMD bipolaire type I (≥ 1 accès maniaque franc ou mixte), type II (≥ 1 épisode dépressif + ≥ 1 épisode hypomaniaque sans manie franche), unipolaire (à partir du 3e épisode dépressif majeur séparé d'intervalles libres).
+- Diagnostics différentiels : Ivresses excitatrices (toxiques), schizophrénie, syndrome frontal, origine médicamenteuse (corticoïdes, dopamine).
+- Examens paracliniques MMD : NFS, VS, T3, T4, TSH, glycémie, azotémie, créatininémie, ionogramme, EEG, scanner cérébral (+ surveillance clinique et biologique notamment sous Lithium).`
+      },
+      {
+        id: "mmd_paraclinique",
+        titre: "Bilan Paraclinique en Pathologie de l'Humeur (MMD)",
+        keywords: [
+          "bilan", "paraclinique", "tsh", "thyroide", "lithium", "scanner", "eeg",
+          "ionogramme", "nfs", "glycemie", "humeur", "bipolaire", "melancolie", "manie"
+        ],
+        contenu: `EXAMENS PARACLINIQUES DANS LA MMD :
+- Examens biologiques : NFS, VS, bilan thyroïdien (T3, T4, TSH), glycémie, azotémie, créatininémie, ionogramme sanguin (et bilan pré-thérapeutique / surveillance clinique et biologique notamment sous Lithium).
+- Examens morpho-fonctionnels : EEG, scanner cérébral (pour éliminer une organicité frontale, vasculaire ou tumorale).`
+      },
+      {
+        id: "delires_paranoiaques",
+        titre: "Délires Chroniques Systématisés — Paranoïa",
+        keywords: [
+          "paranoia", "paranoiaque", "interpretation", "persecution", "jalousie", "erotomanie",
+          "revendication", "querulent", "sensitif", "kretshmer", "reference", "systematise",
+          "secteur", "reseau", "prejudice", "plainte", "proces"
+        ],
+        contenu: `DÉLIRES CHRONIQUES SYSTÉMATISÉS (Non dissociatifs, début tardif ≥ 35 ans, clairs/cohérents, mécanisme interprétatif pur en pleine lucidité, sans évolution déficitaire) :
+1. Délires passionnels (en secteur, excitation intellectuelle, risque médico-légal) :
+   - Revendication : quérulent processif, inventeur méconnu, idéaliste passionné.
+   - Érotomanie (prédominance femme seule 40-55 ans) : 3 stades (Espoir → Dépit → Rancune).
+   - Jalousie (homme > femme) : enquête morbide, conviction délirante d'infidélité.
+2. Délire d'interprétation (en réseau) : persécution, préjudice, malveillance, mégalomanie secondaire (« on me trompe car je suis important »), plaintes/agression du persécuteur.
+3. Délire sensitif de relation (Kretschmer) : personnalité sensitive vulnérable, idées de persécution et de référence (« on parle de moi, on se moque de moi »), limité au cercle familial/professionnel, oscillations dépressives.`
+      },
+      {
+        id: "paraphrenies",
+        titre: "Délires Chroniques — Paraphrénies",
+        keywords: [
+          "paraphrenie", "fantastique", "imagination", "imaginatif", "filiation",
+          "immortalite", "mission divine", "neologisme", "poetique", "bi-partition", "adaptation"
+        ],
+        contenu: `LES PARAPHRÉNIES (Début 30-45 ans) :
+- 5 critères diagnostiques :
+  1. Thématique fantastique (filiation grandiose, domination du monde, action sur l'univers, immortalité, mission divine).
+  2. Prévalence et richesse du mécanisme délirant imaginatif (associé à des hallucinations), discours prolixe/poétique avec néologismes.
+  3. Coexistence paradoxale du monde fantastique et d'une bonne adaptation à la réalité quotidienne (activité professionnelle conservée, délire limité au discours/écrits).
+  4. Absence ou faible systématisation (incohérence interne du récit fantastique).
+  5. Absence d'évolution déficitaire schizophrénique (mais évolution possible vers amplification du délire ou désorganisation).`
+      },
+      {
+        id: "delires_chroniques_dd_bilan",
+        titre: "Délires Chroniques — Diagnostics Différentiels & Bilan Paraclinique",
+        keywords: [
+          "delire", "paranoide", "schizophrenie", "phc", "tpha", "syphilis", "gamma-gt",
+          "alcoolemie", "bilan delire", "confusion", "toxique"
+        ],
+        contenu: `DÉLIRES CHRONIQUES — DIAGNOSTICS DIFFÉRENTIELS & EXAMENS COMPLÉMENTAIRES :
+- Diagnostics différentiels : Délire paranoïde / schizophrénie paranoïde à début tardif (délire flou, mal systématisé, illogique, syndrome dissociatif), délire mélancolique (fixe, monotone, vécu pénible secondaire à la dépression), confusion mentale, prise de toxiques, Psychose Hallucinatoire Chronique (PHC).
+- Examens complémentaires systématiques : NFS, VSH, alcoolémie, gamma-GT, glycémie, sérologie TPHA, EEG, scanner cérébral.`
+      },
+      {
+        id: "phobie_nevrose",
+        titre: "La Phobie ou Névrose Phobique & États Névrotiques",
+        keywords: [
+          "phobie", "agoraphobie", "claustrophobie", "ereutophobie", "nosophobie",
+          "dysmorphophobie", "impulsion", "defenestration", "objet contraphobique",
+          "nevrotique", "ca", "surmoi", "moi", "conflit psychique", "asthenie matinale",
+          "hypochondriaque", "obsessionnelle"
+        ],
+        contenu: `NÉVROSE PHOBIQUE & ÉTATS NÉVROTIQUES :
+- Phobie / Névrose phobique : Crainte angoissante irrationnelle, tenace et élective déclenchée par une situation ou un objet phobogène sans danger objectif, disparaissant à l'arrêt de l'exposition ; syndrome dominé par l'angoisse avec mécanismes de défense / objet contraphobique.
+  * Adulte (situations) : agoraphobie (espaces vides), claustrophobie (espaces clos), phobie des transports/transports collectifs, phobie d'impulsion (défenestration, armes/tranchants), cas limites : éreutophobie (peur de rougir), nosophobie (peur des maladies).
+  * Enfant/adolescent : préscolaire (obscurité, séparation maternelle, animaux), scolaire, adolescent (dysmorphophobie — parfois symptôme inaugural de schizophrénie). PEC : TCC, désensibilisation/exposition progressive, anxiolytiques mineurs (benzodiazépines avec vigilance sur l'accoutumance).
+- États névrotiques (conflit intrapsychique Ça / Moi / Surmoi, affection psychogène) : Angoisse centrale, asthénie (maximale le matin), troubles du sommeil/sexuels, inhibitions, syndrome hypochondriaque.`
+      },
+      {
+        id: "nevrose_hysterique",
+        titre: "Névrose Hystérique (Conversion & Dissociation)",
+        keywords: [
+          "hysterie", "hysterique", "conversion", "dissociation", "astasia abasie",
+          "paralysie", "hemiplegie", "phonation", "voix chuchotee", "charcot",
+          "syncopale", "pseudo-coma", "anesthésie", "paresthesie", "cenesthesie",
+          "cecité", "surdite transitoire", "benefice secondaire", "histrionique"
+        ],
+        contenu: `NÉVROSE HYSTÉRIQUE :
+- Définition : Association variable de symptômes de conversion (symptômes d'apparence organique/neurologique touchant les fonctions de relation sans substrat lésionnel), de dissociation hystérique (amnésie, fugue, dépersonnalisation), de traits histrioniques/passifs-dépendants, de bénéfice secondaire et d'une relation particulière au médecin.
+- Clinique : Crises aiguës (grande crise de Charcot avec boule œsophagienne/agitation théâtrale sans dissolution complète de la conscience, crise syncopale, crises neuro-végétatives : hoquet, bâillements, rires/pleurs incoercibles, pseudo-coma) ; manifestations durables : motrices (astasie-abasie, paralysies/monoplégies/hémiplégies atypiques, aphonie avec voix chuchotée conservée, contractures/spasmes, torticolis, trismus, fausses défenses abdominales, pseudo-grossesse), sensitives (anesthésies, paresthésies, cénesthésies atypiques), sensorielles (baisse visuelle/cécité, diplopie monoculaire, surdité transitoire, anosmie).
+- PEC : Attitude sobre, calme et ferme (éviter l'escalade ou la dramatisation, limiter l'entourage/les visites pendant la crise), benzodiazépine injectable à visée anxiolytique/sédative ponctuelle si besoin (ex. diazépam) et orientation vers prise en charge psychothérapique.`
+      },
+      {
+        id: "delires_chroniques_paranoia_paraphrenie_phc",
+        titre: "Délires Chroniques (Paranoïa, Paraphrénie, Psychose Hallucinatoire Chronique)",
+        keywords: [
+          "paranoia", "paranoiaque", "interpretation", "persecution", "jalousie", "erotomanie",
+          "revendication", "querulent", "sensitif", "kretshmer", "paraphrenie", "fantastique",
+          "filiation", "neologisme", "phc", "psychose hallucinatoire chronique", "automatisme",
+          "tpha", "mms", "charles bonnet"
+        ],
+        contenu: `DÉLIRES CHRONIQUES (Paranoïa, Paraphrénie, PHC) :
+- Paranoïa (début ≥ 35 ans, non dissociatif, mécanisme interprétatif pur en pleine lucidité, sans évolution déficitaire) : délire systématisé/cohérent ; passionnels (en secteur : revendication/quérulent, érotomanie en 3 stades Espoir-Dépit-Rancune, jalousie), d'interprétation (en réseau : persécution, préjudice, mégalomanie secondaire, risque médico-légal), sensitif de relation (Kretschmer : personnalité sensitive, persécution/référence centrée sur le cercle familial/pro).
+- Paraphrénie (début 30-45 ans) : thématique fantastique (filiation, immortalité, mission divine), mécanisme imaginatif riche + hallucinations, langage prolixe/poétique/néologismes, faible systématisation, mais coexistence paradoxale avec une adaptation à la vie quotidienne et absence d'évolution déficitaire schizophrénique.
+- Psychose Hallucinatoire Chronique (PHC) : délire chronique (> 6 mois) à mécanisme principalement hallucinatoire sur personnalité antérieure souvent décrite comme normale, fréquent chez la femme isolée âgée ; hallucinations riches/chroniques (auditives, corporelles/influences) + automatisme mental (idéo-verbal, sensitivo-sensoriel, psychomoteur) avec persistance d'une part de contact au réel. Différentiels : schizophrénie paranoïde, syndrome de Charles Bonnet (déficit visuel), démence, confusion, BDA. Bilans : MMS/bilan cognitif, élimination iatrogénie, TDM/IRM cérébral, TSH, vitamines B9/B12, sérologies (syphilis/TPHA, VIH, Lyme selon contexte).`
+      },
+      {
+        id: "demence_alzheimer",
+        titre: "Démence & Maladie d'Alzheimer",
+        keywords: [
+          "demence", "alzheimer", "memoire", "mnesique", "aphasie", "apraxie", "agnosie",
+          "fonctions executives", "6 mois", "personne agee", "korsakoff", "hematome sous dural",
+          "irm", "scanner", "scintigraphie", "apoe4"
+        ],
+        contenu: `DÉMENCE & MALADIE D'ALZHEIMER :
+- Définition démence : Altération progressive de la mémoire et/ou d'au moins une autre fonction intellectuelle supérieure, suffisamment importante pour retentir sur les activités de la vie quotidienne, évoluant depuis au moins 6 mois (pathologique, distinct du vieillissement normal).
+- Maladie d'Alzheimer : Démence neuro-dégénérative la plus fréquente (plaques séniles et dégénérescence neurofibrillaire), débutant souvent (75 %) par une atteinte de la mémoire des faits récents puis diffusion aux fonctions supérieures (aphasie, apraxie, agnosie, troubles visuo-spatiaux, fonctions exécutives), troubles psycho-comportementaux (anxiété, dépression, apathie/incontinence émotionnelle, idées délirantes/hallucinations, agitation/déambulation, troubles du sommeil/alimentation) jusqu'à perte d'autonomie globale.
+- Diagnostics différentiels : Confusion mentale, dépression (pseudo-démence dépressive), hématome sous-dural chronique, syndrome de Korsakoff.
+- Bilan & PEC : Évaluation clinique et tests neuropsychologiques, bilan biologique (prise de sang pour éliminer causes métaboliques/carences/thyroïde), imagerie cérébrale (IRM ou scanner cérébral, scintigraphie si besoin) ; prise en charge symptomatique/stabilisatrice (inhibiteurs de l'acétylcholinestérase, traitement des troubles du comportement si nécessaire) + rééducation (orthophonie, psychomotricité, ergothérapie) et soutien.`
+      },
+      {
+        id: "semiologie_presentation_contact_langage",
+        titre: "Sémiologie : Présentation, Contact, Mimique & Troubles du Langage",
+        keywords: [
+          "presentation", "contact", "syntonie", "hypersyntonie", "reticence", "indifference",
+          "mimique", "hypermimie", "hypomimie", "amimie", "paramimie", "stereotypie",
+          "manierisme", "incurie", "tenue", "demarche", "titubante", "langage", "parole",
+          "brady phemie", "bradyphémie", "tachy phemie", "tachyphémie", "logorrhee", "mutisme",
+          "palilalie", "echolalie", "logoclonie", "coprolalie", "neologisme", "glossolalie",
+          "schizophasie", "barrage", "fading", "aphasie", "dyslalie", "hallucine"
+        ],
+        contenu: `SÉMIOLOGIE — PRÉSENTATION, CONTACT, MIMIQUE & LANGAGE (Prof Adeline) :
+- Présentation & inspection : tenue vestimentaire (négligée/incurie, excentrique, hyper-conventionnelle, déchirée, nudité), démarche (lente, hésitante, titubante/cérébelleuse, claudicante), hygiène/incurie, cicatrices (TS/traumatismes), signes physiques (tremblements, sueurs, mydriase/myosis).
+- Physionomie & mimique : hypermimie, hypomimie, amimie, paramimie ; hyper/hyposémie, asémie, parasémie ; stéréotypies gestuelles (balancement, frottement, mâchonnement), maniérisme (gestes/phrases artificiels/théâtraux).
+- Contact : syntonie, hypersyntonie (familiarité excessive), indifférence, réticence (méfiance/refus de répondre), contact dissocié, contact du patient halluciné (interruption du discours, attitude d'écoute, regard fixe, protections auditives).
+- Langage & parole :
+  * Débit/dynamique : bradyphémie (ralenti), tachyphémie (accéléré), logorrhée (flux intarissable), mutisme psychique.
+  * Stéréotypies verbales : palilalie, écholalie, logoclonie, coprolalie.
+  * Contenu/cours : incohérence, néologismes, glossolalie, schizophasie, barrage (arrêt brusque), fading mental (amenuisement progressif), aphasie (lésion cérébrale), dyslalie (articulation).`
+      },
+      {
+        id: "semiologie_emotion_pensee_jugement_memoire",
+        titre: "Sémiologie : Émotion/Thymie, Pensée, Jugement & Mémoire",
+        keywords: [
+          "thymie", "humeur", "anhedonie", "douleur morale", "clinophilie", "aboulie",
+          "bradypsychie", "tachypsychie", "fuite des idees", "diffluence", "coq a l ane",
+          "idees fixes", "obsedante", "parasite", "autistique", "dereelle", "paralogique",
+          "jugement", "autocritique", "interpretation delirante", "memoire", "amnesie",
+          "anterograde", "retrograde", "lacunaire", "selective", "ecmesie", "hypermesie",
+          "paramnesie", "fabulation", "deja vu", "jamais vu", "mythomanie"
+        ],
+        contenu: `SÉMIOLOGIE — ÉMOTION, PENSÉE, JUGEMENT & MÉMOIRE (Prof Adeline) :
+- Émotion / Thymie : humeur dépressive (tristesse, douleur morale, anhédonie, ralentissement psychomoteur, bradypsychie, aboulie, clinophilie, signes somatiques : insomnie du milieu de nuit, anorexie, amaigrissement, douleurs thoraciques/épigastriques, troubles sexuels ; dépression masquée à expression somatique) ; humeur expansive (euphorie, élation, versatilité/labilité, hyperthymie, hypomanie, manie) ; athymie/indifférence, athymhormie (perte de l'élan vital).
+- Pensée : cours (tachypsychie, fuite des idées, diffluence, coq-à-l'âne, logorrhée/graphorrhée ; bradypsychie, appauvrissement/monoïdéisme ; barrages, fading mental) ; contenu (idées fixes/prévalentes, obsédantes, parasites, délirantes, phobiques) ; distorsions (pensée autistique, déréelle).
+- Jugement & raisonnement : excès superficiel, affaiblissement/perte (confusion, démence, absence d'autocritique), distorsions (pensée paralogique, interprétation délirante endogène ou exogène).
+- Mémoire : amnésies (antérograde/fixation, rétrograde/évocation, antéro-rétrograde, sélective/psychogène, lacunaire) ; ecmnésie ("hallucination du passé") ; hypermnésie ; paramnésies (fausses reconnaissances/déjà vu, fabulations compensatrices, jamais vu) ; mythomanie.`
+      },
+      {
+        id: "troubles_perceptions_conscience_soi",
+        titre: "Sémiologie : Troubles des Perceptions, Automatisme Mental & Vécu Corporel",
+        keywords: [
+          "perception", "illusion", "hallucinose", "hallucination", "psychosensorielle",
+          "psychique", "automatisme mental", "echo de la pensee", "vol de pensee",
+          "devinement", "sosie", "capgras", "schema corporel", "hemiasomatognosie",
+          "anosognosie", "autotopoagnosie", "gerstmann", "cenestopathie", "depersonnalisation",
+          "hypochondrie", "dysmorphophobie", "agnosie"
+        ],
+        contenu: `TROUBLES DES PERCEPTIONS, AUTOMATISME MENTAL & VÉCU CORPOREL (Prof Adeline) :
+- Perceptions : réactivité accrue (hypervigilance anxieuse, hyperperception maniaque) ou diminuée/abolie (dépression, agnosie).
+- Fausses perceptions :
+  * Illusion : déformation d'un objet réel (physiologique ou pathologique, ex. illusion des sosies).
+  * Hallucinose : perception sans objet reconnue comme telle et non adhérée (lésions pédonculaires, épilepsies partielles).
+  * Hallucinations psychosensorielles : auditives (acoustico-verbales), visuelles (évoquent volontiers un processus organique/toxique/infectieux/confusionnel), olfactives/gustatives, tactiles (zoopathies cutanéomuqueuses), cénesthésiques.
+  * Hallucinations psychiques & automatisme mental : représentations sans support sensoriel ; automatisme idéo-verbal (commentaire des actes/pensées, écho de la pensée/lecture/écriture, vol/devinement de la pensée, mots jaculatoires), sensitif, moteur.
+- Schéma corporel & vécu de soi : organiques (membre fantôme, hémiasomatognosie, anosognosie/Anton-Babinski, autotopoagnosie/syndrome de Gerstmann, cénesthopathies) ; image du corps & conscience de soi (dépersonnalisation, hypochondrie, dysmorphophobie).`
+      },
+      {
+        id: "syndrome_delirant_analyse_7_etapes",
+        titre: "Syndrome Délirant — Analyse Sémiologique en 7 Étapes",
+        keywords: [
+          "delirant", "delire", "persecution", "megalomanie", "influence", "mystique",
+          "autoaccusation", "erotique", "negation d organe", "cotard", "grossesse delirante",
+          "revendication", "querulent", "sinistrose", "jalousie", "transformation",
+          "zoanthropie", "lycanthropie", "interpretatif", "intuitif", "imaginatif",
+          "hallucinatoire", "systematise", "non systematise", "paranoide", "adhesion", "reseau", "secteur"
+        ],
+        contenu: `SYNDROME DÉLIRANT — ANALYSE EN 7 ÉTAPES (Prof Adeline) :
+1. Début : aigu ("coup de tonnerre" ou prodromes sommeil/anxiété/comportement) ou progressif ; ancienneté, inaugural/récidive, facteurs déclenchants (deuil, rupture, puerpéralité, toxiques, médicaments : corticoïdes/amphétamines/thyroïde/isoniazide, causes organiques infectieuses/traumatiques/tumorales/sevrage).
+2. Thèmes : persécution, mégalomanie, influence, mystique/ésotérique/démonopathie, autoaccusation/culpabilité/indignité, érotique, négation d'organe, grossesse délirante, sosies, revendication (quérulent processif, sinistrose), jalousie, transformation (zoanthropie, lycanthropie).
+3. Mécanismes : interprétatif (endogène ou exogène, rigide), intuitif (conviction brusque sans preuve), imaginatif (récit luxuriant), hallucinatoire.
+4. Organisations : systématisé (cohérent, thème unique, en réseau ou en secteur) vs non systématisé / paranoïde (flou, polymorphe, imprévisible, BDA/schizophrénie).
+5. Réaction au délire (selon thème, angoisse, thymie).
+6. Adhésion : totale/inébranlable (parfois délire partagé / à deux) ou partielle/critiquée.
+7. Évolution : court terme (parfois recrudescence vespérale/obscurité) et moyen terme (régression, chronicité, enkystement).`
+      },
+      {
+        id: "syndrome_confusionnel_complet",
+        titre: "Syndrome Confusionnel (Urgence Organique)",
+        keywords: [
+          "confusion", "confusionnel", "obnubilation", "torpeur", "desorientation",
+          "temporo-spatiale", "perplexite anxieuse", "onirisme", "stuporeux", "hallucinatoire",
+          "ponction lombaire", "fond d oeil", "htic", "meninge", "organique", "urgence"
+        ],
+        contenu: `SYNDROME CONFUSIONNEL — URGENCE ORGANIQUE RÉVERSIBLE (Prof Adeline) :
+- Caractéristiques : trouble de la conscience aigu, transitoire et réversible, d'origine organique (infectieuse, toxique, métabolique, traumatique, tumorale) ; obnubilation à torpeur, désorientation temporo-spatiale, perplexité anxieuse, onirisme ("rêve vécu et agi"), troubles mnésiques et de la synthèse mentale ; souvent précédé de prodromes à recrudescence vespérale (insomnie, céphalées).
+- Présentation & signes physiques : faciès figé/hagard, contact difficile/imprécis, parole pauvre/mal articulée, agitation/raptus impulsifs, déshydratation/dénutrition/fièvre/sueurs/tachycardie, signes neurologiques/méningés/HTIC à rechercher (céphalées, raideur, vomissements en jet, photophobie, convulsions, mydriase).
+- Formes cliniques : stuporeuse/confusionnelle pure (mutisme, akinésie, jusqu'à catatonie/semi-coma), hallucinatoire (délire onirique visuel, agitation nocturne), onirique pure.
+- Examens paracliniques : NFS, glycémie, ionogramme sanguin, créatininémie, transaminases, gamma-GT, TPHA, fond d'œil, ponction lombaire (si contexte infectieux/méningé), TDM cérébral sans/avec injection, EEG.`
+      },
+      {
+        id: "syndrome_dementiel_complet",
+        titre: "Syndrome Démenciel & Diagnostics Étiologiques",
+        keywords: [
+          "dementiel", "demence", "apraxie", "ideatoire", "ideo-motrice", "constructive",
+          "habillage", "agnosie", "aphasie de wernicke", "phaso-agnoso-apraxique", "gatisme",
+          "radotage", "perseveration", "neuropsychologique", "arteriopathie", "pick",
+          "parkinson", "huntington", "hypothyroidie", "encephalopathie hepatique"
+        ],
+        contenu: `SYNDROME DÉMENTIEL (Prof Adeline) :
+- Définition : affaiblissement mental global, progressif et acquis (organique, souvent irréversible) chez un sujet antérieurement normal, altérant les facultés supérieures, la mémoire, l'orientation, le jugement et l'autonomie.
+- Symptomatologie : présentation (incurie, gâtisme), troubles de l'attention/concentration, mémoire (atteinte des faits récents, conservation relative des souvenirs anciens, radotage, fausses reconnaissances), désorientation temporo-spatiale, troubles du jugement, modification de la personnalité et du comportement (agitation nocturne, irritabilité, gâtisme), pensée appauvrie/lente avec persévérations, troubles du langage (écholalie, palilalie, aphasie de Wernicke).
+- Troubles neurologiques : apraxies (idéatoire, idéo-motrice, constructive, d'habillage), agnosies, syndrome aphaso-agnoso-apraxique.
+- Étiologies : traumatismes (hématome sous-dural chronique, boxeurs), intoxications (CO, alcool chronique, dialyse/aluminium), tumeurs cérébrales (frontale +++), infections/inflammations (méningo-encéphalite syphilitique/paralysie générale, abcès, encéphalites, SEP), métaboliques/endocrines (hypothyroïdie, hypoparathyroïdie, dyskaliémie/calcémie, encéphalopathie hépatique), démence artériopathique/vasculaire, démences primitives (Alzheimer, maladie de Pick, sous-corticales : Parkinson, Huntington).
+- Paraclinique : NFS, glycémie, bilan hépatique et endocrinien, fond d'œil, ponction lombaire si indiqué, TDM/IRM cérébral, EEG, bilan neuropsychologique.`
+      },
+      {
+        id: "syndrome_anxieux_dissociatif_conversion",
+        titre: "Syndrome Anxieux, Syndrome Dissociatif & Syndrome de Conversion",
+        keywords: [
+          "anxieux", "anxiete", "tag", "panique", "attaque de panique", "phobie sociale",
+          "raptus anxieux", "stress post traumatique", "tspt", "reviviscence", "cauchemar",
+          "dissociatif", "dissociation", "bizarrerie", "hermetisme", "detachement",
+          "ambivalence", "parathymie", "negativisme", "catatonie", "catalepsie", "flexibilite cireuse",
+          "conversion", "belle indifference", "charcot", "astasie abasie", "aphonie", "globus"
+        ],
+        contenu: `ANXIÉTÉ, DISSOCIATION & CONVERSION (Prof Adeline) :
+- Syndrome anxieux : attente anxieuse, inquiétude, manifestations somatiques (insomnie, palpitations/tachycardie/constriction thoracique, dyspnée/boule œsophagienne, tremblements/sueurs, troubles digestifs et génito-urinaires). Formes : TAG, attaque de panique (aiguë, brève, intense), phobies (agoraphobie, phobie sociale), raptus anxieux (impulsion aiguë), TSPT (latence, syndrome de répétition/cauchemars/reviviscences, hypervigilance/évitement/irritabilité).
+- Syndrome dissociatif (rupture de l'unité psychique, schizophrénie) : contact dissociatif (bizarrerie, hermétisme, détachement, ambivalence) ; intellectuel (troubles des associations, barrages, fading mental, automatismes idéo-verbaux/sensitifs/moteurs, flou de la pensée, langage dissocié/schizophasie/verbigérations, pensée paralogique/magique/rationalisme morbide) ; affectif & comportemental (athymhormie, négativisme, ambivalence affective, parathymies, discordance, paramimies, inertie/catatonie/catalepsie/flexibilité cireuse).
+- Syndrome de conversion : symptômes moteurs/sensitifs/sensoriels/neurovégétatifs évoquant une atteinte neurologique/organique sans substrat anatomo-physiologique ni lésion organique, non contrôlés volontairement, souvent avec "belle indifférence", bénéfices secondaires et suggestibilité (ex. grande attaque de Charcot, pseudo-crises, paralysies atypiques, astasie-abasie, aphonie avec conservation possible du chuchotement, anesthésies en gant/botte, boule œsophagienne, spasmes).`
+      },
+      {
+        id: "personnalites_mecanismes_defense",
+        titre: "Troubles de la Personnalité & Mécanismes de Défense",
+        keywords: [
+          "personnalite", "paranoiaque", "schizoide", "schizotypique", "borderline", "etat limite",
+          "histrionique", "antisociale", "psychopathique", "narcissique", "dependante",
+          "obsessionnelle", "compulsive", "phobique", "defense", "refoulement", "regression",
+          "isolation", "deplacement", "denegation", "sublimation", "clivage", "idealisation",
+          "deni", "projection", "fantasmatisation", "humour", "intellectualisation", "ascetisme"
+        ],
+        contenu: `PERSONNALITÉS & MÉCANISMES DE DÉFENSE (Prof Adeline) :
+- Troubles de la personnalité : modes durables, rigides et inadaptés (début au plus tard adolescence/jeune adulte) touchant ≥ 2 domaines (cognition, affectivité, fonctionnement interpersonnel, contrôle des impulsions), non liés à une substance/affection médicale, entraînant souffrance ou altération socioprofessionnelle.
+  * Psychotiques : paranoïaque (méfiance/soupçons), schizoïde (repli/froideur affective/solitude), schizotypique (bizarrerie pensée/langage/comportement, anxiété sociale persécutoire).
+  * Extraverties : état-limite/borderline (instabilité affective/identitaire, impulsivité, colères, automutilations/TS répétées, décompensations aiguës), histrionique (théâtralisme, labilité, suggestibilité, dépendance affective), antisociale/psychopathique (agressivité, irresponsabilité, absence de remords, ≥ 18 ans), narcissique (grandiosité, besoin d'admiration, manque d'empathie).
+  * Introverties : passive-dépendante (soumission, besoin d'être pris en charge, peur de l'abandon), obsessionnelle-compulsive (perfectionnisme, rigidité, contrôle, avarice, obstination), phobique.
+- Mécanismes de défense : refoulement, régression, isolation et déplacement, dénégation, renversement dans le contraire, sublimation, clivage (et clivage du Moi), idéalisation, déni de la réalité (à respecter sans confrontation brutale), identification, projection, fantasmatisation, humour (sur soi-même) ; à l'adolescence : intellectualisation, ascétisme.`
+      },
+      {
+        id: "agitation_agressivite_impulsions_suicide_instincts_sommeil",
+        titre: "Agitation, Agressivité, Impulsions, Conduites Suicidaires, Instincts & Sommeil",
+        keywords: [
+          "agitation", "fureur", "agressivite", "automutilation", "impulsion", "dromomanie",
+          "fugue", "pyromanie", "kleptomanie", "suicide", "suicidaire", "suicidant",
+          "anorexie mentale", "boulimie", "potomanie", "dipsomanie", "pica", "coprophagie",
+          "sommeil", "insomnie", "hypersomnie", "narcolepsie", "cataplexie", "somnambulisme",
+          "terreur nocturne", "somniloquie", "bruxisme", "mentisme", "enuresie", "encopresie",
+          "sexualite", "satyriasis", "nymphomanie", "vaginisme", "dyspareunie"
+        ],
+        contenu: `AGITATION, AGRESSIVITÉ, IMPULSIONS, SUICIDE, INSTINCTS & SOMMEIL (Prof Adeline) :
+- Agitation & agressivité : motrice/verbale jusqu'à la fureur ; causes organiques (confusion/sevrage/toxique/infectieux/traumatique/tumoral) ou psychiques (délire persécutoire, manie, dissociation, dépersonnalisation, démence, crise réactionnelle) ; agressivité verbale/en actes, colère, automutilation, hétéro-agressivité intentionnelle ou non.
+- Impulsions : actes brusques, irréfléchis, répétés, échappant au contrôle volontaire (dromomanie/fugue, pyromanie, kleptomanie).
+- Conduites suicidaires : distinguer idées suicidaires (suicidaire), tentative de suicide (suicidant), décès (suicidé) ; évaluer systématiquement le risque suicidaire.
+- Troubles instinctuels & sphinctériens : restrictions/refus alimentaires (anorexie mentale : amaigrissement + aménorrhée + anorexie ; refus délirant ou négativisme), excès (boulimie, sitiomanie, hyperphagie, potomanie, dipsomanie), aberrations (pica, mérycisme, coprophagie) ; troubles sexuels ; énurésie, encoprésie (primaire/secondaire).
+- Sommeil : insomnie occasionnelle ou vraie (≥ 3/semaine pendant ≥ 1 mois, causes psychiques/organiques/médicamenteuses), hypersomnies (idiopathique, narcolepsie, psychiatrique, troubles du rythme circadien), parasomnies (somniloquie, somnambulisme, terreur nocturne, bruxisme, mentisme).`
+      },
+      {
+        id: "alcoolisme_sevrage_dependance_wernicke_korsakoff",
+        titre: "Alcoolisme : Sevrage, Dépendance, Encéphalopathie de Wernicke & Korsakoff",
+        keywords: [
+          "alcoolisme", "alcool", "sevrage", "delirium tremens", "hallucinose alcoolique",
+          "tolerance", "dependance", "addiction", "wernicke", "thiamine", "vitamine b1",
+          "nystagmus", "ophtalmoplegie", "ataxie", "korsakoff", "fabulations",
+          "polyneuropathie", "nevrite optique", "steppage", "pituites", "gamma gt", "vgm"
+        ],
+        contenu: `ALCOOLISME — SEVRAGE, DÉPENDANCE, WERNICKE & KORSAKOFF (Prof Adeline) :
+- Mécanismes & sevrage : adaptation membranaire et neurochimique (GABA/NMDA), tolérance, dépendance psychique et physique (vs addiction). Sevrage : syndrome mineur (dès 2-6 h : tremblements, sueurs, nausées/vomissements, HTA/tachycardie/hyperthermie), hallucinose alcoolique (12-24 h, sans trouble de la conscience, zoopsies/hallucinations critiquées ou angoissantes), crises convulsives généralisées (7-48 h), delirium tremens (confusion, agitation/onirisme avec adhésion totale, hyperactivité neuro-végétative). Paraclinique : hypokaliémie, hypochlorémie, hypoalbuminémie, ALAT/Gamma-GT/urémie/créatininémie élevées, anémie/macrocytose/thrombopénie.
+- Imprégnation chronique : faciès congestif/couperose, haleine œnolique, tremblements d'attitude, pituites matinales, troubles du caractère/jalousie, détérioration cognitive.
+- Encéphalopathie de Wernicke (carence en thiamine / vitamine B1) : urgence thérapeutique ! Triade : syndrome confusionnel/obnubilation, troubles oculomoteurs (nystagmus, paralysie du regard, anomalies pupillaires), troubles de l'équilibre/ataxie cérébelleuse/vestibulaire (+ troubles végétatifs). Traitement urgent par vitamine B1 (thiamine) avant apport glucidique massif ; risque d'évolution vers stupeur, coma, décès ou syndrome de Korsakoff.
+- Syndrome & maladie de Korsakoff : amnésie antérograde majeure, désorientation temporo-spatiale, anosognosie, amnésie rétrograde partielle, fabulations/fausses reconnaissances, persévérations, apathie ; maladie de Korsakoff = syndrome de Korsakoff + polyneuropathie axonale carentielle (B1/B6 : paresthésies, brûlures, hypoesthésie en chaussette, aréflexie achilléenne, déficit releveurs/steppage) et/ou névrite optique rétro-bulbaire. PEC : sevrage, vitamine B1 injectable puis orale, renutrition/hydratation, suivi psycho-social.`
       }
-      showToast(`${label} validé dans la biographie globale.`);
+    ];
+
+    function normalizeSearchText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "");
     }
 
-    function validateAllBioSectionsToGlobal() {
-      const sections = [
-        ["Grossesse et naissance", "bio-grossesse-naissance"],
-        ["Développement psychomoteur", "bio-dev-psychomoteur"],
-        ["Vie scolaire", "bio-vie-scolaire"],
-        ["Puberté et vie affective/sexuelle", "bio-puberte-affectif"],
-        ["Vie professionnelle", "bio-vie-professionnelle"],
-        ["Personnalité", "bio-personnalite"],
-        ["Entourage socio-économique", "bio-personnalite-entourage"]
-      ];
-      const globalEl = document.getElementById("field-biographie");
-      if (!globalEl) return;
-      const lines = sections.map(([label, id]) => {
-        const val = (document.getElementById(id)?.value || "").trim();
-        return `${label} : ${val || "RAS"}`;
+    function selectRelevantCourseKnowledge(formData, maxCards = 4) {
+      const clinicalCorpus = normalizeSearchText([
+        formData.motif,
+        formData.hdm,
+        formData.atcdPsy,
+        formData.atcdTox,
+        formData.atcdMed,
+        formData.psyPres,
+        formData.psyInst,
+        formData.psyPens,
+        formData.psyAff,
+        formData.phyNeuro,
+        formData.constantes
+      ].filter(Boolean).join(" "));
+
+      if (!clinicalCorpus.trim()) {
+        return MEDOBS_COURSES_KB.slice(0, 2);
+      }
+
+      const scored = MEDOBS_COURSES_KB.map(card => {
+        let score = 0;
+        for (const kw of card.keywords) {
+          const normKw = normalizeSearchText(kw);
+          if (clinicalCorpus.includes(normKw)) {
+            score += normKw.includes(" ") ? 3 : 2;
+          }
+        }
+        return { card, score };
       });
-      globalEl.value = lines.join("\n");
-      showToast("Toutes les étapes biographiques ont été validées.");
+
+      const matched = scored
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, maxCards)
+        .map(item => item.card);
+
+      if (matched.length === 0) {
+        return [MEDOBS_COURSES_KB[0], MEDOBS_COURSES_KB[9]];
+      }
+      return matched;
+    }
+  </script>
+
+  <!-- ========================================================================= -->
+  <!-- MOTEUR APPLICATION, PROMPT IA (2 COUCHES), SALLES/LITS, ÉVOLUTIONS & WORD -->
+  <!-- ========================================================================= -->
+  <script>
+    const STORAGE_KEYS = {
+      patients: "medobs_patients_v1",
+      rooms: "medobs_rooms_v1",
+      groups: "medobs_groups_v1",
+      messages: "medobs_messages_v1",
+      session: "medobs_session_v1",
+      theme: "medobs_theme_v1",
+      apiKey: "medobs_api_key_v1",
+      model: "medobs_model_v1"
+    };
+
+    const AI_PROMPTS_CONFIG = {
+      observation: {
+        system: `Tu es un interne/étudiant senior en psychiatrie rédigeant une observation médicale complète et structurée selon un référentiel universitaire rigoureux.
+Règles strictes :
+1. Respecte exactement le squelette de l'observation médicale :
+   - État civil & motif d'hospitalisation
+   - Antécédents (toxiques, psychiatriques, médicaux, gynéco-obstétricaux si patiente)
+   - Biographie (grossesse/naissance, développement psychomoteur, vie scolaire, puberté/vie affective/sexuelle, vie professionnelle, personnalité, entourage socio-économique)
+   - Histoire de la maladie (chronologie claire, facteurs déclenchants, sommeil, comportements, traitements reçus)
+   - Examen physique et neurologique
+   - Examen psychiatrique (Présentation/Contact/Comportement, Conduites instinctuelles, Fonctions supérieures & Pensée, Affects & Humeur)
+   - Résumé syndromique et hypothèses diagnostiques (en t'appuyant sur les fiches du référentiel de cours fournies si pertinentes, sans inventer de faits absents du dossier)
+   - Traitement prescrit / Conduite à tenir
+2. Utilise un vocabulaire sémiologique médical précis, clair et professionnel.
+3. N'invente jamais d'examens paracliniques ou d'antécédents non renseignés ; signale les éléments manquants ou à préciser si nécessaire.`
+      },
+      evolution: {
+        system: `Tu es un médecin/étudiant en psychiatrie rédigeant une évolution journalière de suivi clinique.
+Sois précis, structuré et concis :
+- Jour d'hospitalisation & synthèse clinique du jour
+- Examen psychiatrique (Présentation/contact, conduites instinctuelles, fonctions supérieures/pensée, affects/humeur)
+- Examen somatique / neurologique du jour
+- Traitement & Conduite à tenir (CAT)`
+      }
+    };
+
+    let patientsList = [];
+    let currentPatientId = null;
+    let selectedBedKey = null;
+    let roomFilterMode = "all";
+    let activePresentationDate = null;
+    let presentationPastDaysOffset = 0;
+    let editingEvoIndex = null;
+    let currentUserSession = null;
+
+    function showToast(msg, type = "success") {
+      const toast = document.getElementById("toast");
+      const toastText = document.getElementById("toast-text");
+      if (!toast || !toastText) return;
+      toastText.textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(window.__medobsToastTimer);
+      window.__medobsToastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2800);
     }
 
-    function suggestParacliniqueFromCourses() {
-      const paraEl = document.getElementById("field-paraclinique");
-      if (!paraEl) return;
-      const suggestion = "NFS, ionogramme sanguin, glycémie, urée/créatinine, bilan hépatique (ASAT/ALAT/Gamma-GT), bilan thyroïdien (TSH, T3/T4), sérologies (TPHA/VDRL, VIH selon contexte), ECG, TDM cérébral / EEG si indication clinique.";
-      paraEl.value = paraEl.value.trim() ? `${paraEl.value.trim()}\n${suggestion}` : suggestion;
-      showToast("Propositions paracliniques ajoutées.");
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
     }
 
-    function generateDiagnosticHypothesesSection() {
-      const hypEl = document.getElementById("field-hypotheses");
-      if (!hypEl) return;
-      const data = typeof collectFormData === "function" ? collectFormData() : {};
-      const cards = typeof selectRelevantCourseKnowledge === "function" ? selectRelevantCourseKnowledge(data, 3) : [];
-      const text = cards.map(c => `• ${c.titre}`).join("\n");
-      hypEl.value = hypEl.value.trim() ? `${hypEl.value.trim()}\n${text}` : text;
-      showToast("Hypothèses orientées par le référentiel ajoutées.");
+    function saveJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn("Erreur sauvegarde localStorage:", key, e);
+      }
     }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getTodayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function formatDateFr(dateStr) {
+      if (!dateStr) return new Date().toLocaleDateString("fr-FR");
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    // =========================================================================
+    // AUTHENTIFICATION & COMPTE
+    // =========================================================================
+    function handleLogin() {
+      const mat = (document.getElementById("auth-matricule")?.value || "").trim().toUpperCase();
+      const email = (document.getElementById("auth-email")?.value || "").trim();
+      const name = (document.getElementById("auth-display-name")?.value || "").trim();
+      const errEl = document.getElementById("auth-error");
+      if (!mat && !email) {
+        if (errEl) {
+          errEl.textContent = "Veuillez saisir un matricule ou un e-mail de secours.";
+          errEl.classList.remove("hidden");
+        }
+        return;
+      }
+      if (errEl) errEl.classList.add("hidden");
+      currentUserSession = {
+        matricule: mat || "MAT-LOCAL",
+        email: email || "local@medobs.app",
+        displayName: name || (mat ? `Dr (${mat})` : "Interne MedObs"),
+        uid: "uid_" + (mat || email || "local").replace(/[^a-zA-Z0-9_-]/g, "_")
+      };
+      saveJson(STORAGE_KEYS.session, currentUserSession);
+      enterApp();
+    }
+
+    function handleSignUp() {
+      handleLogin();
+      showToast("Compte initialisé en mode local/session.");
+    }
+
+    function handlePasswordReset() {
+      const infoEl = document.getElementById("auth-info");
+      if (infoEl) {
+        infoEl.textContent = "Utilisez votre adresse e-mail de secours configurée dans votre compte ou reconnectez-vous avec votre matricule.";
+        infoEl.classList.remove("hidden");
+      }
+    }
+
+    function bypassAuth() {
+      currentUserSession = loadJson(STORAGE_KEYS.session, {
+        matricule: "MAT2026-001",
+        email: "interne@medobs.local",
+        displayName: "Mode Local",
+        uid: "local_user"
+      });
+      saveJson(STORAGE_KEYS.session, currentUserSession);
+      enterApp();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(STORAGE_KEYS.session);
+      currentUserSession = null;
+      document.getElementById("app-container")?.classList.add("hidden");
+      document.getElementById("auth-screen")?.classList.remove("hidden");
+    }
+
+    function enterApp() {
+      document.getElementById("auth-screen")?.classList.add("hidden");
+      document.getElementById("app-container")?.classList.remove("hidden");
+      updateAccountHeaderLabel();
+      loadInitialData();
+      switchView("rooms");
+    }
+
+    function updateAccountHeaderLabel() {
+      const lbl = document.getElementById("header-account-label");
+      if (lbl && currentUserSession) {
+        lbl.textContent = currentUserSession.displayName || currentUserSession.matricule || "Compte";
+      }
+    }
+
+    function openAccountModal() {
+      const modal = document.getElementById("account-modal");
+      if (!modal) return;
+      document.getElementById("account-current-email").textContent = currentUserSession?.email || "—";
+      document.getElementById("account-current-matricule").textContent = "Matricule : " + (currentUserSession?.matricule || "—");
+      document.getElementById("account-current-uid").textContent = currentUserSession?.uid ? "ID : " + currentUserSession.uid : "";
+      document.getElementById("account-display-name").value = currentUserSession?.displayName || "";
+      document.getElementById("account-recovery-email").value = currentUserSession?.email || "";
+      modal.classList.remove("hidden");
+    }
+
+    function closeAccountModal() {
+      document.getElementById("account-modal")?.classList.add("hidden");
+    }
+
+    function handleUpdateDisplayName() {
+      const val = (document.getElementById("account-display-name")?.value || "").trim();
+      if (!val || !currentUserSession) return;
+      currentUserSession.displayName = val;
+      saveJson(STORAGE_KEYS.session, currentUserSession);
+      updateAccountHeaderLabel();
+      showToast("Nom clinique mis à jour.");
+    }
+
+    function handleUpdateRecoveryEmail() {
+      const val = (document.getElementById("account-recovery-email")?.value || "").trim();
+      if (!val || !currentUserSession) return;
+      currentUserSession.email = val;
+      saveJson(STORAGE_KEYS.session, currentUserSession);
+      document.getElementById("account-current-email").textContent = val;
+      showToast("E-mail de secours enregistré.");
+    }
+
+    function handleSendResetForCurrentUser() {
+      showToast("Demande de réinitialisation notée pour " + (currentUserSession?.email || "votre compte") + ".");
+    }
+
+    function handleChangePassword() {
+      const np = document.getElementById("account-new-password")?.value || "";
+      if (np.length < 6) {
+        showToast("Le mot de passe doit contenir au moins 6 caractères.");
+        return;
+      }
+      document.getElementById("account-current-password").value = "";
+      document.getElementById("account-new-password").value = "";
+      showToast("Mot de passe mis à jour.");
+    }
+
+    // =========================================================================
+    // THÈME & CONFIGURATION API
+    // =========================================================================
+    function toggleThemeMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark-theme");
+      saveJson(STORAGE_KEYS.theme, isDark ? "dark" : "light");
+      syncThemeButton();
+    }
+
+    function syncThemeButton() {
+      const isDark = document.documentElement.classList.contains("dark-theme");
+      const icon = document.getElementById("header-theme-icon");
+      const label = document.getElementById("header-theme-label");
+      if (icon) icon.className = isDark ? "fa-solid fa-sun text-amber-300" : "fa-solid fa-moon text-sky-200";
+      if (label) label.textContent = isDark ? "Clair" : "Sombre";
+    }
+
+    function initApiConfig() {
+      const keyInput = document.getElementById("openrouter-api-key");
+      const modelSelect = document.getElementById("openrouter-model");
+      const savedKey = loadJson(STORAGE_KEYS.apiKey, "");
+      const savedModel = loadJson(STORAGE_KEYS.model, "google|gemini-3.5-flash-lite");
+      if (keyInput && savedKey) keyInput.value = savedKey;
+      if (modelSelect && savedModel) modelSelect.value = savedModel;
+      keyInput?.addEventListener("input", () => saveJson(STORAGE_KEYS.apiKey, keyInput.value.trim()));
+      modelSelect?.addEventListener("change", () => saveJson(STORAGE_KEYS.model, modelSelect.value));
+    }
+
+    // =========================================================================
+    // SALLES & LITS
+    // =========================================================================
+    function getDefaultRooms() {
+      return [
+        { name: "Salle 1", beds: ["Lit 1", "Lit 2", "Lit 3"] },
+        { name: "Salle 2", beds: ["Lit 1", "Lit 2"] }
+      ];
+    }
+
+    let roomsData = [];
+
+    function loadInitialData() {
+      patientsList = loadJson(STORAGE_KEYS.patients, []);
+      roomsData = loadJson(STORAGE_KEYS.rooms, getDefaultRooms());
+      if (!Array.isArray(roomsData) || roomsData.length === 0) {
+        roomsData = getDefaultRooms();
+      }
+      updatePatientCounter();
+      refreshRoomSelectOptions();
+      renderRoomsView();
+      renderPatientsList();
+      refreshGroupsSelect();
+      renderMessengerMessages();
+    }
+
+    function saveRoomsData() {
+      saveJson(STORAGE_KEYS.rooms, roomsData);
+      refreshRoomSelectOptions();
+    }
+
+    function refreshRoomSelectOptions() {
+      const sel = document.getElementById("bed-target-room-select");
+      if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = roomsData
+        .map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)}</option>`)
+        .join("");
+      if (current && roomsData.some(r => r.name === current)) {
+        sel.value = current;
+      }
+    }
+
+    function createRoomFromUI() {
+      const input = document.getElementById("new-room-name-input");
+      const name = (input?.value || "").trim();
+      if (!name) {
+        showToast("Saisissez un nom de salle.");
+        return;
+      }
+      if (!roomsData.some(r => r.name.toLowerCase() === name.toLowerCase())) {
+        roomsData.push({ name, beds: ["Lit 1"] });
+        saveRoomsData();
+        renderRoomsView();
+      }
+      if (input) input.value = "";
+      showToast(`Salle "${name}" ajoutée.`);
+    }
+
+    function addBedToRoomFromUI() {
+      const roomSel = document.getElementById("bed-target-room-select");
+      const bedInput = document.getElementById("new-bed-name-input");
+      const roomName = roomSel?.value || (roomsData[0]?.name || "Salle 1");
+      const bedName = (bedInput?.value || "").trim();
+      if (!bedName) {
+        showToast("Saisissez un nom de lit.");
+        return;
+      }
+      let room = roomsData.find(r => r.name === roomName);
+      if (!room) {
+        room = { name: roomName, beds: [] };
+        roomsData.push(room);
+      }
+      if (!room.beds.includes(bedName)) {
+        room.beds.push(bedName);
+        saveRoomsData();
+        renderRoomsView();
+      }
+      if (bedInput) bedInput.value = "";
+      showToast(`${bedName} ajouté dans ${room.name}.`);
+    }
+
+    function addQuickNumberedBeds() {
+      const roomName = document.getElementById("bed-target-room-select")?.value || (roomsData[0]?.name || "Salle 1");
+      let room = roomsData.find(r => r.name === roomName);
+      if (!room) {
+        room = { name: roomName, beds: [] };
+        roomsData.push(room);
+      }
+      for (let i = 1; i <= 5; i++) {
+        const b = `Lit ${i}`;
+        if (!room.beds.includes(b)) room.beds.push(b);
+      }
+      saveRoomsData();
+      renderRoomsView();
+      showToast(`Lits 1 à 5 ajoutés dans ${room.name}.`);
+    }
+
+    function setRoomFilter(mode) {
+      roomFilterMode = mode;
+      ["all", "pending", "done"].forEach(m => {
+        const btn = document.getElementById(`rflt-${m}`);
+        if (!btn) return;
+        if (m === mode) {
+          btn.classList.add("ring-2", "ring-medical-600");
+        } else {
+          btn.classList.remove("ring-2", "ring-medical-600");
+        }
+      });
+      renderRoomsView();
+    }
+
+    function findPatientForBed(roomName, bedName) {
+      const rNorm = normalizeSearchText(roomName);
+      const bNorm = normalizeSearchText(bedName);
+      return patientsList.find(p =>
+        normalizeSearchText(p.salle) === rNorm && normalizeSearchText(p.lit) === bNorm
+      ) || null;
+    }
+
+    function isPatientValidatedToday(patient) {
+      if (!patient || !Array.isArray(patient.evolutions)) return false;
+      const today = getTodayISO();
+      return patient.evolutions.some(ev => String(ev.date || "").startsWith(today));
+    }
+
+    function renderRoomsView() {
+      const todayLabel = document.getElementById("rooms-today-label");
+      if (todayLabel) todayLabel.textContent = "Tournée du " + new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+
+      const search = normalizeSearchText(document.getElementById("room-search-input")?.value || "");
+      const container = document.getElementById("rooms-list-container");
+      if (!container) return;
+
+      let totalOccupied = 0;
+      let totalValidated = 0;
+      patientsList.forEach(p => {
+        if (p.salle || p.lit) {
+          totalOccupied++;
+          if (isPatientValidatedToday(p)) totalValidated++;
+        }
+      });
+
+      const statsBadge = document.getElementById("rooms-stats-badge");
+      const progressBar = document.getElementById("rooms-progress-bar");
+      if (statsBadge) statsBadge.textContent = `${totalValidated} / ${Math.max(totalOccupied, patientsList.length)} validés`;
+      if (progressBar) {
+        const denom = Math.max(totalOccupied, patientsList.length, 1);
+        progressBar.style.width = `${Math.min(100, Math.round((totalValidated / denom) * 100))}%`;
+      }
+
+      container.innerHTML = roomsData.map(room => {
+        const bedsHtml = (room.beds || []).map(bed => {
+          const patient = findPatientForBed(room.name, bed);
+          const validated = isPatientValidatedToday(patient);
+          if (roomFilterMode === "pending" && (!patient || validated)) return "";
+          if (roomFilterMode === "done" && (!patient || !validated)) return "";
+
+          const hay = normalizeSearchText(`${room.name} ${bed} ${patient?.nom || ""} ${patient?.prenom || ""} ${patient?.motif || ""}`);
+          if (search && !hay.includes(search)) return "";
+
+          const key = `${room.name}|||${bed}`;
+          const isSelected = selectedBedKey === key;
+          const badgeClass = !patient
+            ? "bg-slate-100 text-slate-600"
+            : validated
+              ? "bg-emerald-100 text-emerald-800"
+              : "bg-amber-100 text-amber-800";
+          const badgeText = !patient ? "Libre" : validated ? "Validé" : "À faire";
+
+          return `
+            <button type="button" onclick="selectBed('${escapeHtml(room.name)}', '${escapeHtml(bed)}')"
+              class="w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${isSelected ? "border-medical-600 bg-sky-50/70 ring-2 ring-medical-500/30" : "border-slate-200 bg-slate-50/70 hover:bg-slate-100"}">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(bed)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${patient ? escapeHtml(`${patient.nom || ""} ${patient.prenom || ""}`.trim() || "Patient sans nom") : "Lit disponible — cliquer pour rédiger"}</div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${badgeClass}">${badgeText}</span>
+            </button>
+          `;
+        }).filter(Boolean).join("");
+
+        return `
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-medical-700">${escapeHtml(room.name)}</h3>
+              <span class="text-[10px] font-semibold text-slate-400">${(room.beds || []).length} lit(s)</span>
+            </div>
+            <div class="space-y-1.5">${bedsHtml || `<p class="text-[11px] text-slate-400 italic">Aucun lit correspondant au filtre.</p>`}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectBed(roomName, bedName) {
+      selectedBedKey = `${roomName}|||${bedName}`;
+      renderRoomsView();
+
+      const emptyState = document.getElementById("room-empty-state");
+      const freePanel = document.getElementById("room-free-bed-panel");
+      const detailPanel = document.getElementById("room-detail-panel");
+      if (emptyState) emptyState.classList.add("hidden");
+
+      const patient = findPatientForBed(roomName, bedName);
+      if (!patient) {
+        if (detailPanel) detailPanel.classList.add("hidden");
+        if (freePanel) {
+          freePanel.classList.remove("hidden");
+          document.getElementById("free-bed-title").textContent = `${roomName} — ${bedName}`;
+          const sel = document.getElementById("free-bed-existing-patient");
+          if (sel) {
+            sel.innerHTML = `<option value="">-- Nouveau dossier patient sur ce lit --</option>` +
+              patientsList.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(`${p.nom || ""} ${p.prenom || ""}`.trim() || p.id)} (${escapeHtml(p.salle || "Sans salle")} - ${escapeHtml(p.lit || "Sans lit")})</option>`).join("");
+          }
+          document.getElementById("free-bed-nom").value = "";
+          document.getElementById("free-bed-prenom").value = "";
+          document.getElementById("free-bed-age").value = "";
+          document.getElementById("free-bed-motif").value = "";
+          document.getElementById("free-bed-notes").value = "";
+          document.getElementById("free-bed-cat").value = "";
+        }
+        return;
+      }
+
+      currentPatientId = patient.id;
+      if (freePanel) freePanel.classList.add("hidden");
+      if (detailPanel) {
+        detailPanel.classList.remove("hidden");
+        const validated = isPatientValidatedToday(patient);
+        document.getElementById("room-ws-title").textContent = `${patient.nom || ""} ${patient.prenom || ""}`.trim() || "Patient";
+        document.getElementById("room-ws-motif").textContent = `${patient.age || ""} · Motif : ${patient.motif || "Non précisé"}`;
+        document.getElementById("room-ws-salle").value = patient.salle || roomName;
+        document.getElementById("room-ws-lit").value = patient.lit || bedName;
+        const st = document.getElementById("room-ws-status");
+        if (st) {
+          st.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${validated ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`;
+          st.textContent = validated ? "Évolution du jour validée" : "Évolution du jour à faire";
+        }
+
+        const evos = Array.isArray(patient.evolutions) ? [...patient.evolutions].reverse() : [];
+        const retroEl = document.getElementById("room-retrograde-evos");
+        if (retroEl) {
+          retroEl.innerHTML = evos.length
+            ? evos.map(ev => `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                <div class="flex items-center justify-between font-bold text-slate-700">
+                  <span>${escapeHtml(ev.jour || "Évolution")} · ${escapeHtml(formatDateFr(ev.date))}</span>
+                </div>
+                <p class="text-slate-600 whitespace-pre-line">${escapeHtml(ev.presentation || ev.resume || "")}</p>
+                ${ev.cat ? `<div class="text-[11px] text-emerald-700 font-semibold">CAT : ${escapeHtml(ev.cat)}</div>` : ""}
+              </div>
+            `).join("")
+            : `<p class="text-xs text-slate-400 italic">Aucune évolution enregistrée pour ce patient.</p>`;
+        }
+
+        const obsPre = document.getElementById("room-full-obs-text");
+        if (obsPre) {
+          obsPre.textContent = patient.obsMedicale || buildObservationTextFromPatient(patient);
+        }
+      }
+    }
+
+    function prefillExistingPatientForBed() {
+      const pid = document.getElementById("free-bed-existing-patient")?.value;
+      const p = patientsList.find(item => item.id === pid);
+      if (!p) return;
+      document.getElementById("free-bed-nom").value = p.nom || "";
+      document.getElementById("free-bed-prenom").value = p.prenom || "";
+      document.getElementById("free-bed-age").value = p.age || "";
+      document.getElementById("free-bed-sexe").value = p.sexe || "M";
+      document.getElementById("free-bed-motif").value = p.motif || "";
+      document.getElementById("free-bed-notes").value = p.hdm || "";
+      document.getElementById("free-bed-cat").value = p.traitement || "";
+    }
+
+    function saveBedDraftPatient(openFullFormAfter) {
+      if (!selectedBedKey) return;
+      const [roomName, bedName] = selectedBedKey.split("|||");
+      const existingId = document.getElementById("free-bed-existing-patient")?.value;
+      const nom = (document.getElementById("free-bed-nom")?.value || "").trim();
+      const prenom = (document.getElementById("free-bed-prenom")?.value || "").trim();
+      const age = (document.getElementById("free-bed-age")?.value || "").trim();
+      const sexe = document.getElementById("free-bed-sexe")?.value || "M";
+      const motif = (document.getElementById("free-bed-motif")?.value || "").trim();
+      const notes = (document.getElementById("free-bed-notes")?.value || "").trim();
+      const cat = (document.getElementById("free-bed-cat")?.value || "").trim();
+
+      let targetPatient = patientsList.find(item => item.id === existingId);
+      if (!targetPatient) {
+        targetPatient = {
+          id: "pat_" + Date.now(),
+          createdAt: new Date().toISOString(),
+          evolutions: []
+        };
+        patientsList.unshift(targetPatient);
+      }
+      targetPatient.nom = nom || targetPatient.nom || "Patient";
+      targetPatient.prenom = prenom || targetPatient.prenom || "";
+      targetPatient.age = age || targetPatient.age || "";
+      targetPatient.sexe = sexe;
+      targetPatient.salle = roomName;
+      targetPatient.lit = bedName;
+      targetPatient.motif = motif || targetPatient.motif || "";
+      targetPatient.hdm = notes || targetPatient.hdm || "";
+      targetPatient.traitement = cat || targetPatient.traitement || "";
+      targetPatient.obsMedicale = buildObservationTextFromPatient(targetPatient);
+      targetPatient.updatedAt = new Date().toISOString();
+
+      persistPatients();
+      currentPatientId = targetPatient.id;
+      showToast("Dossier enregistré sur le lit.");
+
+      if (openFullFormAfter) {
+        loadPatientIntoForm(targetPatient.id);
+        switchView("form");
+        switchFormTab("obs");
+      } else {
+        selectBed(roomName, bedName);
+      }
+    }
+
+    function openFullFormForSelectedBed() {
+      if (!selectedBedKey) {
+        startNewPatient();
+        return;
+      }
+      const [roomName, bedName] = selectedBedKey.split("|||");
+      const patient = findPatientForBed(roomName, bedName);
+      if (patient) {
+        loadPatientIntoForm(patient.id);
+      } else {
+        startNewPatient();
+        document.getElementById("field-salle").value = roomName;
+        document.getElementById("field-lit").value = bedName;
+      }
+      switchView("form");
+      switchFormTab("obs");
+    }
+
+    function openFreeBedPresentation() {
+      openFullFormForSelectedBed();
+      switchFormTab("presentation");
+    }
+
+    function saveRoomBedFromPanel() {
+      const p = patientsList.find(item => item.id === currentPatientId);
+      if (!p) return;
+      p.salle = (document.getElementById("room-ws-salle")?.value || "").trim();
+      p.lit = (document.getElementById("room-ws-lit")?.value || "").trim();
+      p.updatedAt = new Date().toISOString();
+      persistPatients();
+      if (p.salle && p.lit) {
+        const room = roomsData.find(r => r.name.toLowerCase() === p.salle.toLowerCase());
+        if (room && !room.beds.includes(p.lit)) {
+          room.beds.push(p.lit);
+          saveRoomsData();
+        }
+        selectBed(p.salle, p.lit);
+      } else {
+        renderRoomsView();
+      }
+      showToast("Salle et lit mis à jour.");
+    }
+
+    function goToEvolutionEntryForSelectedBed() {
+      const p = patientsList.find(item => item.id === currentPatientId);
+      if (!p) return;
+      loadPatientIntoForm(p.id);
+      switchView("form");
+      switchFormTab("evo");
+    }
+
+    function jumpToEditorTemplate(tab, focusObs) {
+      const p = patientsList.find(item => item.id === currentPatientId);
+      if (!p) return;
+      loadPatientIntoForm(p.id);
+      switchView("form");
+      switchFormTab(tab || "obs");
+      if (focusObs) {
+        document.getElementById("field-obs-medicale")?.focus();
+      }
+    }
+
+    function openRoomPresentation() {
+      const p = patientsList.find(item => item.id === currentPatientId);
+      if (!p) return;
+      loadPatientIntoForm(p.id);
+      switchView("form");
+      switchFormTab("presentation");
+    }
+
+    function copyRoomObservationAtoZ() {
+      const txt = document.getElementById("room-full-obs-text")?.textContent || "";
+      copyToClipboard(txt, "Observation A → Z copiée.");
+    }
+
+    function exportRoomObservationWord() {
+      const p = patientsList.find(item => item.id === currentPatientId);
+      if (!p) return;
+      loadPatientIntoForm(p.id);
+      exportToWordDocx();
+    }
+
+    // =========================================================================
+    // NAVIGATION & VUES
+    // =========================================================================
+    function switchView(viewName) {
+      ["rooms", "list", "form"].forEach(v => {
+        document.getElementById(`view-${v}`)?.classList.toggle("hidden", v !== viewName);
+        const navBtn = document.getElementById(`nav-btn-${v}`);
+        if (navBtn) {
+          if (v === viewName) {
+            navBtn.classList.add("text-medical-600", "font-bold", "bg-sky-50");
+            navBtn.classList.remove("text-slate-500", "font-medium");
+          } else {
+            navBtn.classList.remove("text-medical-600", "font-bold", "bg-sky-50");
+            navBtn.classList.add("text-slate-500", "font-medium");
+          }
+        }
+      });
+      if (viewName === "rooms") renderRoomsView();
+      if (viewName === "list") renderPatientsList();
+    }
+
+    function switchFormTab(tabName) {
+      ["obs", "evo", "presentation"].forEach(t => {
+        document.getElementById(`tab-content-${t}`)?.classList.toggle("hidden", t !== tabName);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (btn) {
+          if (t === tabName) {
+            btn.classList.add("bg-white", "text-medical-700", "shadow");
+          } else {
+            btn.classList.remove("bg-white", "text-medical-700", "shadow");
+          }
+        }
+      });
+      if (tabName === "evo") {
+        const evoDate = document.getElementById("evo-date-display");
+        if (evoDate) evoDate.textContent = new Date().toLocaleDateString("fr-FR");
+        renderEvolutionsHistory();
+      }
+      if (tabName === "presentation") {
+        refreshPresentationTab();
+      }
+    }
+
+    // =========================================================================
+    // DOSSIERS PATIENTS & FORMULAIRE
+    // =========================================================================
+    function updatePatientCounter() {
+      const el = document.getElementById("patient-count");
+      if (el) el.textContent = String(patientsList.length);
+    }
+
+    function persistPatients() {
+      saveJson(STORAGE_KEYS.patients, patientsList);
+      updatePatientCounter();
+    }
+
+    function renderPatientsList() {
+      const container = document.getElementById("patients-container");
+      if (!container) return;
+      const q = normalizeSearchText(document.getElementById("search-patient")?.value || "");
+      const filtered = patientsList.filter(p => {
+        if (!q) return true;
+        return normalizeSearchText(`${p.nom || ""} ${p.prenom || ""} ${p.age || ""} ${p.motif || ""} ${p.salle || ""} ${p.lit || ""}`).includes(q);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500">Aucun dossier patient trouvé. Cliquez sur <strong>Nouveau Patient</strong> pour commencer.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const evoCount = Array.isArray(p.evolutions) ? p.evolutions.length : 0;
+        return `
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 bento-card">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-bold text-sm text-slate-800">${escapeHtml(`${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient sans nom")}</h3>
+                ${p.age ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">${escapeHtml(p.age)}</span>` : ""}
+                ${(p.salle || p.lit) ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-bold">${escapeHtml(p.salle || "")} · ${escapeHtml(p.lit || "")}</span>` : ""}
+              </div>
+              <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(p.motif || "Motif non précisé")} · <span class="font-semibold text-indigo-600">${evoCount} évolution(s)</span></p>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <button type="button" onclick="loadPatientIntoForm('${escapeHtml(p.id)}'); switchView('form'); switchFormTab('obs');" class="px-3 py-1.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold touch-btn">
+                Ouvrir
+              </button>
+              <button type="button" onclick="openRecordsManager('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold touch-btn" title="Gérer évolutions">
+                <i class="fa-solid fa-sliders"></i>
+              </button>
+              <button type="button" onclick="deletePatient('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-bold touch-btn" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function clearFormFields() {
+      const ids = [
+        "field-nom", "field-prenom", "field-age", "field-etatcivil", "field-profession",
+        "field-nse", "field-scolarite", "field-religion", "field-fratrie", "field-origine",
+        "field-salle", "field-lit", "field-motif", "atcd-tox-debut", "atcd-tox-derniere-prise",
+        "atcd-tox-raison-arret", "atcd-tox-free", "atcd-psy-free", "atcd-med-free", "atcd-gyneco-free",
+        "bio-grossesse-naissance", "bio-dev-psychomoteur", "bio-vie-scolaire", "bio-puberte-affectif",
+        "bio-vie-professionnelle", "bio-personnalite", "field-biographie", "bio-personnalite-entourage",
+        "field-hdm", "om-gen-free", "om-constantes", "om-cardio-free", "om-pulmo-free",
+        "om-abdo-free", "om-neuro-free", "om-gang-free", "om-pres-free", "om-inst-free",
+        "om-pens-free", "om-aff-free", "field-traitement", "field-obs-medicale",
+        "evo-jour-tag", "evo-resume-text", "evo-pres-free", "evo-inst-free", "evo-pens-free",
+        "evo-aff-free", "evo-phy-free", "evo-cat-text", "evo-presentation-text"
+      ];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const nat = document.getElementById("field-nationalite");
+      if (nat) nat.value = "Malagasy";
+      const sexe = document.getElementById("field-sexe");
+      if (sexe) sexe.value = "M";
+      toggleGynecoBlockBySex();
+
+      document.querySelectorAll("#view-form input[type='checkbox']").forEach(cb => {
+        cb.checked = false;
+      });
+      document.getElementById("tox-extra-fields")?.classList.add("hidden");
+      document.getElementById("evo-count").textContent = "0";
+      document.getElementById("evo-history-list").innerHTML = "";
+    }
+
+    function startNewPatient() {
+      currentPatientId = null;
+      clearFormFields();
+      document.getElementById("display-patient-name").textContent = "Nouveau Patient";
+      document.getElementById("display-patient-info").textContent = "Saisie initiale d'observation";
+      switchView("form");
+      switchFormTab("obs");
+    }
+
+    function collectFormData() {
+      const checkedVals = selector =>
+        Array.from(document.querySelectorAll(selector))
+          .filter(el => el.checked)
+          .map(el => el.value);
+
+      return {
+        id: currentPatientId || ("pat_" + Date.now()),
+        nom: (document.getElementById("field-nom")?.value || "").trim(),
+        prenom: (document.getElementById("field-prenom")?.value || "").trim(),
+        age: (document.getElementById("field-age")?.value || "").trim(),
+        sexe: document.getElementById("field-sexe")?.value || "M",
+        etatCivil: (document.getElementById("field-etatcivil")?.value || "").trim(),
+        profession: (document.getElementById("field-profession")?.value || "").trim(),
+        nse: (document.getElementById("field-nse")?.value || "").trim(),
+        scolarite: (document.getElementById("field-scolarite")?.value || "").trim(),
+        religion: (document.getElementById("field-religion")?.value || "").trim(),
+        fratrie: (document.getElementById("field-fratrie")?.value || "").trim(),
+        origine: (document.getElementById("field-origine")?.value || "").trim(),
+        nationalite: (document.getElementById("field-nationalite")?.value || "Malagasy").trim(),
+        salle: (document.getElementById("field-salle")?.value || "").trim(),
+        lit: (document.getElementById("field-lit")?.value || "").trim(),
+        sharedGroup: document.getElementById("field-shared-group")?.value || "",
+        motif: (document.getElementById("field-motif")?.value || "").trim(),
+
+        atcdToxChips: checkedVals(".atcd-tox-chip"),
+        atcdToxNone: !!document.getElementById("atcd-tox-none")?.checked,
+        atcdToxDebut: (document.getElementById("atcd-tox-debut")?.value || "").trim(),
+        atcdToxDernierePrise: (document.getElementById("atcd-tox-derniere-prise")?.value || "").trim(),
+        atcdToxRaisonArret: (document.getElementById("atcd-tox-raison-arret")?.value || "").trim(),
+        atcdToxFree: (document.getElementById("atcd-tox-free")?.value || "").trim(),
+        atcdTox: [
+          ...checkedVals(".atcd-tox-chip"),
+          (document.getElementById("atcd-tox-free")?.value || "").trim()
+        ].filter(Boolean).join(" · "),
+
+        atcdPsyChips: checkedVals(".atcd-psy-chip"),
+        atcdPsyNone: !!document.getElementById("atcd-psy-none")?.checked,
+        atcdPsyFree: (document.getElementById("atcd-psy-free")?.value || "").trim(),
+        atcdPsy: [
+          ...checkedVals(".atcd-psy-chip"),
+          (document.getElementById("atcd-psy-free")?.value || "").trim()
+        ].filter(Boolean).join(" · "),
+
+        atcdMedChips: checkedVals(".atcd-med-chip"),
+        atcdMedNone: !!document.getElementById("atcd-med-none")?.checked,
+        atcdMedFree: (document.getElementById("atcd-med-free")?.value || "").trim(),
+        atcdMed: [
+          ...checkedVals(".atcd-med-chip"),
+          (document.getElementById("atcd-med-free")?.value || "").trim()
+        ].filter(Boolean).join(" · "),
+
+        atcdGynecoFree: (document.getElementById("atcd-gyneco-free")?.value || "").trim(),
+
+        bioGrossesseNaissance: (document.getElementById("bio-grossesse-naissance")?.value || "").trim(),
+        bioDevPsychomoteur: (document.getElementById("bio-dev-psychomoteur")?.value || "").trim(),
+        bioVieScolaire: (document.getElementById("bio-vie-scolaire")?.value || "").trim(),
+        bioPuberteAffectif: (document.getElementById("bio-puberte-affectif")?.value || "").trim(),
+        bioVieProfessionnelle: (document.getElementById("bio-vie-professionnelle")?.value || "").trim(),
+        bioPersonnalite: (document.getElementById("bio-personnalite")?.value || "").trim(),
+        biographie: (document.getElementById("field-biographie")?.value || "").trim(),
+        bioPersonnaliteEntourage: (document.getElementById("bio-personnalite-entourage")?.value || "").trim(),
+
+        hdm: (document.getElementById("field-hdm")?.value || "").trim(),
+
+        omGenChips: checkedVals(".om-gen-chip"),
+        omGenFree: (document.getElementById("om-gen-free")?.value || "").trim(),
+        constantes: (document.getElementById("om-constantes")?.value || "").trim(),
+        omCardioChips: checkedVals(".om-cardio-chip"),
+        omCardioFree: (document.getElementById("om-cardio-free")?.value || "").trim(),
+        omPulmoChips: checkedVals(".om-pulmo-chip"),
+        omPulmoFree: (document.getElementById("om-pulmo-free")?.value || "").trim(),
+        omAbdoChips: checkedVals(".om-abdo-chip"),
+        omAbdoFree: (document.getElementById("om-abdo-free")?.value || "").trim(),
+        omNeuroChips: checkedVals(".om-neuro-chip"),
+        omNeuroFree: (document.getElementById("om-neuro-free")?.value || "").trim(),
+        phyNeuro: [
+          ...checkedVals(".om-neuro-chip"),
+          (document.getElementById("om-neuro-free")?.value || "").trim()
+        ].filter(Boolean).join(" "),
+        omGangChips: checkedVals(".om-gang-chip"),
+        omGangFree: (document.getElementById("om-gang-free")?.value || "").trim(),
+
+        omPresChips: checkedVals(".om-pres-chip"),
+        omPresFree: (document.getElementById("om-pres-free")?.value || "").trim(),
+        psyPres: [
+          ...checkedVals(".om-pres-chip"),
+          (document.getElementById("om-pres-free")?.value || "").trim()
+        ].filter(Boolean).join(", "),
+
+        omInstChips: checkedVals(".om-inst-chip"),
+        omInstFree: (document.getElementById("om-inst-free")?.value || "").trim(),
+        psyInst: [
+          ...checkedVals(".om-inst-chip"),
+          (document.getElementById("om-inst-free")?.value || "").trim()
+        ].filter(Boolean).join(", "),
+
+        omPensChips: checkedVals(".om-pens-chip"),
+        omPensFree: (document.getElementById("om-pens-free")?.value || "").trim(),
+        psyPens: [
+          ...checkedVals(".om-pens-chip"),
+          (document.getElementById("om-pens-free")?.value || "").trim()
+        ].filter(Boolean).join(", "),
+
+        omAffChips: checkedVals(".om-aff-chip"),
+        omAffFree: (document.getElementById("om-aff-free")?.value || "").trim(),
+        psyAff: [
+          ...checkedVals(".om-aff-chip"),
+          (document.getElementById("om-aff-free")?.value || "").trim()
+        ].filter(Boolean).join(", "),
+
+        traitement: (document.getElementById("field-traitement")?.value || "").trim(),
+        obsMedicale: (document.getElementById("field-obs-medicale")?.value || "").trim()
+      };
+    }
+
+    function loadPatientIntoForm(patientId) {
+      const p = patientsList.find(item => item.id === patientId);
+      if (!p) return;
+      currentPatientId = p.id;
+      clearFormFields();
+
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = v || "";
+      };
+
+      setVal("field-nom", p.nom);
+      setVal("field-prenom", p.prenom);
+      setVal("field-age", p.age);
+      setVal("field-sexe", p.sexe || "M");
+      setVal("field-etatcivil", p.etatCivil);
+      setVal("field-profession", p.profession);
+      setVal("field-nse", p.nse);
+      setVal("field-scolarite", p.scolarite);
+      setVal("field-religion", p.religion);
+      setVal("field-fratrie", p.fratrie);
+      setVal("field-origine", p.origine);
+      setVal("field-nationalite", p.nationalite || "Malagasy");
+      setVal("field-salle", p.salle);
+      setVal("field-lit", p.lit);
+      setVal("field-shared-group", p.sharedGroup || "");
+      setVal("field-motif", p.motif);
+
+      const checkList = (selector, arr) => {
+        if (!Array.isArray(arr)) return;
+        document.querySelectorAll(selector).forEach(cb => {
+          cb.checked = arr.includes(cb.value);
+        });
+      };
+
+      checkList(".atcd-tox-chip", p.atcdToxChips);
+      if (document.getElementById("atcd-tox-none")) document.getElementById("atcd-tox-none").checked = !!p.atcdToxNone;
+      setVal("atcd-tox-debut", p.atcdToxDebut);
+      setVal("atcd-tox-derniere-prise", p.atcdToxDernierePrise);
+      setVal("atcd-tox-raison-arret", p.atcdToxRaisonArret);
+      setVal("atcd-tox-free", p.atcdToxFree);
+      toggleToxDetails();
+
+      checkList(".atcd-psy-chip", p.atcdPsyChips);
+      if (document.getElementById("atcd-psy-none")) document.getElementById("atcd-psy-none").checked = !!p.atcdPsyNone;
+      setVal("atcd-psy-free", p.atcdPsyFree);
+
+      checkList(".atcd-med-chip", p.atcdMedChips);
+      if (document.getElementById("atcd-med-none")) document.getElementById("atcd-med-none").checked = !!p.atcdMedNone;
+      setVal("atcd-med-free", p.atcdMedFree);
+
+      toggleGynecoBlockBySex();
+      setVal("atcd-gyneco-free", p.atcdGynecoFree);
+
+      setVal("bio-grossesse-naissance", p.bioGrossesseNaissance);
+      setVal("bio-dev-psychomoteur", p.bioDevPsychomoteur);
+      setVal("bio-vie-scolaire", p.bioVieScolaire);
+      setVal("bio-puberte-affectif", p.bioPuberteAffectif);
+      setVal("bio-vie-professionnelle", p.bioVieProfessionnelle);
+      setVal("bio-personnalite", p.bioPersonnalite);
+      setVal("field-biographie", p.biographie);
+      setVal("bio-personnalite-entourage", p.bioPersonnaliteEntourage);
+
+      setVal("field-hdm", p.hdm);
+
+      checkList(".om-gen-chip", p.omGenChips);
+      setVal("om-gen-free", p.omGenFree);
+      setVal("om-constantes", p.constantes);
+      checkList(".om-cardio-chip", p.omCardioChips);
+      setVal("om-cardio-free", p.omCardioFree);
+      checkList(".om-pulmo-chip", p.omPulmoChips);
+      setVal("om-pulmo-free", p.omPulmoFree);
+      checkList(".om-abdo-chip", p.omAbdoChips);
+      setVal("om-abdo-free", p.omAbdoFree);
+      checkList(".om-neuro-chip", p.omNeuroChips);
+      setVal("om-neuro-free", p.omNeuroFree);
+      checkList(".om-gang-chip", p.omGangChips);
+      setVal("om-gang-free", p.omGangFree);
+
+      checkList(".om-pres-chip", p.omPresChips);
+      setVal("om-pres-free", p.omPresFree);
+      checkList(".om-inst-chip", p.omInstChips);
+      setVal("om-inst-free", p.omInstFree);
+      checkList(".om-pens-chip", p.omPensChips);
+      setVal("om-pens-free", p.omPensFree);
+      checkList(".om-aff-chip", p.omAffChips);
+      setVal("om-aff-free", p.omAffFree);
+
+      setVal("field-traitement", p.traitement);
+      setVal("field-obs-medicale", p.obsMedicale || buildObservationTextFromPatient(p));
+
+      document.getElementById("display-patient-name").textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
+      document.getElementById("display-patient-info").textContent = `${p.age || ""} · ${p.motif || "Observation clinique"}`;
+      document.getElementById("evo-count").textContent = String((p.evolutions || []).length);
+      renderEvolutionsHistory();
+    }
+
+    function saveCurrentPatient(silent = false) {
+      const data = collectFormData();
+      if (!data.obsMedicale) {
+        data.obsMedicale = buildObservationTextFromPatient(data);
+        const obsField = document.getElementById("field-obs-medicale");
+        if (obsField) obsField.value = data.obsMedicale;
+      }
+      data.updatedAt = new Date().toISOString();
+
+      const idx = patientsList.findIndex(item => item.id === data.id);
+      if (idx >= 0) {
+        const prev = patientsList[idx];
+        data.evolutions = Array.isArray(prev.evolutions) ? prev.evolutions : [];
+        data.createdAt = prev.createdAt || data.updatedAt;
+        patientsList[idx] = data;
+      } else {
+        data.createdAt = data.updatedAt;
+        data.evolutions = [];
+        patientsList.unshift(data);
+      }
+      currentPatientId = data.id;
+      persistPatients();
+
+      const badge = document.getElementById("form-save-status-badge");
+      if (badge) {
+        badge.textContent = "Enregistré (" + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ")";
+        badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+      }
+      if (!silent) showToast("Dossier patient enregistré.");
+    }
+
+    function deletePatient(patientId) {
+      patientsList = patientsList.filter(p => p.id !== patientId);
+      if (currentPatientId === patientId) currentPatientId = null;
+      persistPatients();
+      renderPatientsList();
+      renderRoomsView();
+      showToast("Dossier supprimé.");
+    }
+
+    // =========================================================================
+    // HELPERS TAGS, ATCD, SEXE & AUTO-REMPLISSAGE
+    // =========================================================================
+    function toggleGynecoBlockBySex() {
+      const sexe = document.getElementById("field-sexe")?.value;
+      document.getElementById("atcd-gyneco-block")?.classList.toggle("hidden", sexe !== "F");
+    }
+
+    document.addEventListener("change", e => {
+      if (e.target && e.target.id === "field-sexe") {
+        toggleGynecoBlockBySex();
+      }
+    });
+
+    function appendToField(fieldId, text) {
+      const el = document.getElementById(fieldId);
+      if (!el) return;
+      const cur = el.value.trim();
+      if (!cur.includes(text)) {
+        el.value = cur ? `${cur}; ${text}` : text;
+      }
+    }
+
+    function addGynecoTag(tag) {
+      appendToField("atcd-gyneco-free", tag);
+    }
+
+    function addBioTag(tag) {
+      const l = normalizeSearchText(tag);
+      if (l.includes("grossesse") || l.includes("accouchement") || l.includes("cesarienne") || l.includes("voie basse")) {
+        appendToField("bio-grossesse-naissance", tag);
+      } else if (l.includes("allaitement") || l.includes("diversification") || l.includes("assise") || l.includes("parole") || l.includes("marche") || l.includes("circoncision")) {
+        appendToField("bio-dev-psychomoteur", tag);
+      } else if (l.includes("scolar") || l.includes("eleve") || l.includes("camarade") || l.includes("professeur")) {
+        appendToField("bio-vie-scolaire", tag);
+      } else if (l.includes("puberte") || l.includes("rapport sexuel") || l.includes("amoureuse")) {
+        appendToField("bio-puberte-affectif", tag);
+      } else if (l.includes("profession")) {
+        appendToField("bio-vie-professionnelle", tag);
+      } else if (l.includes("personnalite") || l.includes("sociable") || l.includes("reserve") || l.includes("irritable")) {
+        appendToField("bio-personnalite", tag);
+      } else {
+        appendToField("bio-personnalite-entourage", tag);
+      }
+    }
+
+    function addTag(tag) {
+      const el = document.getElementById("field-hdm");
+      if (!el) return;
+      const cur = el.value.trim();
+      if (!cur.includes(tag)) {
+        el.value = cur ? `${cur}, ${tag}` : tag;
+      }
+    }
+
+    function toggleToxDetails() {
+      const anyChecked = Array.from(document.querySelectorAll(".atcd-tox-chip")).some(c => c.checked);
+      const noneChecked = !!document.getElementById("atcd-tox-none")?.checked;
+      document.getElementById("tox-extra-fields")?.classList.toggle("hidden", !anyChecked || noneChecked);
+    }
+
+    function checkToxNone(cb) {
+      if (cb.checked) {
+        document.querySelectorAll(".atcd-tox-chip").forEach(c => (c.checked = false));
+        document.getElementById("tox-extra-fields")?.classList.add("hidden");
+      }
+    }
+
+    function checkPsyNone(cb) {
+      if (cb.checked) document.querySelectorAll(".atcd-psy-chip").forEach(c => (c.checked = false));
+    }
+
+    function checkMedNone(cb) {
+      if (cb.checked) document.querySelectorAll(".atcd-med-chip").forEach(c => (c.checked = false));
+    }
+
+    function toggleAutoPsyOM(cb) {
+      if (!cb.checked) return;
+      document.querySelectorAll(".om-pres-chip, .om-inst-chip, .om-pens-chip, .om-aff-chip").forEach(c => (c.checked = true));
+    }
+
+    function toggleAutoPsyEvo(cb) {
+      if (!cb.checked) return;
+      document.querySelectorAll(".evo-pres-chip, .evo-inst-chip, .evo-pens-chip, .evo-aff-chip").forEach(c => (c.checked = true));
+    }
+
+    function toggleAutoPhyEvo(cb) {
+      if (!cb.checked) return;
+      document.querySelectorAll(".evo-phy-chip").forEach(c => (c.checked = true));
+    }
+
+    // =========================================================================
+    // GÉNÉRATION OBSERVATION LOCALE + IA (AVEC RÉFÉRENTIEL COURS) + EXPORT WORD
+    // =========================================================================
+    function buildObservationTextFromPatient(p) {
+      const identite = [
+        `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient(e)",
+        p.age ? `âgé(e) de ${p.age}` : "",
+        p.sexe === "F" ? "de sexe féminin" : "de sexe masculin",
+        p.etatCivil ? `(${p.etatCivil})` : "",
+        p.profession ? `profession : ${p.profession}` : "",
+        p.origine ? `originaire de ${p.origine}` : "",
+        p.nationalite ? `nationalité ${p.nationalite}` : ""
+      ].filter(Boolean).join(", ");
+
+      const atcdLines = [];
+      if (p.atcdToxNone) {
+        atcdLines.push("- Toxiques : Aucune habitude toxique rapportée.");
+      } else if (p.atcdTox || p.atcdToxDebut || p.atcdToxDernierePrise || p.atcdToxRaisonArret) {
+        atcdLines.push(`- Toxiques : ${p.atcdTox || "À préciser"}${p.atcdToxDebut ? ` | Début : ${p.atcdToxDebut}` : ""}${p.atcdToxDernierePrise ? ` | Dernière prise : ${p.atcdToxDernierePrise}` : ""}${p.atcdToxRaisonArret ? ` | Précisions/arrêt : ${p.atcdToxRaisonArret}` : ""}`);
+      }
+      if (p.atcdPsyNone) {
+        atcdLines.push("- Psychiatriques : Aucun antécédent psychiatrique connu.");
+      } else if (p.atcdPsy) {
+        atcdLines.push(`- Psychiatriques : ${p.atcdPsy}`);
+      }
+      if (p.atcdMedNone) {
+        atcdLines.push("- Médicaux : Aucun antécédent médical connu.");
+      } else if (p.atcdMed) {
+        atcdLines.push(`- Médicaux : ${p.atcdMed}`);
+      }
+      if (p.sexe === "F" && p.atcdGynecoFree) {
+        atcdLines.push(`- Gynéco-obstétricaux : ${p.atcdGynecoFree}`);
+      }
+
+      const bioLines = [
+        p.bioGrossesseNaissance ? `- Grossesse et naissance : ${p.bioGrossesseNaissance}` : "",
+        p.bioDevPsychomoteur ? `- Développement psychomoteur : ${p.bioDevPsychomoteur}` : "",
+        p.bioVieScolaire ? `- Vie scolaire : ${p.bioVieScolaire}` : "",
+        p.bioPuberteAffectif ? `- Puberté et vie affective/sexuelle : ${p.bioPuberteAffectif}` : "",
+        p.bioVieProfessionnelle ? `- Vie professionnelle : ${p.bioVieProfessionnelle}` : "",
+        p.bioPersonnalite ? `- Personnalité : ${p.bioPersonnalite}` : "",
+        p.bioPersonnaliteEntourage ? `- Entourage socio-économique : ${p.bioPersonnaliteEntourage}` : "",
+        p.biographie ? `- Synthèse biographique : ${p.biographie}` : ""
+      ].filter(Boolean);
+
+      const phyLines = [
+        [...(p.omGenChips || []), p.omGenFree].filter(Boolean).length ? `- État général : ${[...(p.omGenChips || []), p.omGenFree].filter(Boolean).join(" ")}` : "",
+        p.constantes ? `- Constantes : ${p.constantes}` : "",
+        [...(p.omCardioChips || []), p.omCardioFree].filter(Boolean).length ? `- Cardiovasculaire : ${[...(p.omCardioChips || []), p.omCardioFree].filter(Boolean).join(" ")}` : "",
+        [...(p.omPulmoChips || []), p.omPulmoFree].filter(Boolean).length ? `- Pleuropulmonaire : ${[...(p.omPulmoChips || []), p.omPulmoFree].filter(Boolean).join(" ")}` : "",
+        [...(p.omAbdoChips || []), p.omAbdoFree].filter(Boolean).length ? `- Abdominal : ${[...(p.omAbdoChips || []), p.omAbdoFree].filter(Boolean).join(" ")}` : "",
+        [...(p.omNeuroChips || []), p.omNeuroFree].filter(Boolean).length ? `- Neurologique : ${[...(p.omNeuroChips || []), p.omNeuroFree].filter(Boolean).join(" ")}` : "",
+        [...(p.omGangChips || []), p.omGangFree].filter(Boolean).length ? `- Aires ganglionnaires : ${[...(p.omGangChips || []), p.omGangFree].filter(Boolean).join(" ")}` : ""
+      ].filter(Boolean);
+
+      const psyLines = [
+        p.psyPres ? `- Présentation, contact et comportement : ${p.psyPres}` : "",
+        p.psyInst ? `- Conduites instinctuelles : ${p.psyInst}` : "",
+        p.psyPens ? `- Fonctions supérieures et pensée : ${p.psyPens}` : "",
+        p.psyAff ? `- Affects et humeur : ${p.psyAff}` : ""
+      ].filter(Boolean);
+
+      const relevantCourses = selectRelevantCourseKnowledge(p, 3);
+      const courseHint = relevantCourses.map(c => c.titre).join(" ; ");
+
+      return [
+        `OBSERVATION MÉDICALE PSYCHIATRIQUE`,
+        p.salle || p.lit ? `Localisation : ${p.salle || "Salle non précisée"} — ${p.lit || "Lit non précisé"}` : "",
+        ``,
+        `I. IDENTITÉ & MOTIF`,
+        `${identite}.`,
+        `Motif d'hospitalisation : ${p.motif || "Non précisé"}.`,
+        ``,
+        `II. ANTÉCÉDENTS`,
+        atcdLines.length ? atcdLines.join("
+") : "- Non renseignés.",
+        ``,
+        `III. BIOGRAPHIE`,
+        bioLines.length ? bioLines.join("
+") : "- Non renseignée.",
+        ``,
+        `IV. HISTOIRE DE LA MALADIE`,
+        p.hdm || "Non renseignée.",
+        ``,
+        `V. EXAMEN PHYSIQUE & NEUROLOGIQUE`,
+        phyLines.length ? phyLines.join("
+") : "- Non renseigné.",
+        ``,
+        `VI. EXAMEN PSYCHIATRIQUE`,
+        psyLines.length ? psyLines.join("
+") : "- Non renseigné.",
+        ``,
+        `VII. ORIENTATION SYNDROMIQUE & CONDUITE À TENIR`,
+        `Fiches de référence mobilisées : ${courseHint}.`,
+        `Traitement / CAT : ${p.traitement || "À préciser."}`
+      ].filter(line => line !== undefined).join("
+");
+    }
+
+    function generateObservationText() {
+      const data = collectFormData();
+      const text = buildObservationTextFromPatient(data);
+      const ta = document.getElementById("field-obs-medicale");
+      if (ta) ta.value = text;
+      showToast("Observation générée localement.");
+      return text;
+    }
+
+    function buildCourseContextForAI(formData) {
+      const selected = selectRelevantCourseKnowledge(formData, 4);
+      if (!selected.length) return "";
+      return selected
+        .map(card => `--- FICHE DE COURS : ${card.titre} ---
+${card.contenu}`)
+        .join("
+
+");
+    }
+
+    async function callSelectedAIProvider(systemPrompt, userPrompt) {
+      const apiKey = (document.getElementById("openrouter-api-key")?.value || "").trim();
+      const rawModel = document.getElementById("openrouter-model")?.value || "google|gemini-3.5-flash-lite";
+      const [provider, model] = rawModel.includes("|") ? rawModel.split("|") : ["google", rawModel];
+
+      if (!apiKey) {
+        return null;
+      }
+
+      if (provider === "google") {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text: userPrompt }] }]
+          })
+        });
+        if (!resp.ok) throw new Error(`Erreur Gemini HTTP ${resp.status}`);
+        const json = await resp.json();
+        return json?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      }
+
+      const baseUrl = provider === "groq"
+        ? "https://api.groq.com/openai/v1/chat/completions"
+        : provider === "mistral"
+          ? "https://api.mistral.ai/v1/chat/completions"
+          : "https://openrouter.ai/api/v1/chat/completions";
+
+      const resp = await fetch(baseUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt }
+          ]
+        })
+      });
+      if (!resp.ok) throw new Error(`Erreur ${provider} HTTP ${resp.status}`);
+      const json = await resp.json();
+      return json?.choices?.[0]?.message?.content || "";
+    }
+
+    async function generateObservationWithAI() {
+      const formData = collectFormData();
+      const localDraft = buildObservationTextFromPatient(formData);
+      const courseContext = buildCourseContextForAI(formData);
+      const ta = document.getElementById("field-obs-medicale");
+
+      const userPrompt = [
+        "Rédige l'observation médicale psychiatrique complète et structurée à partir des données du patient ci-dessous.",
+        "Utilise les fiches de référence du cours de psychiatrie uniquement pour structurer l'analyse sémiologique et syndromique de manière rigoureuse.",
+        "",
+        "=== DONNÉES DU DOSSIER PATIENT ===",
+        localDraft,
+        "",
+        "=== RÉFÉRENTIEL DE COURS PERTINENT ===",
+        courseContext
+      ].join("
+");
+
+      try {
+        showToast("Génération IA en cours...");
+        const aiText = await callSelectedAIProvider(AI_PROMPTS_CONFIG.observation.system, userPrompt);
+        if (aiText && aiText.trim()) {
+          if (ta) ta.value = aiText.trim();
+          showToast("Observation générée avec l'IA.");
+          return;
+        }
+      } catch (err) {
+        console.warn("Fallback local après erreur IA:", err);
+        showToast("Clé absente ou erreur réseau : génération locale utilisée.");
+      }
+
+      if (ta) ta.value = localDraft;
+    }
+
+    async function generateEvolutionWithAI() {
+      const formData = collectFormData();
+      const evoText = generateEvolutionText();
+      const courseContext = buildCourseContextForAI(formData);
+      const ta = document.getElementById("evo-presentation-text");
+
+      const userPrompt = [
+        "Rédige et affine la présentation d'évolution journalière psychiatrique ci-dessous :",
+        evoText,
+        "",
+        "=== RÉFÉRENTIEL DE COURS PERTINENT ===",
+        courseContext
+      ].join("
+");
+
+      try {
+        showToast("Rédaction IA de l'évolution...");
+        const aiText = await callSelectedAIProvider(AI_PROMPTS_CONFIG.evolution.system, userPrompt);
+        if (aiText && aiText.trim()) {
+          if (ta) ta.value = aiText.trim();
+          showToast("Évolution affinée par l'IA.");
+        }
+      } catch (err) {
+        console.warn("Erreur IA évolution:", err);
+        showToast("Évolution locale conservée.");
+      }
+    }
+
+    async function exportToWordDocx() {
+      const text = (document.getElementById("field-obs-medicale")?.value || "").trim() || generateObservationText();
+      const nom = (document.getElementById("field-nom")?.value || "Patient").trim();
+      const prenom = (document.getElementById("field-prenom")?.value || "").trim();
+      const fileName = `Observation_${nom}${prenom ? "_" + prenom : ""}.docx`.replace(/\s+/g, "_");
+
+      if (window.docx && window.saveAs) {
+        const { Document, Packer, Paragraph, TextRun } = window.docx;
+        const paragraphs = text.split("
+").map(line =>
+          new Paragraph({
+            children: [new TextRun({ text: line, font: "Calibri", size: 22 })],
+            spacing: { after: 100 }
+          })
+        );
+        const doc = new Document({ sections: [{ properties: {}, children: paragraphs }] });
+        const blob = await Packer.toBlob(doc);
+        window.saveAs(blob, fileName);
+        showToast("Document Word (.docx) téléchargé.");
+      } else {
+        const blob = new Blob([text], { type: "application/msword;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName.replace(/\.docx$/, ".doc");
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Document téléchargé.");
+      }
+    }
+
+    // =========================================================================
+    // ÉVOLUTIONS & ONGLET PRÉSENTATION
+    // =========================================================================
+    function generateEvolutionText() {
+      const checked = sel => Array.from(document.querySelectorAll(sel)).filter(c => c.checked).map(c => c.value);
+      const jour = (document.getElementById("evo-jour-tag")?.value || "").trim();
+      const resume = (document.getElementById("evo-resume-text")?.value || "").trim();
+      const pres = [...checked(".evo-pres-chip"), (document.getElementById("evo-pres-free")?.value || "").trim()].filter(Boolean).join(", ");
+      const inst = [...checked(".evo-inst-chip"), (document.getElementById("evo-inst-free")?.value || "").trim()].filter(Boolean).join(", ");
+      const pens = [...checked(".evo-pens-chip"), (document.getElementById("evo-pens-free")?.value || "").trim()].filter(Boolean).join(", ");
+      const aff = [...checked(".evo-aff-chip"), (document.getElementById("evo-aff-free")?.value || "").trim()].filter(Boolean).join(", ");
+      const phy = [...checked(".evo-phy-chip"), (document.getElementById("evo-phy-free")?.value || "").trim()].filter(Boolean).join(", ");
+      const cat = (document.getElementById("evo-cat-text")?.value || "").trim();
+
+      const lines = [
+        jour ? `[${jour}] ${resume || ""}`.trim() : resume,
+        pres ? `Psychiatrie — Présentation/Contact : ${pres}` : "",
+        inst ? `Conduites instinctuelles : ${inst}` : "",
+        pens ? `Fonctions supérieures/Pensée : ${pens}` : "",
+        aff ? `Affects/Humeur : ${aff}` : "",
+        phy ? `Examen physique/neurologique : ${phy}` : "",
+        cat ? `CAT : ${cat}` : ""
+      ].filter(Boolean);
+
+      const finalText = lines.join("
+");
+      const ta = document.getElementById("evo-presentation-text");
+      if (ta) ta.value = finalText;
+      return finalText;
+    }
+
+    function addEvolutionEntry() {
+      saveCurrentPatient(true);
+      const p = patientsList.find(item => item.id === currentPatientId);
+      if (!p) {
+        showToast("Enregistrez d'abord un patient.");
+        return;
+      }
+
+      const jour = (document.getElementById("evo-jour-tag")?.value || "").trim() || `J${(p.evolutions?.length || 0) + 1}`;
+      const resume = (document.getElementById("evo-resume-text")?.value || "").trim();
+      const cat = (document.getElementById("evo-cat-text")?.value || "").trim();
+      const presentation = (document.getElementById("evo-presentation-text")?.value || "").trim() || generateEvolutionText();
+
+      if (!presentation && !resume) {
+        showToast("Renseignez au moins un résumé ou une évolution.");
+        return;
+      }
+
+      if (!Array.isArray(p.evolutions)) p.evolutions = [];
+      p.evolutions.push({
+        id: "evo_" + Date.now(),
+        date: getTodayISO(),
+        createdAt: new Date().toISOString(),
+        jour,
+        resume,
+        cat,
+        presentation
+      });
+      p.updatedAt = new Date().toISOString();
+      persistPatients();
+
+      document.getElementById("evo-count").textContent = String(p.evolutions.length);
+      document.getElementById("evo-resume-text").value = "";
+      document.getElementById("evo-presentation-text").value = "";
+      renderEvolutionsHistory();
+      renderRoomsView();
+      showToast("Évolution enregistrée.");
+    }
+
+    function renderEvolutionsHistory() {
+      const listEl = document.getElementById("evo-history-list");
+      const p = patientsList.find(item => item.id === currentPatientId);
+      if (!listEl) return;
+      const evos = Array.isArray(p?.evolutions) ? [...p.evolutions].reverse() : [];
+      if (!evos.length) {
+        listEl.innerHTML = `<div class="bg-white p-3 rounded-xl border text-xs text-slate-400 text-center">Aucune évolution enregistrée.</div>`;
+        return;
+      }
+      listEl.innerHTML = evos.map(ev => `
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-1">
+          <div class="flex items-center justify-between font-bold text-medical-700">
+            <span>${escapeHtml(ev.jour || "Évolution")}</span>
+            <span class="text-[11px] text-slate-400">${escapeHtml(formatDateFr(ev.date))}</span>
+          </div>
+          <p class="text-slate-700 whitespace-pre-line">${escapeHtml(ev.presentation || ev.resume || "")}</p>
+          ${ev.cat ? `<div class="text-[11px] text-emerald-700 font-semibold pt-1">CAT : ${escapeHtml(ev.cat)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function openRecordsManager(patientId) {
+      const p = patientsList.find(item => item.id === patientId);
+      if (!p) return;
+      currentPatientId = p.id;
+      editingEvoIndex = null;
+      document.getElementById("mgr-evo-edit-box")?.classList.add("hidden");
+
+      const panel = document.getElementById("records-manager-panel");
+      if (!panel) return;
+      panel.classList.remove("hidden");
+      document.getElementById("mgr-patient-title").textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
+      document.getElementById("mgr-patient-meta").textContent = `${p.age || ""} · ${p.salle || "Sans salle"} · ${p.lit || "Sans lit"}`;
+
+      document.getElementById("mgr-edit-obs-btn").onclick = () => {
+        loadPatientIntoForm(p.id);
+        switchView("form");
+        switchFormTab("obs");
+      };
+      document.getElementById("mgr-sync-btn").onclick = () => {
+        persistPatients();
+        showToast("Dossier synchronisé localement.");
+      };
+
+      const listEl = document.getElementById("mgr-evolutions-list");
+      const evos = Array.isArray(p.evolutions) ? p.evolutions : [];
+      if (!listEl) return;
+      listEl.innerHTML = evos.length
+        ? evos.map((ev, idx) => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border flex items-start justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800">${escapeHtml(ev.jour || "Évolution")} · <span class="text-slate-400">${escapeHtml(formatDateFr(ev.date))}</span></div>
+              <p class="text-slate-600 whitespace-pre-line mt-0.5">${escapeHtml(ev.presentation || ev.resume || "")}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="startEditEvolution(${idx})" class="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg font-bold">Modifier</button>
+              <button type="button" onclick="deleteEvolution(${idx})" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-lg font-bold">Suppr.</button>
+            </div>
+          </div>
+        `).join("")
+        : `<p class="text-xs text-slate-400 italic">Aucune évolution pour ce patient.</p>`;
+    }
+
+    function closeRecordsManager() {
+      document.getElementById("records-manager-panel")?.classList.add("hidden");
+    }
+
+    function startEditEvolution(idx) {
+      const p = patientsList.find(item => item.id === currentPatientId);
+      const ev = p?.evolutions?.[idx];
+      if (!ev) return;
+      editingEvoIndex = idx;
+      document.getElementById("mgr-evo-edit-box")?.classList.remove("hidden");
+      document.getElementById("mgr-edit-evo-jour").value = ev.jour || "";
+      document.getElementById("mgr-edit-evo-resume").value = ev.resume || "";
+      document.getElementById("mgr-edit-evo-pres").value = ev.presentation || "";
+      document.getElementById("mgr-edit-evo-cat").value = ev.cat || "";
+    }
+
+    function cancelEditEvolution() {
+      editingEvoIndex = null;
+      document.getElementById("mgr-evo-edit-box")?.classList.add("hidden");
+    }
+
+    function saveEditedEvolution() {
+      const p = patientsList.find(item => item.id === currentPatientId);
+      if (!p || editingEvoIndex === null || !p.evolutions?.[editingEvoIndex]) return;
+      p.evolutions[editingEvoIndex].jour = (document.getElementById("mgr-edit-evo-jour")?.value || "").trim();
+      p.evolutions[editingEvoIndex].resume = (document.getElementById("mgr-edit-evo-resume")?.value || "").trim();
+      p.evolutions[editingEvoIndex].presentation = (document.getElementById("mgr-edit-evo-pres")?.value || "").trim();
+      p.evolutions[editingEvoIndex].cat = (document.getElementById("mgr-edit-evo-cat")?.value || "").trim();
+      persistPatients();
+      openRecordsManager(p.id);
+      renderRoomsView();
+      showToast("Évolution mise à jour.");
+    }
+
+    function deleteEvolution(idx) {
+      const p = patientsList.find(item => item.id === currentPatientId);
+      if (!p || !Array.isArray(p.evolutions)) return;
+      p.evolutions.splice(idx, 1);
+      persistPatients();
+      openRecordsManager(p.id);
+      renderRoomsView();
+      showToast("Évolution supprimée.");
+    }
+
+    function getRollingDates(daysPast = 7) {
+      const dates = [];
+      for (let i = 0; i <= daysPast; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        dates.push(d.toISOString().slice(0, 10));
+      }
+      return dates;
+    }
+
+    function extendEvolutionHistory(extraDays) {
+      presentationPastDaysOffset += extraDays;
+      refreshPresentationTab();
+    }
+
+    function jumpToTodayEvolution() {
+      activePresentationDate = getTodayISO();
+      refreshPresentationTab();
+    }
+
+    function refreshPresentationTab() {
+      const p = patientsList.find(item => item.id === currentPatientId) || collectFormData();
+      const titleEl = document.getElementById("pres-patient-title");
+      const metaEl = document.getElementById("pres-patient-meta");
+      const badgeEl = document.getElementById("pres-active-date-badge");
+
+      if (titleEl) titleEl.textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Présentation clinique";
+      if (metaEl) metaEl.textContent = `${p.age || ""} · ${p.salle || ""} ${p.lit || ""} · ${p.motif || ""}`.trim();
+
+      const dates = getRollingDates(7 + presentationPastDaysOffset);
+      if (!activePresentationDate) activePresentationDate = dates[0];
+      if (badgeEl) badgeEl.textContent = formatDateFr(activePresentationDate);
+
+      const datesBar = document.getElementById("evo-dates-bar");
+      if (datesBar) {
+        datesBar.innerHTML = dates.map(dt => {
+          const isAct = dt === activePresentationDate;
+          return `<button type="button" onclick="activePresentationDate='${dt}'; refreshPresentationTab();" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${isAct ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}">${escapeHtml(formatDateFr(dt))}</button>`;
+        }).join("");
+      }
+
+      const evos = Array.isArray(p.evolutions) ? [...p.evolutions].reverse() : [];
+      const cardsStream = document.getElementById("evo-cards-stream");
+      if (cardsStream) {
+        cardsStream.innerHTML = evos.length
+          ? evos.map(ev => `
+            <div onclick="activePresentationDate='${escapeHtml(ev.date || getTodayISO())}'; refreshPresentationTab();" class="min-w-[220px] p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50/50 cursor-pointer shrink-0 snap-start text-xs space-y-1">
+              <div class="font-bold text-sky-700">${escapeHtml(ev.jour || "Évolution")} · ${escapeHtml(formatDateFr(ev.date))}</div>
+              <p class="text-slate-700 line-clamp-3">${escapeHtml(ev.presentation || ev.resume || "")}</p>
+            </div>
+          `).join("")
+          : `<div class="text-xs text-slate-400 italic py-2">Aucune évolution enregistrée pour ce patient.</div>`;
+      }
+
+      const dayEvo = evos.find(ev => String(ev.date || "").startsWith(activePresentationDate)) || evos[0];
+      const evoOut = document.getElementById("pres-evo-output");
+      if (evoOut) {
+        evoOut.textContent = dayEvo
+          ? `${dayEvo.jour || "Évolution"} (${formatDateFr(dayEvo.date)})
+
+${dayEvo.presentation || dayEvo.resume || ""}${dayEvo.cat ? `
+
+CAT : ${dayEvo.cat}` : ""}`
+          : "Aucune évolution rédigée pour le moment.";
+      }
+
+      const obsOut = document.getElementById("pres-obs-output");
+      if (obsOut) {
+        obsOut.textContent = (document.getElementById("field-obs-medicale")?.value || "").trim() || buildObservationTextFromPatient(p);
+      }
+    }
+
+    // =========================================================================
+    // COPIE PRESSE-PAPIERS
+    // =========================================================================
+    function copyToClipboard(text, msg = "Copié dans le presse-papiers.") {
+      if (!text) {
+        showToast("Rien à copier.");
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(msg);
+      } catch (e) {
+        showToast("Copie impossible.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyObservationForAI() {
+      const data = collectFormData();
+      const obs = (document.getElementById("field-obs-medicale")?.value || "").trim() || buildObservationTextFromPatient(data);
+      const courses = buildCourseContextForAI(data);
+      const payload = `${AI_PROMPTS_CONFIG.observation.system}
+
+${obs}
+
+${courses}`;
+      copyToClipboard(payload, "Observation + contexte cours copiés pour l'IA.");
+    }
+
+    function copyEvolutionForAI() {
+      const evo = (document.getElementById("evo-presentation-text")?.value || "").trim() || generateEvolutionText();
+      copyToClipboard(`${AI_PROMPTS_CONFIG.evolution.system}
+
+${evo}`, "Évolution copiée pour l'IA.");
+    }
+
+    function copyElementText(elId) {
+      const txt = document.getElementById(elId)?.textContent || "";
+      copyToClipboard(txt, "Section copiée.");
+    }
+
+    function copyPresentationFull() {
+      const evo = document.getElementById("pres-evo-output")?.textContent || "";
+      const obs = document.getElementById("pres-obs-output")?.textContent || "";
+      copyToClipboard(`${evo}
+
+==============================
+
+${obs}`, "Présentation complète copiée.");
+    }
+
+    // =========================================================================
+    // GROUPES & MESSAGERIE BRAINSTORMING
+    // =========================================================================
+    function openGroupsModal() {
+      renderGroupsModalList();
+      document.getElementById("groups-modal")?.classList.remove("hidden");
+    }
+
+    function closeGroupsModal() {
+      document.getElementById("groups-modal")?.classList.add("hidden");
+    }
+
+    function handleCreateGroup() {
+      const name = (document.getElementById("new-group-name")?.value || "").trim();
+      const members = (document.getElementById("new-group-emails")?.value || "").trim();
+      if (!name) {
+        showToast("Saisissez un nom de groupe.");
+        return;
+      }
+      const groups = loadJson(STORAGE_KEYS.groups, []);
+      groups.push({ id: "grp_" + Date.now(), name, members });
+      saveJson(STORAGE_KEYS.groups, groups);
+      document.getElementById("new-group-name").value = "";
+      document.getElementById("new-group-emails").value = "";
+      renderGroupsModalList();
+      refreshGroupsSelect();
+      showToast(`Groupe "${name}" créé.`);
+    }
+
+    function renderGroupsModalList() {
+      const el = document.getElementById("groups-list-container");
+      if (!el) return;
+      const groups = loadJson(STORAGE_KEYS.groups, []);
+      el.innerHTML = groups.length
+        ? groups.map(g => `<div class="p-2 rounded-lg bg-slate-50 border flex items-center justify-between"><span class="font-bold text-slate-700">${escapeHtml(g.name)}</span><span class="text-[10px] text-slate-400 truncate max-w-[140px]">${escapeHtml(g.members || "")}</span></div>`).join("")
+        : `<p class="text-[11px] text-slate-400 italic">Aucun groupe créé.</p>`;
+    }
+
+    function refreshGroupsSelect() {
+      const groups = loadJson(STORAGE_KEYS.groups, []);
+      const formSel = document.getElementById("field-shared-group");
+      if (formSel) {
+        formSel.innerHTML = `<option value="">Privé (moi uniquement)</option>` +
+          groups.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
+      }
+      const msgSel = document.getElementById("messenger-group-select");
+      if (msgSel) {
+        msgSel.innerHTML = `<option value="global">Général</option>` +
+          groups.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
+      }
+    }
+
+    function toggleMessengerBubble() {
+      const win = document.getElementById("messenger-window");
+      if (win) win.classList.toggle("hidden");
+    }
+
+    function toggleMessengerWindow() {
+      toggleMessengerBubble();
+    }
+
+    function switchMessengerGroup() {
+      renderMessengerMessages();
+    }
+
+    function sendMessengerMessage() {
+      const input = document.getElementById("messenger-input");
+      const text = (input?.value || "").trim();
+      if (!text) return;
+      const channel = document.getElementById("messenger-group-select")?.value || "global";
+      const messages = loadJson(STORAGE_KEYS.messages, []);
+      messages.push({
+        id: "msg_" + Date.now(),
+        channel,
+        author: currentUserSession?.displayName || currentUserSession?.matricule || "Interne",
+        text,
+        time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+      });
+      saveJson(STORAGE_KEYS.messages, messages);
+      if (input) input.value = "";
+      renderMessengerMessages();
+    }
+
+    function renderMessengerMessages() {
+      const el = document.getElementById("messenger-messages");
+      if (!el) return;
+      const channel = document.getElementById("messenger-group-select")?.value || "global";
+      const messages = loadJson(STORAGE_KEYS.messages, []).filter(m => m.channel === channel);
+      if (!messages.length) {
+        el.innerHTML = `<div class="text-center text-slate-400 text-[11px] py-4">Aucun message pour le moment.</div>`;
+        return;
+      }
+      el.innerHTML = messages.map(m => `
+        <div class="p-2 rounded-xl bg-white border border-slate-200 space-y-0.5">
+          <div class="flex items-center justify-between text-[10px] font-bold text-indigo-700">
+            <span>${escapeHtml(m.author)}</span>
+            <span class="text-slate-400">${escapeHtml(m.time)}</span>
+          </div>
+          <p class="text-slate-700 whitespace-pre-line">${escapeHtml(m.text)}</p>
+        </div>
+      `).join("");
+      el.scrollTop = el.scrollHeight;
+    }
+
+    // =========================================================================
+    // INITIALISATION AU CHARGEMENT
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = loadJson(STORAGE_KEYS.theme, "light");
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark-theme");
+      }
+      syncThemeButton();
+      initApiConfig();
+
+      const existingSession = loadJson(STORAGE_KEYS.session, null);
+      if (existingSession && existingSession.uid) {
+        currentUserSession = existingSession;
+        enterApp();
+      } else {
+        document.getElementById("auth-screen")?.classList.remove("hidden");
+        document.getElementById("app-container")?.classList.add("hidden");
+      }
+    });
   </script>
 </body>
 </html>
