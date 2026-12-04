@@ -1,29 +1,6 @@
 // js/app.js — MedObs (Psychiatrie, Neurologie & Suivi Clinique)
+// Aligné sur firebase-auth_2.js (Firebase 10.8.0 + window.db / window.auth / window.patients / window.groups)
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import {
-  getAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  updateProfile,
-  updatePassword,
-  sendPasswordResetEmail,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import {
-  getFirestore,
-  collection,
-  doc,
-  getDoc,
-  setDoc,
-  deleteDoc,
-  getDocs,
-  query,
-  where,
-  onSnapshot,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import {
   initMessenger,
   bindMessengerUserSession,
@@ -36,64 +13,22 @@ import {
 } from "./messenger.js";
 
 // ============================================================================
-// 1. CONFIGURATION FIREBASE & ÉTAT GLOBAL
+// 1. CONSTANTES & ÉTAT LOCAL DE L'ÉDITEUR
 // ============================================================================
-const firebaseConfig = {
-  apiKey: window.MEDOBS_FIREBASE_CONFIG?.apiKey || "VOTRE_API_KEY_FIREBASE",
-  authDomain: window.MEDOBS_FIREBASE_CONFIG?.authDomain || "votre-projet.firebaseapp.com",
-  projectId: window.MEDOBS_FIREBASE_CONFIG?.projectId || "votre-projet-id",
-  storageBucket: window.MEDOBS_FIREBASE_CONFIG?.storageBucket || "votre-projet.appspot.com",
-  messagingSenderId: window.MEDOBS_FIREBASE_CONFIG?.messagingSenderId || "000000000000",
-  appId: window.MEDOBS_FIREBASE_CONFIG?.appId || "1:000000000000:web:000000000000"
-};
-
-let app = null;
-let auth = null;
-let db = null;
-let firebaseReady = false;
-
-try {
-  const hasRealKey = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("VOTRE_");
-  const hasRealProject = firebaseConfig.projectId && !firebaseConfig.projectId.startsWith("votre-");
-  if (hasRealKey && hasRealProject) {
-    app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    db = getFirestore(app);
-    firebaseReady = true;
-  }
-} catch (err) {
-  console.warn("Firebase non initialisé (mode local actif) :", err);
-  firebaseReady = false;
-}
-
 const STORAGE_KEYS = {
-  patients: "medobs_patients_v2",
-  rooms: "medobs_rooms_v2",
-  groups: "medobs_groups_v2",
   theme: "medobs_theme_v2",
   apiKey: "medobs_api_key_v2",
-  apiModel: "medobs_api_model_v2",
-  localSession: "medobs_local_session_v2"
+  apiModel: "medobs_api_model_v2"
 };
 
-const state = {
-  user: null,
-  isOfflineMode: false,
-  patients: [],
-  currentPatientId: null,
+const editorState = {
   currentTab: "obs",
-  roomFilter: "all",
-  selectedRoomId: null,
-  selectedBedId: null,
-  rooms: [],
-  groups: [],
-  userTemplates: [],
-  sectionsCustom: {},
   evolutionDaysOffset: 0,
   selectedEvoDateKey: null,
-  unsubscribePatients: null,
   editingEvoIndex: null,
-  managerPatientId: null
+  managerPatientId: null,
+  userTemplates: [],
+  sectionsCustom: {}
 };
 
 // ============================================================================
@@ -135,7 +70,10 @@ export function showToast(message) {
 function getTodayDateKey(offsetDays = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().slice(0, 10);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
 
 function formatDateFr(dateStr) {
@@ -156,65 +94,58 @@ function getCheckedValues(selector) {
     .filter(Boolean);
 }
 
-function normalizeEmailFromMatriculeOrEmail(raw) {
-  const clean = (raw || "").trim();
-  if (!clean) return "";
-  if (clean.includes("@")) return clean.toLowerCase();
-  return `${clean.toLowerCase().replace(/[^a-z0-9._-]/g, "")}@medobs.local`;
-}
-
 function getCurrentAccountKey() {
-  return state.user?.uid || "local-user";
+  return window.auth?.currentUser?.uid || window.accountProfile?.matricule || "local_user";
 }
 
-// ============================================================================
-// 3. PERSISTANCE LOCALE & INITIALISATION DES SALLES
-// ============================================================================
-function loadLocalState() {
-  try {
-    state.patients = JSON.parse(localStorage.getItem(STORAGE_KEYS.patients) || "[]");
-    state.rooms = JSON.parse(localStorage.getItem(STORAGE_KEYS.rooms) || "[]");
-    state.groups = JSON.parse(localStorage.getItem(STORAGE_KEYS.groups) || "[]");
-  } catch {
-    state.patients = [];
-    state.rooms = [];
-    state.groups = [];
+function getPatientsListRef() {
+  if (!Array.isArray(window.patients)) {
+    window.patients = [];
   }
+  return window.patients;
+}
 
-  if (!Array.isArray(state.rooms) || state.rooms.length === 0) {
-    state.rooms = [
-      {
-        id: "salle-a",
-        name: "Salle A",
-        beds: [
-          { id: "lit-a-1", name: "Lit 1", validatedDate: null },
-          { id: "lit-a-2", name: "Lit 2", validatedDate: null }
-        ]
-      }
+function getRoomsCatalogRef() {
+  if (!Array.isArray(window.roomsCatalog) || window.roomsCatalog.length === 0) {
+    window.roomsCatalog = [
+      { id: "room_a", name: "Salle A", beds: ["Lit 1", "Lit 2", "Lit 3", "Lit 4"] },
+      { id: "room_b", name: "Salle B", beds: ["Lit 1", "Lit 2", "Lit 3", "Lit 4"] }
     ];
-    saveLocalState();
   }
-
-  if (!state.selectedRoomId && state.rooms[0]) {
-    state.selectedRoomId = state.rooms[0].id;
-    state.selectedBedId = state.rooms[0].beds?.[0]?.id || null;
-  }
-
-  const savedKey = localStorage.getItem(STORAGE_KEYS.apiKey);
-  const savedModel = localStorage.getItem(STORAGE_KEYS.apiModel);
-  if (savedKey && $("openrouter-api-key")) $("openrouter-api-key").value = savedKey;
-  if (savedModel && $("openrouter-model")) $("openrouter-model").value = savedModel;
-
-  const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
-  applyThemeMode(savedTheme);
-  loadUserTemplatesFromLocal();
-  loadAllSectionsCustomizationLocal();
+  return window.roomsCatalog;
 }
 
-function saveLocalState() {
-  localStorage.setItem(STORAGE_KEYS.patients, JSON.stringify(state.patients));
-  localStorage.setItem(STORAGE_KEYS.rooms, JSON.stringify(state.rooms));
-  localStorage.setItem(STORAGE_KEYS.groups, JSON.stringify(state.groups));
+function persistPatientsLocal() {
+  localStorage.setItem("medobs_patients_local", JSON.stringify(getPatientsListRef()));
+  if (typeof window.updatePatientCount === "function") {
+    window.updatePatientCount();
+  }
+}
+
+function persistRoomsLocal() {
+  localStorage.setItem("medobs_rooms_catalog", JSON.stringify(getRoomsCatalogRef()));
+}
+
+async function persistPatientEverywhere(patient) {
+  const list = getPatientsListRef();
+  const idx = list.findIndex((p) => String(p.id) === String(patient.id));
+  if (idx >= 0) list[idx] = patient;
+  else list.unshift(patient);
+
+  persistPatientsLocal();
+
+  if (window.db && window.setDoc && window.doc) {
+    try {
+      const payload = {
+        ...patient,
+        ownerId: patient.ownerId || window.auth?.currentUser?.uid || "local_user",
+        updatedAt: new Date().toISOString()
+      };
+      await window.setDoc(window.doc(window.db, "patients_medobs", String(patient.id)), payload, { merge: true });
+    } catch (err) {
+      console.warn("Erreur synchro Firestore patients_medobs :", err);
+    }
+  }
 }
 
 export function toggleThemeMode() {
@@ -236,275 +167,23 @@ function applyThemeMode(mode) {
 }
 
 // ============================================================================
-// 4. AUTHENTIFICATION & COMPTE
-// ============================================================================
-function showAuthError(msg) {
-  const el = $("auth-error");
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  $("auth-info")?.classList.add("hidden");
-}
-
-function showAuthInfo(msg) {
-  const el = $("auth-info");
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  $("auth-error")?.classList.add("hidden");
-}
-
-function clearAuthNotices() {
-  $("auth-error")?.classList.add("hidden");
-  $("auth-info")?.classList.add("hidden");
-}
-
-async function enterApp(userObj, offline = false) {
-  clearAuthNotices();
-  state.user = userObj;
-  state.isOfflineMode = offline;
-  $("auth-screen")?.classList.add("hidden");
-  $("app-container")?.classList.remove("hidden");
-
-  if ($("sync-status")) {
-    $("sync-status").textContent = offline ? "Mode Local" : "Actif";
-  }
-
-  const label = $("header-account-label");
-  if (label) {
-    label.textContent = userObj?.displayName || userObj?.matricule || userObj?.email || "Compte";
-  }
-
-  if ($("evo-date-display")) {
-    $("evo-date-display").textContent = new Date().toLocaleDateString("fr-FR");
-  }
-  if ($("rooms-today-label")) {
-    $("rooms-today-label").textContent = `Tournée du ${new Date().toLocaleDateString("fr-FR", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    })}`;
-  }
-
-  refreshGroupSelects();
-  loadUserTemplatesFromLocal();
-  loadAllSectionsCustomizationLocal();
-  renderAll();
-  bindMessengerUserSession();
-
-  if (firebaseReady && !offline && userObj?.uid) {
-    subscribeToUserPatients(userObj.uid);
-    await syncUserTemplatesFromCloud();
-    await syncAllSectionsCustomizationFromCloud();
-  }
-}
-
-export async function handleLogin() {
-  clearAuthNotices();
-  const mat = $("auth-matricule")?.value.trim() || "";
-  const emailInput = $("auth-email")?.value.trim() || "";
-  const password = $("auth-password")?.value || "";
-  const loginEmail = emailInput || normalizeEmailFromMatriculeOrEmail(mat);
-
-  if (!loginEmail || !password) {
-    showAuthError("Veuillez renseigner un matricule/e-mail et un mot de passe.");
-    return;
-  }
-
-  if (!firebaseReady || !auth) {
-    localStorage.setItem(STORAGE_KEYS.localSession, JSON.stringify({ email: loginEmail, matricule: mat }));
-    await enterApp({ uid: "local-user", email: loginEmail, matricule: mat, displayName: mat || loginEmail }, true);
-    showToast("Connexion locale effectuée");
-    return;
-  }
-
-  try {
-    const cred = await signInWithEmailAndPassword(auth, loginEmail, password);
-    await enterApp({
-      uid: cred.user.uid,
-      email: cred.user.email,
-      displayName: cred.user.displayName || mat,
-      matricule: mat
-    }, false);
-  } catch (err) {
-    showAuthError(err.message || "Échec de connexion.");
-  }
-}
-
-export async function handleSignUp() {
-  clearAuthNotices();
-  const mat = $("auth-matricule")?.value.trim() || "";
-  const recoveryEmail = $("auth-email")?.value.trim() || "";
-  const displayName = $("auth-display-name")?.value.trim() || mat;
-  const password = $("auth-password")?.value || "";
-  const accountEmail = normalizeEmailFromMatriculeOrEmail(mat || recoveryEmail);
-
-  if (!accountEmail || password.length < 6) {
-    showAuthError("Matricule/e-mail requis et mot de passe d'au moins 6 caractères.");
-    return;
-  }
-
-  if (!firebaseReady || !auth) {
-    localStorage.setItem(STORAGE_KEYS.localSession, JSON.stringify({ email: accountEmail, matricule: mat }));
-    await enterApp({ uid: "local-user", email: accountEmail, matricule: mat, displayName }, true);
-    showToast("Compte local créé");
-    return;
-  }
-
-  try {
-    const cred = await createUserWithEmailAndPassword(auth, accountEmail, password);
-    if (displayName) {
-      await updateProfile(cred.user, { displayName });
-    }
-    if (db) {
-      await setDoc(doc(db, "users", cred.user.uid), {
-        uid: cred.user.uid,
-        email: accountEmail,
-        matricule: mat.toUpperCase() || null,
-        backupEmail: recoveryEmail.toLowerCase() || null,
-        displayName: displayName || null,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-    }
-    showAuthInfo("Compte créé avec succès.");
-    await enterApp({ uid: cred.user.uid, email: cred.user.email, matricule: mat, displayName }, false);
-  } catch (err) {
-    showAuthError(err.message || "Erreur lors de la création du compte.");
-  }
-}
-
-export async function handlePasswordReset() {
-  clearAuthNotices();
-  const recoveryEmail = $("auth-email")?.value.trim() || "";
-  if (!recoveryEmail || !recoveryEmail.includes("@")) {
-    showAuthError("Saisissez d'abord l'e-mail de secours / récupération.");
-    return;
-  }
-  if (!firebaseReady || !auth) {
-    showAuthInfo(`Demande de réinitialisation préparée pour ${recoveryEmail}.`);
-    return;
-  }
-  try {
-    await sendPasswordResetEmail(auth, recoveryEmail);
-    showAuthInfo(`E-mail de réinitialisation envoyé à ${recoveryEmail}.`);
-  } catch (err) {
-    showAuthError(err.message || "Impossible d'envoyer l'e-mail.");
-  }
-}
-
-export async function bypassAuth() {
-  await enterApp({ uid: "local-user", email: "local@medobs.app", displayName: "Mode Local" }, true);
-  showToast("Mode local / hors-ligne activé");
-}
-
-export async function handleLogout() {
-  if (typeof state.unsubscribePatients === "function") state.unsubscribePatients();
-  if (firebaseReady && auth && !state.isOfflineMode) {
-    try { await signOut(auth); } catch {}
-  }
-  state.user = null;
-  $("app-container")?.classList.add("hidden");
-  $("auth-screen")?.classList.remove("hidden");
-}
-
-export function openAccountModal() {
-  $("account-current-email").textContent = state.user?.email || "Mode local";
-  $("account-current-matricule").textContent = `Matricule : ${state.user?.matricule || "—"}`;
-  $("account-current-uid").textContent = state.user?.uid ? `UID : ${state.user.uid}` : "";
-  $("account-display-name").value = state.user?.displayName || "";
-  renderUserTemplatesUI();
-  $("account-modal")?.classList.remove("hidden");
-}
-
-export function closeAccountModal() {
-  $("account-modal")?.classList.add("hidden");
-}
-
-export async function handleUpdateDisplayName() {
-  const name = $("account-display-name")?.value.trim() || "";
-  if (!name) return;
-  if (state.user) state.user.displayName = name;
-  if ($("header-account-label")) $("header-account-label").textContent = name;
-  if (firebaseReady && auth?.currentUser) {
-    await updateProfile(auth.currentUser, { displayName: name });
-    if (db) {
-      await setDoc(doc(db, "users", auth.currentUser.uid), { displayName: name }, { merge: true });
-    }
-  }
-  showToast("Nom clinique mis à jour");
-}
-
-export async function handleUpdateRecoveryEmail() {
-  const rec = $("account-recovery-email")?.value.trim().toLowerCase() || "";
-  if (!rec) return;
-  if (firebaseReady && db && state.user?.uid) {
-    await setDoc(doc(db, "users", state.user.uid), { backupEmail: rec }, { merge: true });
-  }
-  showToast("E-mail de secours enregistré");
-}
-
-export async function handleSendResetForCurrentUser() {
-  const rec = $("account-recovery-email")?.value.trim() || state.user?.email || "";
-  if (!rec || !firebaseReady || !auth) {
-    showToast("Renseignez une adresse e-mail valide");
-    return;
-  }
-  await sendPasswordResetEmail(auth, rec);
-  showToast("E-mail de réinitialisation envoyé");
-}
-
-export async function handleChangePassword() {
-  const newPass = $("account-new-password")?.value || "";
-  if (newPass.length < 6) {
-    showToast("Mot de passe trop court (6 caractères min.)");
-    return;
-  }
-  if (firebaseReady && auth?.currentUser) {
-    await updatePassword(auth.currentUser, newPass);
-  }
-  $("account-current-password").value = "";
-  $("account-new-password").value = "";
-  showToast("Mot de passe mis à jour");
-}
-
-// ============================================================================
-// 5. TEMPLATES PERSONNALISÉS PAR COMPTE + REMISE À ZÉRO PAR COMPTE
+// 3. TEMPLATES PAR COMPTE & PERSONNALISATION PAR SECTION
 // ============================================================================
 function getLocalTemplatesKey(uid = getCurrentAccountKey()) {
   return `medobs_user_templates_${uid}`;
 }
 
 function loadUserTemplatesFromLocal() {
-  const key = getLocalTemplatesKey();
   try {
-    state.userTemplates = JSON.parse(localStorage.getItem(key) || "[]");
+    editorState.userTemplates = JSON.parse(localStorage.getItem(getLocalTemplatesKey()) || "[]");
   } catch {
-    state.userTemplates = [];
+    editorState.userTemplates = [];
   }
   renderUserTemplatesUI();
 }
 
 function saveUserTemplatesToLocal() {
-  localStorage.setItem(getLocalTemplatesKey(), JSON.stringify(state.userTemplates || []));
-}
-
-export async function syncUserTemplatesFromCloud() {
-  const uid = getCurrentAccountKey();
-  loadUserTemplatesFromLocal();
-  if (!firebaseReady || !db || state.isOfflineMode || uid === "local-user") return;
-
-  try {
-    const q = query(collection(db, "user_templates"), where("ownerUid", "==", uid));
-    const snap = await getDocs(q);
-    if (!snap.empty) {
-      state.userTemplates = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      saveUserTemplatesToLocal();
-      renderUserTemplatesUI();
-    }
-  } catch (err) {
-    console.warn("Chargement templates cloud impossible :", err);
-  }
+  localStorage.setItem(getLocalTemplatesKey(), JSON.stringify(editorState.userTemplates || []));
 }
 
 export async function saveUserTemplateFromUI() {
@@ -528,27 +207,18 @@ export async function saveUserTemplateFromUI() {
     updatedAt: new Date().toISOString()
   };
 
-  state.userTemplates = state.userTemplates || [];
-  const idx = state.userTemplates.findIndex((t) => t.id === tpl.id);
-  if (idx >= 0) state.userTemplates[idx] = tpl;
-  else state.userTemplates.unshift(tpl);
+  const idx = editorState.userTemplates.findIndex((t) => t.id === tpl.id);
+  if (idx >= 0) editorState.userTemplates[idx] = tpl;
+  else editorState.userTemplates.unshift(tpl);
 
   saveUserTemplatesToLocal();
   renderUserTemplatesUI();
   resetTemplateEditor();
-
-  if (firebaseReady && db && !state.isOfflineMode && uid !== "local-user") {
-    try {
-      await setDoc(doc(db, "user_templates", tpl.id), tpl, { merge: true });
-    } catch (err) {
-      console.warn("Erreur synchro template Firestore :", err);
-    }
-  }
   showToast(`Modèle "${name}" enregistré`);
 }
 
 export function editUserTemplate(templateId) {
-  const tpl = (state.userTemplates || []).find((t) => t.id === templateId);
+  const tpl = (editorState.userTemplates || []).find((t) => t.id === templateId);
   if (!tpl) return;
   if ($("tpl-edit-id")) $("tpl-edit-id").value = tpl.id;
   if ($("tpl-name-input")) $("tpl-name-input").value = tpl.name || "";
@@ -573,31 +243,15 @@ export function loadCurrentFormAsNewTemplate() {
   showToast("Observation copiée dans l'éditeur");
 }
 
-export async function deleteUserTemplate(templateId) {
-  const uid = getCurrentAccountKey();
-  state.userTemplates = (state.userTemplates || []).filter((t) => t.id !== templateId);
+export function deleteUserTemplate(templateId) {
+  editorState.userTemplates = (editorState.userTemplates || []).filter((t) => t.id !== templateId);
   saveUserTemplatesToLocal();
   renderUserTemplatesUI();
-
-  if (firebaseReady && db && !state.isOfflineMode && uid !== "local-user") {
-    try { await deleteDoc(doc(db, "user_templates", templateId)); } catch {}
-  }
   showToast("Modèle supprimé");
 }
 
-export async function resetAccountTemplates() {
-  const uid = getCurrentAccountKey();
-  const existing = state.userTemplates || [];
-
-  if (firebaseReady && db && !state.isOfflineMode && uid !== "local-user") {
-    for (const tpl of existing) {
-      if (tpl?.id) {
-        try { await deleteDoc(doc(db, "user_templates", tpl.id)); } catch {}
-      }
-    }
-  }
-
-  state.userTemplates = [];
+export function resetAccountTemplates() {
+  editorState.userTemplates = [];
   saveUserTemplatesToLocal();
   resetTemplateEditor();
   renderUserTemplatesUI();
@@ -625,13 +279,12 @@ function replacePatientPlaceholders(rawText) {
 
 export function applySelectedUserTemplate(targetTextareaId = "field-obs-medicale") {
   const tplId = $("user-template-select")?.value;
-  const tpl = (state.userTemplates || []).find((t) => t.id === tplId);
+  const tpl = (editorState.userTemplates || []).find((t) => t.id === tplId);
   const target = $(targetTextareaId);
   if (!tpl || !target) {
     showToast("Sélectionnez un modèle d'abord");
     return;
   }
-
   const processed = replacePatientPlaceholders(tpl.content);
   target.value = target.value.trim() ? `${target.value.trim()}\n\n${processed}` : processed;
   target.dispatchEvent(new Event("input", { bubbles: true }));
@@ -639,7 +292,7 @@ export function applySelectedUserTemplate(targetTextareaId = "field-obs-medicale
 }
 
 function renderUserTemplatesUI() {
-  const templates = state.userTemplates || [];
+  const templates = editorState.userTemplates || [];
   if ($("user-templates-count")) {
     $("user-templates-count").textContent = `${templates.length} modèle(s)`;
   }
@@ -679,41 +332,21 @@ function renderUserTemplatesUI() {
     .join("");
 }
 
-// ============================================================================
-// 6. PERSONNALISATION GÉNÉRIQUE PAR SECTION
-// ============================================================================
 function getSectionsStorageKey(uid = getCurrentAccountKey()) {
   return `medobs_sections_custom_${uid}`;
 }
 
 export function loadAllSectionsCustomizationLocal() {
-  const key = getSectionsStorageKey();
   try {
-    const raw = localStorage.getItem(key);
-    state.sectionsCustom = raw ? JSON.parse(raw) : {};
+    const raw = localStorage.getItem(getSectionsStorageKey());
+    editorState.sectionsCustom = raw ? JSON.parse(raw) : {};
   } catch {
-    state.sectionsCustom = {};
-  }
-}
-
-export async function syncAllSectionsCustomizationFromCloud() {
-  const uid = getCurrentAccountKey();
-  loadAllSectionsCustomizationLocal();
-  if (!firebaseReady || !db || state.isOfflineMode || uid === "local-user") return;
-
-  try {
-    const snap = await getDoc(doc(db, "user_sections_configs", uid));
-    if (snap.exists() && snap.data()?.sections) {
-      state.sectionsCustom = snap.data().sections;
-      localStorage.setItem(getSectionsStorageKey(uid), JSON.stringify(state.sectionsCustom));
-    }
-  } catch (err) {
-    console.warn("Chargement config sections cloud impossible :", err);
+    editorState.sectionsCustom = {};
   }
 }
 
 export function collectAllSectionsExtraFieldsText() {
-  const all = state.sectionsCustom || {};
+  const all = editorState.sectionsCustom || {};
   const lines = [];
   Object.entries(all).forEach(([sectionId, cfg]) => {
     (cfg.extraFields || []).forEach((f) => {
@@ -725,9 +358,6 @@ export function collectAllSectionsExtraFieldsText() {
   return lines.join("\n");
 }
 
-// ============================================================================
-// 7. SYNCHRONISATION FIRESTORE PATIENTS & PARTAGE GROUPES
-// ============================================================================
 function refreshGroupSelects() {
   const groupSelect = $("field-shared-group");
   if (!groupSelect) return;
@@ -739,37 +369,8 @@ function refreshGroupSelects() {
   if (cur) groupSelect.value = cur;
 }
 
-function subscribeToUserPatients(uid) {
-  if (!db) return;
-  if (typeof state.unsubscribePatients === "function") state.unsubscribePatients();
-
-  const q = query(collection(db, "patients"), where("ownerUid", "==", uid));
-  state.unsubscribePatients = onSnapshot(q, (snap) => {
-    const cloudPatients = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if (cloudPatients.length > 0) {
-      state.patients = cloudPatients;
-      saveLocalState();
-      renderAll();
-    }
-  });
-}
-
-async function syncPatientToCloud(patient) {
-  if (!firebaseReady || !db || state.isOfflineMode) return;
-  try {
-    const payload = {
-      ...patient,
-      ownerUid: state.user?.uid || "local-user",
-      updatedAt: new Date().toISOString()
-    };
-    await setDoc(doc(db, "patients", String(patient.id)), payload, { merge: true });
-  } catch (err) {
-    console.warn("Erreur synchro Firestore :", err);
-  }
-}
-
 // ============================================================================
-// 8. NAVIGATION ENTRE VUES & ONGLETS
+// 4. NAVIGATION ENTRE VUES & ONGLETS
 // ============================================================================
 export function switchView(viewName) {
   $("view-rooms")?.classList.toggle("hidden", viewName !== "rooms");
@@ -792,7 +393,7 @@ export function switchView(viewName) {
 }
 
 export function switchFormTab(tabName) {
-  state.currentTab = tabName;
+  editorState.currentTab = tabName;
 
   $("tab-content-obs")?.classList.toggle("hidden", tabName !== "obs");
   $("tab-content-evo")?.classList.toggle("hidden", tabName !== "evo");
@@ -812,10 +413,36 @@ export function switchFormTab(tabName) {
 }
 
 // ============================================================================
-// 9. GESTION DES SALLES & LITS
+// 5. GESTION DES SALLES & LITS (COMPATIBLE window.roomsCatalog)
 // ============================================================================
+function normalizeRoomsCatalog() {
+  const catalog = getRoomsCatalogRef();
+  return catalog.map((r, rIdx) => {
+    const rId = r.id || `room_${rIdx}`;
+    const rName = r.name || `Salle ${rIdx + 1}`;
+    const beds = (r.beds || []).map((b, bIdx) => {
+      if (typeof b === "string") {
+        return { id: `${rId}_b_${bIdx}`, name: b, validatedDate: null };
+      }
+      return {
+        id: b.id || `${rId}_b_${bIdx}`,
+        name: b.name || `Lit ${bIdx + 1}`,
+        validatedDate: b.validatedDate || null
+      };
+    });
+    return { id: rId, name: rName, beds };
+  });
+}
+
+function getSelectedRoomAndBed() {
+  const rooms = normalizeRoomsCatalog();
+  const room = rooms.find((r) => r.id === window.selectedRoomId) || rooms[0] || null;
+  const bed = room?.beds?.find((b) => b.id === window.selectedBedId) || room?.beds?.[0] || null;
+  return { rooms, room, bed };
+}
+
 export function setRoomFilter(filter) {
-  state.roomFilter = filter;
+  window.roomFilter = filter;
   ["all", "pending", "done"].forEach((f) => {
     const btn = $(`rflt-${f}`);
     if (!btn) return;
@@ -826,13 +453,14 @@ export function setRoomFilter(filter) {
 }
 
 function refreshRoomSelects() {
+  const rooms = normalizeRoomsCatalog();
   const select = $("bed-target-room-select");
   if (!select) return;
-  select.innerHTML = state.rooms
+  select.innerHTML = rooms
     .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`)
     .join("");
-  if (state.selectedRoomId && state.rooms.some((r) => r.id === state.selectedRoomId)) {
-    select.value = state.selectedRoomId;
+  if (window.selectedRoomId && rooms.some((r) => r.id === window.selectedRoomId)) {
+    select.value = window.selectedRoomId;
   }
 }
 
@@ -843,24 +471,27 @@ export function createRoomFromUI() {
     showToast("Entrez un nom de salle");
     return;
   }
+  const rooms = normalizeRoomsCatalog();
   const id = "room-" + Date.now();
-  state.rooms.push({
+  rooms.push({
     id,
     name,
-    beds: [{ id: "bed-" + (Date.now() + 1), name: "Lit 1", validatedDate: null }]
+    beds: [{ id: `bed-${Date.now()}-1`, name: "Lit 1", validatedDate: null }]
   });
-  state.selectedRoomId = id;
-  state.selectedBedId = state.rooms[state.rooms.length - 1].beds[0].id;
+  window.roomsCatalog = rooms;
+  window.selectedRoomId = id;
+  window.selectedBedId = rooms[rooms.length - 1].beds[0].id;
   input.value = "";
-  saveLocalState();
+  persistRoomsLocal();
   renderRoomsView();
   showToast(`Salle "${name}" ajoutée`);
 }
 
 export function addBedToRoomFromUI() {
-  const roomId = $("bed-target-room-select")?.value || state.selectedRoomId || state.rooms[0]?.id;
+  const rooms = normalizeRoomsCatalog();
+  const roomId = $("bed-target-room-select")?.value || window.selectedRoomId || rooms[0]?.id;
   const input = $("new-bed-name-input");
-  const room = state.rooms.find((r) => r.id === roomId);
+  const room = rooms.find((r) => r.id === roomId);
   if (!room) {
     showToast("Sélectionnez d'abord une salle");
     return;
@@ -868,17 +499,19 @@ export function addBedToRoomFromUI() {
   const bedName = (input?.value || "").trim() || `Lit ${room.beds.length + 1}`;
   const bed = { id: "bed-" + Date.now(), name: bedName, validatedDate: null };
   room.beds.push(bed);
-  state.selectedRoomId = room.id;
-  state.selectedBedId = bed.id;
+  window.roomsCatalog = rooms;
+  window.selectedRoomId = room.id;
+  window.selectedBedId = bed.id;
   if (input) input.value = "";
-  saveLocalState();
+  persistRoomsLocal();
   renderRoomsView();
   showToast(`${bedName} ajouté dans ${room.name}`);
 }
 
 export function addQuickNumberedBeds() {
-  const roomId = $("bed-target-room-select")?.value || state.selectedRoomId || state.rooms[0]?.id;
-  const room = state.rooms.find((r) => r.id === roomId);
+  const rooms = normalizeRoomsCatalog();
+  const roomId = $("bed-target-room-select")?.value || window.selectedRoomId || rooms[0]?.id;
+  const room = rooms.find((r) => r.id === roomId);
   if (!room) return;
 
   for (let i = 1; i <= 5; i++) {
@@ -887,25 +520,28 @@ export function addQuickNumberedBeds() {
       room.beds.push({ id: `bed-${Date.now()}-${i}`, name: label, validatedDate: null });
     }
   }
-  state.selectedRoomId = room.id;
-  if (room.beds[0]) state.selectedBedId = room.beds[0].id;
-  saveLocalState();
+  window.roomsCatalog = rooms;
+  window.selectedRoomId = room.id;
+  if (room.beds[0]) window.selectedBedId = room.beds[0].id;
+  persistRoomsLocal();
   renderRoomsView();
   showToast(`Lits 1 à 5 prêts dans ${room.name}`);
 }
 
 export function selectRoomBed(roomId, bedId) {
-  state.selectedRoomId = roomId;
-  state.selectedBedId = bedId;
+  window.selectedRoomId = roomId;
+  window.selectedBedId = bedId;
   renderRoomsView();
 }
 
 function getPatientForBed(roomName, bedName) {
-  return state.patients.find(
-    (p) =>
-      (p.salle || "").trim().toLowerCase() === (roomName || "").trim().toLowerCase() &&
-      (p.lit || "").trim().toLowerCase() === (bedName || "").trim().toLowerCase()
-  ) || null;
+  return (
+    getPatientsListRef().find(
+      (p) =>
+        (p.salle || "").trim().toLowerCase() === (roomName || "").trim().toLowerCase() &&
+        (p.lit || "").trim().toLowerCase() === (bedName || "").trim().toLowerCase()
+    ) || null
+  );
 }
 
 export function renderRoomsView() {
@@ -913,28 +549,33 @@ export function renderRoomsView() {
   const container = $("rooms-list-container");
   if (!container) return;
 
+  const rooms = normalizeRoomsCatalog();
   const search = ($("room-search-input")?.value || "").trim().toLowerCase();
   const todayKey = getTodayDateKey(0);
+  const filter = window.roomFilter || "all";
 
   let totalBeds = 0;
   let validatedBeds = 0;
 
-  const html = state.rooms
+  const html = rooms
     .map((room) => {
       const bedsHtml = (room.beds || [])
         .map((bed) => {
           totalBeds++;
           const patient = getPatientForBed(room.name, bed.name);
-          const isValidated = bed.validatedDate === todayKey || (patient?.evolutions || []).some((e) => e.dateKey === todayKey);
+          const isValidated =
+            bed.validatedDate === todayKey || (patient?.evolutions || []).some((e) => e.dateKey === todayKey);
           if (isValidated) validatedBeds++;
 
-          if (state.roomFilter === "pending" && isValidated) return "";
-          if (state.roomFilter === "done" && !isValidated) return "";
+          if (filter === "pending" && isValidated) return "";
+          if (filter === "done" && !isValidated) return "";
 
-          const labelText = `${room.name} ${bed.name} ${patient ? `${patient.nom || ""} ${patient.prenom || ""} ${patient.motif || ""}` : "libre"}`.toLowerCase();
+          const labelText = `${room.name} ${bed.name} ${
+            patient ? `${patient.nom || ""} ${patient.prenom || ""} ${patient.motif || ""}` : "libre"
+          }`.toLowerCase();
           if (search && !labelText.includes(search)) return "";
 
-          const isSelected = state.selectedRoomId === room.id && state.selectedBedId === bed.id;
+          const isSelected = window.selectedRoomId === room.id && window.selectedBedId === bed.id;
 
           return `
             <button type="button" onclick="selectRoomBed('${escapeJsArg(room.id)}', '${escapeJsArg(bed.id)}')"
@@ -949,7 +590,11 @@ export function renderRoomsView() {
                   <span>${escapeHtml(bed.name)}</span>
                 </div>
                 <div class="text-[11px] text-slate-600 truncate mt-0.5">
-                  ${patient ? `${escapeHtml(patient.nom || "")} ${escapeHtml(patient.prenom || "")}`.trim() || "Patient sans nom" : "<span class='italic text-slate-400'>Lit libre — Rédaction</span>"}
+                  ${
+                    patient
+                      ? `${escapeHtml(patient.nom || "")} ${escapeHtml(patient.prenom || "")}`.trim() || "Patient sans nom"
+                      : "<span class='italic text-slate-400'>Lit libre — Rédaction</span>"
+                  }
                 </div>
               </div>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
@@ -988,8 +633,7 @@ export function renderRoomsView() {
 }
 
 function renderSelectedBedDetail() {
-  const room = state.rooms.find((r) => r.id === state.selectedRoomId) || state.rooms[0];
-  const bed = room?.beds?.find((b) => b.id === state.selectedBedId) || room?.beds?.[0];
+  const { room, bed } = getSelectedRoomAndBed();
 
   const emptyEl = $("room-empty-state");
   const freePanel = $("room-free-bed-panel");
@@ -1004,6 +648,7 @@ function renderSelectedBedDetail() {
 
   emptyEl?.classList.add("hidden");
   const patient = getPatientForBed(room.name, bed.name);
+  const patients = getPatientsListRef();
 
   if (!patient) {
     freePanel?.classList.remove("hidden");
@@ -1014,8 +659,11 @@ function renderSelectedBedDetail() {
     if (existingSelect) {
       existingSelect.innerHTML =
         `<option value="">-- Nouveau dossier patient sur ce lit --</option>` +
-        state.patients
-          .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(`${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient")} (${escapeHtml(p.motif || "Sans motif")})</option>`)
+        patients
+          .map(
+            (p) =>
+              `<option value="${escapeHtml(p.id)}">${escapeHtml(`${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient")} (${escapeHtml(p.motif || "Sans motif")})</option>`
+          )
           .join("");
     }
     return;
@@ -1023,7 +671,8 @@ function renderSelectedBedDetail() {
 
   freePanel?.classList.add("hidden");
   detailPanel?.classList.remove("hidden");
-  state.currentPatientId = patient.id;
+  window.currentPatientId = patient.id;
+  window.selectedRoomPatientId = patient.id;
 
   const fullName = `${patient.nom || ""} ${patient.prenom || ""}`.trim() || "Patient";
   if ($("room-ws-title")) $("room-ws-title").textContent = `${fullName} (${patient.age || "?"}, ${patient.sexe || "?"})`;
@@ -1070,7 +719,7 @@ function renderSelectedBedDetail() {
 export function prefillExistingPatientForBed() {
   const pid = $("free-bed-existing-patient")?.value;
   if (!pid) return;
-  const p = state.patients.find((item) => item.id === pid);
+  const p = getPatientsListRef().find((item) => String(item.id) === String(pid));
   if (!p) return;
   if ($("free-bed-nom")) $("free-bed-nom").value = p.nom || "";
   if ($("free-bed-prenom")) $("free-bed-prenom").value = p.prenom || "";
@@ -1082,9 +731,9 @@ export function prefillExistingPatientForBed() {
 }
 
 export async function saveBedDraftPatient(openFullAfter = false) {
-  const room = state.rooms.find((r) => r.id === state.selectedRoomId) || state.rooms[0];
-  const bed = room?.beds?.find((b) => b.id === state.selectedBedId) || room?.beds?.[0];
+  const { room, bed } = getSelectedRoomAndBed();
   const existingId = $("free-bed-existing-patient")?.value;
+  const patients = getPatientsListRef();
 
   const nom = ($("free-bed-nom")?.value || "").trim();
   const prenom = ($("free-bed-prenom")?.value || "").trim();
@@ -1094,10 +743,9 @@ export async function saveBedDraftPatient(openFullAfter = false) {
   const hdm = ($("free-bed-notes")?.value || "").trim();
   const traitement = ($("free-bed-cat")?.value || "").trim();
 
-  let patient = existingId ? state.patients.find((p) => p.id === existingId) : null;
+  let patient = existingId ? patients.find((p) => String(p.id) === String(existingId)) : null;
   if (!patient) {
     patient = createEmptyPatient();
-    state.patients.unshift(patient);
   }
 
   patient.nom = nom || patient.nom;
@@ -1111,9 +759,8 @@ export async function saveBedDraftPatient(openFullAfter = false) {
   patient.lit = bed?.name || "";
   patient.observationMedicale = buildObservationFromFormOrPatient(patient);
 
-  state.currentPatientId = patient.id;
-  saveLocalState();
-  await syncPatientToCloud(patient);
+  window.currentPatientId = patient.id;
+  await persistPatientEverywhere(patient);
   renderAll();
   showToast("Dossier enregistré sur le lit");
 
@@ -1123,8 +770,7 @@ export async function saveBedDraftPatient(openFullAfter = false) {
 }
 
 export function openFullFormForSelectedBed() {
-  const room = state.rooms.find((r) => r.id === state.selectedRoomId) || state.rooms[0];
-  const bed = room?.beds?.find((b) => b.id === state.selectedBedId) || room?.beds?.[0];
+  const { room, bed } = getSelectedRoomAndBed();
   const patient = createEmptyPatient();
   patient.salle = room?.name || "";
   patient.lit = bed?.name || "";
@@ -1135,9 +781,9 @@ export function openFullFormForSelectedBed() {
   patient.motif = ($("free-bed-motif")?.value || "").trim();
   patient.hdm = ($("free-bed-notes")?.value || "").trim();
   patient.traitement = ($("free-bed-cat")?.value || "").trim();
-  state.patients.unshift(patient);
-  state.currentPatientId = patient.id;
-  saveLocalState();
+  getPatientsListRef().unshift(patient);
+  window.currentPatientId = patient.id;
+  persistPatientsLocal();
   openPatientEditor(patient.id, "obs");
 }
 
@@ -1147,29 +793,28 @@ export function openFreeBedPresentation() {
 }
 
 export async function saveRoomBedFromPanel() {
-  const patient = state.patients.find((p) => p.id === state.currentPatientId);
+  const patient = getPatientsListRef().find((p) => String(p.id) === String(window.currentPatientId));
   if (!patient) return;
   patient.salle = ($("room-ws-salle")?.value || "").trim();
   patient.lit = ($("room-ws-lit")?.value || "").trim();
-  saveLocalState();
-  await syncPatientToCloud(patient);
+  await persistPatientEverywhere(patient);
   renderRoomsView();
   showToast("Salle / Lit mis à jour");
 }
 
 export function goToEvolutionEntryForSelectedBed() {
-  if (!state.currentPatientId) return;
-  openPatientEditor(state.currentPatientId, "evo");
+  if (!window.currentPatientId) return;
+  openPatientEditor(window.currentPatientId, "evo");
 }
 
 export function jumpToEditorTemplate(tab = "obs") {
-  if (!state.currentPatientId) return;
-  openPatientEditor(state.currentPatientId, tab);
+  if (!window.currentPatientId) return;
+  openPatientEditor(window.currentPatientId, tab);
 }
 
 export function openRoomPresentation() {
-  if (!state.currentPatientId) return;
-  openPatientEditor(state.currentPatientId, "presentation");
+  if (!window.currentPatientId) return;
+  openPatientEditor(window.currentPatientId, "presentation");
 }
 
 export function copyRoomObservationAtoZ() {
@@ -1179,17 +824,18 @@ export function copyRoomObservationAtoZ() {
 }
 
 export function exportRoomObservationWord() {
-  const patient = state.patients.find((p) => p.id === state.currentPatientId);
+  const patient = getPatientsListRef().find((p) => String(p.id) === String(window.currentPatientId));
   if (patient) fillFormFromPatient(patient);
   exportToWordDocx();
 }
 
 // ============================================================================
-// 10. LISTE PATIENTS, CRÉATION, ÉDITION & SUPPRESSION
+// 6. LISTE PATIENTS, CRÉATION, ÉDITION & SUPPRESSION
 // ============================================================================
 function createEmptyPatient() {
   return {
     id: "pat-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+    ownerId: window.auth?.currentUser?.uid || "local_user",
     nom: "",
     prenom: "",
     age: "",
@@ -1222,17 +868,17 @@ function createEmptyPatient() {
 
 export function startNewPatient() {
   const p = createEmptyPatient();
-  state.patients.unshift(p);
-  state.currentPatientId = p.id;
-  saveLocalState();
+  getPatientsListRef().unshift(p);
+  window.currentPatientId = p.id;
+  persistPatientsLocal();
   renderAll();
   openPatientEditor(p.id, "obs");
 }
 
 export function openPatientEditor(patientId, tab = "obs") {
-  const p = state.patients.find((item) => item.id === patientId);
+  const p = getPatientsListRef().find((item) => String(item.id) === String(patientId));
   if (!p) return;
-  state.currentPatientId = p.id;
+  window.currentPatientId = p.id;
   refreshGroupSelects();
   fillFormFromPatient(p);
   switchView("form");
@@ -1282,7 +928,8 @@ function fillFormFromPatient(p) {
 }
 
 function collectPatientFromForm(existingId) {
-  const existing = state.patients.find((p) => p.id === existingId) || createEmptyPatient();
+  const list = getPatientsListRef();
+  const existing = list.find((p) => String(p.id) === String(existingId)) || createEmptyPatient();
   const getVal = (id) => ($(id)?.value || "").trim();
 
   return {
@@ -1318,19 +965,14 @@ function collectPatientFromForm(existingId) {
 }
 
 export async function saveCurrentPatient(silent = false) {
-  const updated = collectPatientFromForm(state.currentPatientId);
+  const updated = collectPatientFromForm(window.currentPatientId);
   if (!updated.observationMedicale) {
     updated.observationMedicale = buildObservationFromFormOrPatient(updated);
     if ($("field-obs-medicale")) $("field-obs-medicale").value = updated.observationMedicale;
   }
 
-  const idx = state.patients.findIndex((p) => p.id === updated.id);
-  if (idx >= 0) state.patients[idx] = updated;
-  else state.patients.unshift(updated);
-
-  state.currentPatientId = updated.id;
-  saveLocalState();
-  await syncPatientToCloud(updated);
+  window.currentPatientId = updated.id;
+  await persistPatientEverywhere(updated);
   renderAll();
 
   if ($("form-save-status-badge")) {
@@ -1341,24 +983,29 @@ export async function saveCurrentPatient(silent = false) {
 }
 
 export async function deletePatientById(patientId) {
-  state.patients = state.patients.filter((p) => p.id !== patientId);
-  if (state.currentPatientId === patientId) state.currentPatientId = null;
-  if (state.managerPatientId === patientId) closeRecordsManager();
-  saveLocalState();
-  if (firebaseReady && db && !state.isOfflineMode) {
-    try { await deleteDoc(doc(db, "patients", String(patientId))); } catch {}
+  window.patients = getPatientsListRef().filter((p) => String(p.id) !== String(patientId));
+  if (String(window.currentPatientId) === String(patientId)) window.currentPatientId = null;
+  if (String(editorState.managerPatientId) === String(patientId)) closeRecordsManager();
+  persistPatientsLocal();
+
+  if (window.db && window.deleteDoc && window.doc) {
+    try {
+      await window.deleteDoc(window.doc(window.db, "patients_medobs", String(patientId)));
+    } catch {}
   }
+
   renderAll();
   showToast("Dossier supprimé");
 }
 
 export function renderPatientsList() {
+  const patients = getPatientsListRef();
   const container = $("patients-container");
-  if ($("patient-count")) $("patient-count").textContent = String(state.patients.length);
+  if ($("patient-count")) $("patient-count").textContent = String(patients.length);
   if (!container) return;
 
   const q = ($("search-patient")?.value || "").trim().toLowerCase();
-  const filtered = state.patients.filter((p) => {
+  const filtered = patients.filter((p) => {
     const blob = `${p.nom || ""} ${p.prenom || ""} ${p.motif || ""} ${p.age || ""} ${p.salle || ""} ${p.lit || ""}`.toLowerCase();
     return !q || blob.includes(q);
   });
@@ -1397,13 +1044,13 @@ export function renderPatientsList() {
 }
 
 // ============================================================================
-// 11. GESTION DES ENREGISTREMENTS & MODIFICATIONS D'ÉVOLUTIONS
+// 7. GESTION DES ENREGISTREMENTS & MODIFICATIONS D'ÉVOLUTIONS
 // ============================================================================
 export function openRecordsManager(patientId) {
-  const p = state.patients.find((item) => item.id === patientId);
+  const p = getPatientsListRef().find((item) => String(item.id) === String(patientId));
   if (!p) return;
-  state.managerPatientId = p.id;
-  state.editingEvoIndex = null;
+  editorState.managerPatientId = p.id;
+  editorState.editingEvoIndex = null;
   $("mgr-evo-edit-box")?.classList.add("hidden");
 
   $("records-manager-panel")?.classList.remove("hidden");
@@ -1414,17 +1061,19 @@ export function openRecordsManager(patientId) {
   if (editObsBtn) editObsBtn.onclick = () => openPatientEditor(p.id, "obs");
 
   const syncBtn = $("mgr-sync-btn");
-  if (syncBtn) syncBtn.onclick = async () => {
-    await syncPatientToCloud(p);
-    showToast("Synchronisation effectuée");
-  };
+  if (syncBtn) {
+    syncBtn.onclick = async () => {
+      await persistPatientEverywhere(p);
+      showToast("Synchronisation effectuée");
+    };
+  }
 
   renderManagerEvolutions(p);
 }
 
 export function closeRecordsManager() {
-  state.managerPatientId = null;
-  state.editingEvoIndex = null;
+  editorState.managerPatientId = null;
+  editorState.editingEvoIndex = null;
   $("records-manager-panel")?.classList.add("hidden");
 }
 
@@ -1459,10 +1108,10 @@ function renderManagerEvolutions(patient) {
 }
 
 export function startEditEvolution(index) {
-  const p = state.patients.find((item) => item.id === state.managerPatientId);
+  const p = getPatientsListRef().find((item) => String(item.id) === String(editorState.managerPatientId));
   const ev = p?.evolutions?.[index];
   if (!ev) return;
-  state.editingEvoIndex = index;
+  editorState.editingEvoIndex = index;
   $("mgr-evo-edit-box")?.classList.remove("hidden");
   if ($("mgr-edit-evo-jour")) $("mgr-edit-evo-jour").value = ev.jour || "";
   if ($("mgr-edit-evo-resume")) $("mgr-edit-evo-resume").value = ev.resume || "";
@@ -1471,41 +1120,39 @@ export function startEditEvolution(index) {
 }
 
 export function cancelEditEvolution() {
-  state.editingEvoIndex = null;
+  editorState.editingEvoIndex = null;
   $("mgr-evo-edit-box")?.classList.add("hidden");
 }
 
 export async function saveEditedEvolution() {
-  const p = state.patients.find((item) => item.id === state.managerPatientId);
-  if (!p || state.editingEvoIndex === null || !p.evolutions?.[state.editingEvoIndex]) return;
+  const p = getPatientsListRef().find((item) => String(item.id) === String(editorState.managerPatientId));
+  if (!p || editorState.editingEvoIndex === null || !p.evolutions?.[editorState.editingEvoIndex]) return;
 
-  p.evolutions[state.editingEvoIndex] = {
-    ...p.evolutions[state.editingEvoIndex],
+  p.evolutions[editorState.editingEvoIndex] = {
+    ...p.evolutions[editorState.editingEvoIndex],
     jour: ($("mgr-edit-evo-jour")?.value || "").trim(),
     resume: ($("mgr-edit-evo-resume")?.value || "").trim(),
     presentation: ($("mgr-edit-evo-pres")?.value || "").trim(),
     cat: ($("mgr-edit-evo-cat")?.value || "").trim()
   };
 
-  saveLocalState();
-  await syncPatientToCloud(p);
+  await persistPatientEverywhere(p);
   renderManagerEvolutions(p);
   cancelEditEvolution();
   showToast("Évolution modifiée");
 }
 
 export async function deleteEvolutionAt(index) {
-  const p = state.patients.find((item) => item.id === state.managerPatientId);
+  const p = getPatientsListRef().find((item) => String(item.id) === String(editorState.managerPatientId));
   if (!p || !Array.isArray(p.evolutions)) return;
   p.evolutions.splice(index, 1);
-  saveLocalState();
-  await syncPatientToCloud(p);
+  await persistPatientEverywhere(p);
   renderManagerEvolutions(p);
   showToast("Évolution supprimée");
 }
 
 // ============================================================================
-// 12. ANTÉCÉDENTS, BIOGRAPHIE, HDM & EXAMEN PSYCHIATRIQUE INITIAL (OM)
+// 8. ANTÉCÉDENTS, BIOGRAPHIE, HDM & EXAMEN PSYCHIATRIQUE INITIAL (OM)
 // ============================================================================
 export function toggleGynecoBlock() {
   const sexe = $("field-sexe")?.value || "M";
@@ -1878,7 +1525,7 @@ export async function exportToWordDocx() {
 }
 
 // ============================================================================
-// 13. ÉVOLUTIONS JOURNALIÈRES & ONGLET PRÉSENTATION
+// 9. ÉVOLUTIONS JOURNALIÈRES & ONGLET PRÉSENTATION
 // ============================================================================
 export function toggleAutoPsyEvo(cb) {
   if (!cb?.checked) return;
@@ -1932,7 +1579,7 @@ export async function generateEvolutionWithAI() {
 }
 
 export async function addEvolutionEntry() {
-  const patient = state.patients.find((p) => p.id === state.currentPatientId);
+  const patient = getPatientsListRef().find((p) => String(p.id) === String(window.currentPatientId));
   if (!patient) {
     showToast("Enregistrez d'abord le dossier patient");
     return;
@@ -1952,7 +1599,8 @@ export async function addEvolutionEntry() {
   patient.evolutions = patient.evolutions || [];
   patient.evolutions.push(entry);
 
-  state.rooms.forEach((r) => {
+  const rooms = normalizeRoomsCatalog();
+  rooms.forEach((r) => {
     (r.beds || []).forEach((b) => {
       if (
         (r.name || "").trim().toLowerCase() === (patient.salle || "").trim().toLowerCase() &&
@@ -1962,10 +1610,11 @@ export async function addEvolutionEntry() {
       }
     });
   });
+  window.roomsCatalog = rooms;
+  persistRoomsLocal();
 
   if ($("evo-count")) $("evo-count").textContent = String(patient.evolutions.length);
-  saveLocalState();
-  await syncPatientToCloud(patient);
+  await persistPatientEverywhere(patient);
   renderEvolutionsList();
   renderRoomsView();
   showToast("Évolution journalière enregistrée");
@@ -1979,7 +1628,7 @@ export function copyEvolutionForAI() {
 
 function renderEvolutionsList() {
   const container = $("evo-history-list");
-  const patient = state.patients.find((p) => p.id === state.currentPatientId);
+  const patient = getPatientsListRef().find((p) => String(p.id) === String(window.currentPatientId));
   if (!container || !patient) return;
 
   const evos = [...(patient.evolutions || [])].reverse();
@@ -2002,23 +1651,23 @@ function renderEvolutionsList() {
 }
 
 export function extendEvolutionHistory(days = 7) {
-  state.evolutionDaysOffset += days;
+  editorState.evolutionDaysOffset += days;
   refreshPresentationTab();
 }
 
 export function jumpToTodayEvolution() {
-  state.evolutionDaysOffset = 0;
-  state.selectedEvoDateKey = getTodayDateKey(0);
+  editorState.evolutionDaysOffset = 0;
+  editorState.selectedEvoDateKey = getTodayDateKey(0);
   refreshPresentationTab();
 }
 
 export function selectPresentationEvoDate(dateKey) {
-  state.selectedEvoDateKey = dateKey;
+  editorState.selectedEvoDateKey = dateKey;
   refreshPresentationTab();
 }
 
 export function refreshPresentationTab() {
-  const patient = state.patients.find((p) => p.id === state.currentPatientId);
+  const patient = getPatientsListRef().find((p) => String(p.id) === String(window.currentPatientId));
   if (!patient) return;
 
   const fullName = `${patient.nom || ""} ${patient.prenom || ""}`.trim() || "Patient";
@@ -2029,20 +1678,20 @@ export function refreshPresentationTab() {
   if ($("pres-obs-output")) $("pres-obs-output").textContent = obsText;
 
   const evos = patient.evolutions || [];
-  const totalDays = 7 + state.evolutionDaysOffset;
+  const totalDays = 7 + editorState.evolutionDaysOffset;
   const dateKeys = [];
   for (let i = totalDays - 1; i >= 0; i--) {
     dateKeys.push(getTodayDateKey(-i));
   }
 
-  if (!state.selectedEvoDateKey) state.selectedEvoDateKey = getTodayDateKey(0);
+  if (!editorState.selectedEvoDateKey) editorState.selectedEvoDateKey = getTodayDateKey(0);
 
   const datesBar = $("evo-dates-bar");
   if (datesBar) {
     datesBar.innerHTML = dateKeys
       .map((dk) => {
         const hasEvo = evos.some((e) => e.dateKey === dk);
-        const active = dk === state.selectedEvoDateKey;
+        const active = dk === editorState.selectedEvoDateKey;
         return `
           <button type="button" onclick="selectPresentationEvoDate('${dk}')"
             class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0 border ${
@@ -2059,7 +1708,7 @@ export function refreshPresentationTab() {
       .join("");
   }
 
-  const matchingEvos = evos.filter((e) => e.dateKey === state.selectedEvoDateKey);
+  const matchingEvos = evos.filter((e) => e.dateKey === editorState.selectedEvoDateKey);
   const evoText = matchingEvos.length
     ? matchingEvos.map((e) => e.presentation).join("\n\n")
     : evos.length
@@ -2083,7 +1732,7 @@ export function copyPresentationFull() {
 }
 
 // ============================================================================
-// 14. INITIALISATION GLOBALE & EXPOSITION SUR WINDOW
+// 10. INITIALISATION GLOBALE & EXPOSITION SUR WINDOW
 // ============================================================================
 function renderAll() {
   renderRoomsView();
@@ -2091,25 +1740,6 @@ function renderAll() {
 }
 
 const windowExports = {
-  handleLogin,
-  handleSignUp,
-  handlePasswordReset,
-  bypassAuth,
-  handleLogout,
-  openAccountModal,
-  closeAccountModal,
-  handleUpdateDisplayName,
-  handleUpdateRecoveryEmail,
-  handleSendResetForCurrentUser,
-  handleChangePassword,
-  saveUserTemplateFromUI,
-  editUserTemplate,
-  deleteUserTemplate,
-  resetAccountTemplates,
-  loadCurrentFormAsNewTemplate,
-  applySelectedUserTemplate,
-  openGroupsModal,
-  closeGroupsModal,
   toggleThemeMode,
   switchView,
   switchFormTab,
@@ -2169,6 +1799,15 @@ const windowExports = {
   refreshPresentationTab,
   copyElementText,
   copyPresentationFull,
+  saveUserTemplateFromUI,
+  editUserTemplate,
+  resetTemplateEditor,
+  loadCurrentFormAsNewTemplate,
+  deleteUserTemplate,
+  resetAccountTemplates,
+  applySelectedUserTemplate,
+  openGroupsModal,
+  closeGroupsModal,
   toggleMessengerBubble,
   toggleMessengerWindow,
   sendMessengerMessage
@@ -2176,56 +1815,64 @@ const windowExports = {
 
 Object.assign(window, windowExports);
 
-function bootstrapMedObs() {
-  loadLocalState();
+function bootstrapApp() {
+  const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
+  applyThemeMode(savedTheme);
 
-  initMessenger({
-    db,
-    getUser: () => state.user,
-    isOffline: () => state.isOfflineMode,
-    showToast
-  });
+  const savedKey = localStorage.getItem(STORAGE_KEYS.apiKey);
+  const savedModel = localStorage.getItem(STORAGE_KEYS.apiModel);
+  if (savedKey && $("openrouter-api-key")) $("openrouter-api-key").value = savedKey;
+  if (savedModel && $("openrouter-model")) $("openrouter-model").value = savedModel;
 
   $("openrouter-model")?.addEventListener("change", (e) => {
     localStorage.setItem(STORAGE_KEYS.apiModel, e.target.value);
   });
 
-  if (firebaseReady && auth) {
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        let mat = "";
-        if (db) {
-          try {
-            const snap = await getDoc(doc(db, "users", user.uid));
-            if (snap.exists()) mat = snap.data().matricule || "";
-          } catch {}
-        }
-        await enterApp({
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName || mat,
-          matricule: mat
-        }, false);
+  loadUserTemplatesFromLocal();
+  loadAllSectionsCustomizationLocal();
+  refreshGroupSelects();
+
+  initMessenger({
+    db: window.db || null,
+    getUser: () => {
+      const fbUser = window.auth?.currentUser;
+      const prof = window.accountProfile || {};
+      if (fbUser) {
+        return {
+          uid: fbUser.uid,
+          displayName: prof.displayName || prof.matricule || fbUser.email || "Clinicien",
+          matricule: prof.matricule || "",
+          email: fbUser.email || ""
+        };
       }
+      if (prof.matricule || prof.displayName || prof.backupEmail) {
+        return {
+          uid: "local_user",
+          displayName: prof.displayName || prof.matricule || prof.backupEmail || "Mode Local",
+          matricule: prof.matricule || "",
+          email: prof.backupEmail || ""
+        };
+      }
+      return null;
+    },
+    isOffline: () => !window.db || !window.auth?.currentUser,
+    showToast
+  });
+
+  if (window.auth?.onAuthStateChanged) {
+    window.auth.onAuthStateChanged(() => {
+      loadUserTemplatesFromLocal();
+      loadAllSectionsCustomizationLocal();
+      refreshGroupSelects();
+      bindMessengerUserSession();
     });
-  } else {
-    const localSess = localStorage.getItem(STORAGE_KEYS.localSession);
-    if (localSess) {
-      try {
-        const parsed = JSON.parse(localSess);
-        enterApp({
-          uid: "local-user",
-          email: parsed.email || "local@medobs.app",
-          matricule: parsed.matricule || "",
-          displayName: parsed.matricule || "Mode Local"
-        }, true);
-      } catch {}
-    }
   }
+
+  renderAll();
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", bootstrapMedObs);
+  document.addEventListener("DOMContentLoaded", bootstrapApp);
 } else {
-  bootstrapMedObs();
+  bootstrapApp();
 }
