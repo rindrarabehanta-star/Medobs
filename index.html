@@ -246,16 +246,16 @@
         </div>
 
         <div class="flex justify-end">
-          <button type="button" onclick="handlePasswordReset()" class="text-[11px] font-semibold text-medical-700 hover:text-medical-900 underline">
+          <button type="button" onclick="if(typeof handlePasswordReset==='function'){handlePasswordReset();}else{showAuthFallbackMsg('Module de réinitialisation indisponible.', true);}" class="text-[11px] font-semibold text-medical-700 hover:text-medical-900 underline">
             Mot de passe oublié ? (envoyer à l'e-mail de secours)
           </button>
         </div>
 
         <div class="pt-2 space-y-2.5">
-          <button onclick="handleLogin()" class="w-full py-3 bg-medical-600 hover:bg-medical-700 text-white font-semibold rounded-xl text-sm shadow-lg shadow-medical-600/30 transition touch-btn">
+          <button type="button" onclick="if(typeof handleLogin==='function'){handleLogin();}else{showAuthFallbackMsg('Chargement du module en cours ou erreur dans app.js.', true);}" class="w-full py-3 bg-medical-600 hover:bg-medical-700 text-white font-semibold rounded-xl text-sm shadow-lg shadow-medical-600/30 transition touch-btn">
             Se connecter
           </button>
-          <button onclick="handleSignUp()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-sm transition touch-btn">
+          <button type="button" onclick="if(typeof handleSignUp==='function'){handleSignUp();}else{showAuthFallbackMsg('Chargement du module en cours ou erreur dans app.js.', true);}" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-sm transition touch-btn">
             Créer un compte
           </button>
         </div>
@@ -267,7 +267,7 @@
         <div class="flex-grow border-t border-slate-200"></div>
       </div>
 
-      <button onclick="bypassAuth()" class="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition touch-btn">
+      <button type="button" onclick="bypassAuth()" class="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition touch-btn">
         <i class="fa-solid fa-wifi-slash"></i>
         <span>Accès hors-ligne / Sans compte (Mode Local)</span>
       </button>
@@ -307,7 +307,7 @@
             <span id="header-account-label" class="hidden md:inline max-w-[130px] truncate">Compte</span>
           </button>
 
-          <button onclick="handleLogout()" class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition touch-btn" title="Déconnexion">
+          <button type="button" onclick="handleLogout()" class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition touch-btn" title="Déconnexion">
             <i class="fa-solid fa-right-from-bracket"></i>
             <span class="hidden sm:inline">Quitter</span>
           </button>
@@ -530,7 +530,7 @@
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
               <input type="text" id="search-patient" oninput="renderPatientsList()" placeholder="Rechercher nom, motif, âge..." class="w-full pl-8 pr-3 py-1.5 bg-slate-100 focus:bg-white border border-transparent focus:border-medical-500 rounded-xl text-xs outline-none transition" />
             </div>
-            <button onclick="startNewPatient()" class="bg-medical-600 hover:bg-medical-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow touch-btn shrink-0">
+            <button type="button" onclick="startNewPatient()" class="bg-medical-600 hover:bg-medical-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow touch-btn shrink-0">
               <i class="fa-solid fa-plus"></i>
               <span>Nouveau</span>
             </button>
@@ -590,7 +590,7 @@
       <section id="view-form" class="hidden space-y-4">
         <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <button onclick="switchView('list')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 touch-btn">
+            <button type="button" onclick="switchView('list')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 touch-btn">
               <i class="fa-solid fa-arrow-left"></i>
             </button>
             <div class="truncate">
@@ -603,22 +603,22 @@
             <button type="button" onclick="saveCurrentPatient(false)" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1">
               <i class="fa-solid fa-floppy-disk"></i><span>Enregistrer</span>
             </button>
-            <button onclick="copyObservationForAI()" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold flex items-center gap-1 touch-btn" title="Copier l'observation pour coller dans une IA externe">
+            <button type="button" onclick="copyObservationForAI()" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold flex items-center gap-1 touch-btn" title="Copier l'observation pour coller dans une IA externe">
               <i class="fa-solid fa-robot"></i><span class="hidden sm:inline">Copier IA</span>
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1 rounded-2xl text-xs font-bold">
-          <button onclick="switchFormTab('obs')" id="tab-btn-obs" class="py-2.5 rounded-xl bg-white text-medical-700 shadow flex items-center justify-center gap-1.5 transition">
+          <button type="button" onclick="switchFormTab('obs')" id="tab-btn-obs" class="py-2.5 rounded-xl bg-white text-medical-700 shadow flex items-center justify-center gap-1.5 transition">
             <i class="fa-solid fa-file-medical"></i>
             <span>Observation</span>
           </button>
-          <button onclick="switchFormTab('evo')" id="tab-btn-evo" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+          <button type="button" onclick="switchFormTab('evo')" id="tab-btn-evo" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
             <i class="fa-solid fa-chart-line"></i>
             <span>Évolutions (<span id="evo-count">0</span>)</span>
           </button>
-          <button onclick="switchFormTab('presentation')" id="tab-btn-presentation" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+          <button type="button" onclick="switchFormTab('presentation')" id="tab-btn-presentation" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
             <i class="fa-solid fa-display"></i>
             <span>Présentation</span>
           </button>
@@ -1091,13 +1091,13 @@
                 <i class="fa-solid fa-file-pen"></i> Observation Médicale Complète (Générée &amp; Prête)
               </h4>
               <div class="flex gap-2 flex-wrap">
-                <button onclick="generateObservationText()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1.5">
+                <button type="button" onclick="generateObservationText()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1.5">
                   <i class="fa-solid fa-bolt"></i> Local
                 </button>
-                <button onclick="generateObservationWithAI()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1.5">
+                <button type="button" onclick="generateObservationWithAI()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1.5">
                   <i class="fa-solid fa-wand-magic-sparkles"></i> 🤖 IA
                 </button>
-                <button onclick="exportToWordDocx()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1.5">
+                <button type="button" onclick="exportToWordDocx()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1.5">
                   <i class="fa-solid fa-file-word"></i> Word
                 </button>
               </div>
@@ -1105,7 +1105,7 @@
             <textarea id="field-obs-medicale" rows="14" placeholder="Cliquez sur '🤖 IA' ou 'Local'..." class="w-full p-3 border border-indigo-200 rounded-xl bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/25 font-mono leading-relaxed"></textarea>
           </div>
 
-          <button onclick="saveCurrentPatient()" class="w-full py-3.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 touch-btn">
+          <button type="button" onclick="saveCurrentPatient()" class="w-full py-3.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 touch-btn">
             <i class="fa-solid fa-floppy-disk"></i> Enregistrer le Dossier Patient (Firebase &amp; Local)
           </button>
 
@@ -1177,10 +1177,10 @@
               <div class="flex items-center justify-between flex-wrap gap-1">
                 <h5 class="font-bold text-sky-800">5. Présentation de l'Évolution</h5>
                 <div class="flex gap-1.5">
-                  <button onclick="generateEvolutionText()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[11px] font-bold shadow touch-btn">
+                  <button type="button" onclick="generateEvolutionText()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[11px] font-bold shadow touch-btn">
                     Générer / Actualiser
                   </button>
-                  <button onclick="generateEvolutionWithAI()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow touch-btn">
+                  <button type="button" onclick="generateEvolutionWithAI()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold shadow touch-btn">
                     🤖 IA Évol.
                   </button>
                 </div>
@@ -1189,13 +1189,13 @@
             </div>
 
             <div class="flex flex-wrap gap-2 pt-2">
-              <button onclick="addEvolutionEntry()" class="flex-1 min-w-[160px] py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
+              <button type="button" onclick="addEvolutionEntry()" class="flex-1 min-w-[160px] py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
                 <i class="fa-solid fa-plus-circle"></i> Enregistrer l'Évolution
               </button>
               <button type="button" onclick="saveCurrentPatient(false)" class="px-4 py-2.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
                 <i class="fa-solid fa-floppy-disk"></i> Enregistrer Dossier
               </button>
-              <button onclick="copyEvolutionForAI()" class="flex-1 min-w-[160px] py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
+              <button type="button" onclick="copyEvolutionForAI()" class="flex-1 min-w-[160px] py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 touch-btn">
                 <i class="fa-solid fa-robot"></i> 📋 Copier Évol. pour l'IA
               </button>
             </div>
@@ -1256,15 +1256,15 @@
     <!-- Bottom Navigation -->
     <footer class="bg-white border-t border-slate-200 fixed bottom-0 left-0 right-0 z-30">
       <div class="max-w-5xl mx-auto grid grid-cols-3 p-1.5 gap-1">
-        <button onclick="switchView('rooms')" id="nav-btn-rooms" class="py-2 flex flex-col items-center text-medical-600 font-bold text-xs rounded-xl bg-sky-50">
+        <button type="button" onclick="switchView('rooms')" id="nav-btn-rooms" class="py-2 flex flex-col items-center text-medical-600 font-bold text-xs rounded-xl bg-sky-50">
           <i class="fa-solid fa-bed-pulse text-base"></i>
           <span>Salles &amp; Lits</span>
         </button>
-        <button onclick="switchView('list')" id="nav-btn-list" class="py-2 flex flex-col items-center text-slate-500 font-medium text-xs rounded-xl hover:bg-slate-50">
+        <button type="button" onclick="switchView('list')" id="nav-btn-list" class="py-2 flex flex-col items-center text-slate-500 font-medium text-xs rounded-xl hover:bg-slate-50">
           <i class="fa-solid fa-list-ul text-base"></i>
           <span>Patients</span>
         </button>
-        <button onclick="startNewPatient()" id="nav-btn-new" class="py-2 flex flex-col items-center text-slate-500 font-medium text-xs rounded-xl hover:bg-slate-50">
+        <button type="button" onclick="startNewPatient()" id="nav-btn-new" class="py-2 flex flex-col items-center text-slate-500 font-medium text-xs rounded-xl hover:bg-slate-50">
           <i class="fa-solid fa-circle-plus text-base"></i>
           <span>Nouveau Dossier</span>
         </button>
@@ -1279,7 +1279,7 @@
         <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
           <i class="fa-solid fa-user-doctor text-medical-600"></i> Mon Compte &amp; Sécurité
         </h3>
-        <button onclick="closeAccountModal()" class="text-slate-400 hover:text-slate-700 text-base">
+        <button type="button" onclick="closeAccountModal()" class="text-slate-400 hover:text-slate-700 text-base">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -1362,13 +1362,55 @@
 
   <!-- BULLE FLOTTANTE MESSAGERIE TYPE FACEBOOK MESSENGER -->
   <div id="messenger-bubble" class="fixed bottom-20 right-4 z-40">
-    <button onclick="toggleMessengerWindow()" id="messenger-fab" class="w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-xl flex items-center justify-center text-lg touch-btn relative" title="Messagerie Privée &amp; Groupes">
+    <button type="button" onclick="if(typeof toggleMessengerWindow==='function'){toggleMessengerWindow();}" id="messenger-fab" class="w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-xl flex items-center justify-center text-lg touch-btn relative" title="Messagerie Privée &amp; Groupes">
       <i class="fa-brands fa-facebook-messenger"></i>
       <span id="messenger-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
     </button>
 
     <div id="messenger-window" class="hidden"></div>
   </div>
+
+  <!-- Filet de sécurité : déblocage mode local & affichage messages sur auth-screen -->
+  <script>
+    function showAuthFallbackMsg(message, isError) {
+      var errEl = document.getElementById("auth-error");
+      var infoEl = document.getElementById("auth-info");
+      if (isError && errEl) {
+        errEl.textContent = message;
+        errEl.classList.remove("hidden");
+        if (infoEl) infoEl.classList.add("hidden");
+      } else if (infoEl) {
+        infoEl.textContent = message;
+        infoEl.classList.remove("hidden");
+        if (errEl) errEl.classList.add("hidden");
+      }
+    }
+
+    (function () {
+      var savedTheme = localStorage.getItem("medobs_theme");
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+
+      if (typeof window.bypassAuth !== "function") {
+        window.bypassAuth = function () {
+          var authEl = document.getElementById("auth-screen");
+          var appEl = document.getElementById("app-container");
+          var statusEl = document.getElementById("sync-status");
+          if (authEl) authEl.classList.add("hidden");
+          if (appEl) appEl.classList.remove("hidden");
+          if (statusEl) statusEl.textContent = "Mode Local";
+        };
+      }
+
+      window.addEventListener("error", function (event) {
+        var authEl = document.getElementById("auth-screen");
+        if (authEl && !authEl.classList.contains("hidden") && event && event.message) {
+          showAuthFallbackMsg("Erreur script : " + event.message + " — utilisez le Mode Local ci-dessous.", true);
+        }
+      });
+    })();
+  </script>
 
   <script src="js/courses-kb.js"></script>
   <script type="module" src="js/app.js"></script>
