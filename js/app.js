@@ -1,5 +1,4 @@
 // js/app.js — MedObs (Psychiatrie, Neurologie & Suivi Clinique)
-// Inclut : templates par compte + personnalisation par section + intégration Messenger (DM & Groupes)
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
@@ -35,6 +34,7 @@ import {
   closeGroupsModal,
   getMessengerGroups
 } from "./messenger.js";
+
 // ============================================================================
 // 1. CONFIGURATION FIREBASE & ÉTAT GLOBAL
 // ============================================================================
@@ -53,7 +53,9 @@ let db = null;
 let firebaseReady = false;
 
 try {
-  if (firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("VOTRE_")) {
+  const hasRealKey = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("VOTRE_");
+  const hasRealProject = firebaseConfig.projectId && !firebaseConfig.projectId.startsWith("votre-");
+  if (hasRealKey && hasRealProject) {
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getFirestore(app);
@@ -61,6 +63,7 @@ try {
   }
 } catch (err) {
   console.warn("Firebase non initialisé (mode local actif) :", err);
+  firebaseReady = false;
 }
 
 const STORAGE_KEYS = {
@@ -240,6 +243,7 @@ function showAuthError(msg) {
   if (!el) return;
   el.textContent = msg;
   el.classList.remove("hidden");
+  $("auth-info")?.classList.add("hidden");
 }
 
 function showAuthInfo(msg) {
@@ -247,6 +251,7 @@ function showAuthInfo(msg) {
   if (!el) return;
   el.textContent = msg;
   el.classList.remove("hidden");
+  $("auth-error")?.classList.add("hidden");
 }
 
 function clearAuthNotices() {
@@ -255,10 +260,15 @@ function clearAuthNotices() {
 }
 
 async function enterApp(userObj, offline = false) {
+  clearAuthNotices();
   state.user = userObj;
   state.isOfflineMode = offline;
   $("auth-screen")?.classList.add("hidden");
   $("app-container")?.classList.remove("hidden");
+
+  if ($("sync-status")) {
+    $("sync-status").textContent = offline ? "Mode Local" : "Actif";
+  }
 
   const label = $("header-account-label");
   if (label) {
@@ -305,6 +315,7 @@ export async function handleLogin() {
   if (!firebaseReady || !auth) {
     localStorage.setItem(STORAGE_KEYS.localSession, JSON.stringify({ email: loginEmail, matricule: mat }));
     await enterApp({ uid: "local-user", email: loginEmail, matricule: mat, displayName: mat || loginEmail }, true);
+    showToast("Connexion locale effectuée");
     return;
   }
 
@@ -335,7 +346,9 @@ export async function handleSignUp() {
   }
 
   if (!firebaseReady || !auth) {
+    localStorage.setItem(STORAGE_KEYS.localSession, JSON.stringify({ email: accountEmail, matricule: mat }));
     await enterApp({ uid: "local-user", email: accountEmail, matricule: mat, displayName }, true);
+    showToast("Compte local créé");
     return;
   }
 
@@ -1789,7 +1802,7 @@ export async function generateObservationWithAI() {
     let resultText = "";
     if (provider === "google") {
       const res = await fetch(
-        `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1801,10 +1814,10 @@ export async function generateObservationWithAI() {
     } else {
       const endpoint =
         provider === "groq"
-          ? "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)"
+          ? "https://api.groq.com/openai/v1/chat/completions"
           : provider === "mistral"
-          ? "[https://api.mistral.ai/v1/chat/completions](https://api.mistral.ai/v1/chat/completions)"
-          : "[https://openrouter.ai/api/v1/chat/completions](https://openrouter.ai/api/v1/chat/completions)";
+          ? "https://api.mistral.ai/v1/chat/completions"
+          : "https://openrouter.ai/api/v1/chat/completions";
       const res = await fetch(endpoint, {
         method: "POST",
         headers: {
@@ -2163,7 +2176,7 @@ const windowExports = {
 
 Object.assign(window, windowExports);
 
-document.addEventListener("DOMContentLoaded", () => {
+function bootstrapMedObs() {
   loadLocalState();
 
   initMessenger({
@@ -2209,4 +2222,10 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch {}
     }
   }
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootstrapMedObs);
+} else {
+  bootstrapMedObs();
+}
