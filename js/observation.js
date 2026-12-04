@@ -11,15 +11,9 @@ function fillBioSectionField(inputId, text) {
   const input = document.getElementById(inputId);
   if (!input || !text) return;
 
-  const parts = input.value
-    .split(' | ')
-    .map(s => s.trim())
-    .filter(Boolean);
-
-  if (!parts.includes(text)) {
-    parts.push(text);
-  }
-  input.value = parts.join(' | ');
+  input.value = input.value.trim().length > 0
+    ? input.value.trim() + ', ' + text
+    : text;
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
@@ -223,6 +217,96 @@ RÈGLES ABSOLUES À RESPECTER :
   }
 };
 
+const TOX_DEFINITIONS = [
+  { key: 'alcool', label: 'Alcool' },
+  { key: 'tabac', label: 'Tabac' },
+  { key: 'cannabis', label: 'Cannabis / THC' },
+  { key: 'medicaments', label: 'Médicaments détournés' }
+];
+
+function toggleToxDetails() {
+  const noneCb = document.getElementById('atcd-tox-none');
+  const checkedChips = Array.from(document.querySelectorAll('.atcd-tox-chip:checked'));
+
+  if (noneCb && checkedChips.length > 0) {
+    noneCb.checked = false;
+  }
+
+  const checkedKeys = new Set(
+    checkedChips.map(cb => cb.dataset.toxKey).filter(Boolean)
+  );
+
+  TOX_DEFINITIONS.forEach(({ key }) => {
+    const card = document.getElementById(`tox-card-${key}`);
+    if (card) {
+      card.classList.toggle('hidden', !checkedKeys.has(key));
+    }
+  });
+
+  const legacyExtra = document.getElementById('tox-extra-fields');
+  if (legacyExtra) {
+    legacyExtra.classList.toggle('hidden', checkedChips.length === 0);
+  }
+}
+
+function checkToxNone(cb) {
+  if (!cb || !cb.checked) return;
+  document.querySelectorAll('.atcd-tox-chip').forEach(c => {
+    c.checked = false;
+  });
+  TOX_DEFINITIONS.forEach(({ key }) => {
+    const card = document.getElementById(`tox-card-${key}`);
+    if (card) card.classList.add('hidden');
+  });
+  const legacyExtra = document.getElementById('tox-extra-fields');
+  if (legacyExtra) legacyExtra.classList.add('hidden');
+}
+
+function buildDetailedToxSummary() {
+  const checkedChips = Array.from(document.querySelectorAll('.atcd-tox-chip:checked'));
+  const lines = [];
+
+  checkedChips.forEach(chip => {
+    const key = chip.dataset.toxKey;
+    const label = chip.value || key;
+    if (!key) {
+      if (chip.value) lines.push(chip.value);
+      return;
+    }
+
+    const debut = (document.getElementById(`tox-${key}-debut`)?.value || '').trim();
+    const quantite = (document.getElementById(`tox-${key}-quantite`)?.value || '').trim();
+    const derniere = (document.getElementById(`tox-${key}-derniere`)?.value || '').trim();
+    const arret = (document.getElementById(`tox-${key}-arret`)?.value || '').trim();
+
+    const details = [];
+    if (debut) details.push(`Date de début : ${debut}`);
+    if (quantite) details.push(`Quantité/Fréquence : ${quantite}`);
+    if (derniere) details.push(`Dernière prise : ${derniere}`);
+    if (arret) details.push(`Raison de l'arrêt : ${arret}`);
+
+    lines.push(details.length > 0 ? `${label} (${details.join(' | ')})` : label);
+  });
+
+  const extraDebut = (document.getElementById('atcd-tox-debut')?.value || '').trim();
+  const extraDerniere = (document.getElementById('atcd-tox-derniere-prise')?.value || '').trim();
+  const extraArret = (document.getElementById('atcd-tox-raison-arret')?.value || '').trim();
+  const extraFree = (document.getElementById('atcd-tox-free')?.value || '').trim();
+
+  const legacyParts = [
+    extraDebut ? `Date de début : ${extraDebut}` : '',
+    extraDerniere ? `Dernière prise : ${extraDerniere}` : '',
+    extraArret ? `Raison de l'arrêt : ${extraArret}` : '',
+    extraFree
+  ].filter(Boolean);
+
+  if (legacyParts.length > 0) {
+    lines.push(legacyParts.join(' | '));
+  }
+
+  return lines.join(' ; ');
+}
+
 function collectFormDataForSkeleton() {
   const getCheckedValues = (selector) => Array.from(document.querySelectorAll(selector + ':checked')).map(el => el.value);
 
@@ -246,13 +330,7 @@ function collectFormDataForSkeleton() {
   const hdm = document.getElementById('field-hdm').value || '';
 
   const psy = [...getCheckedValues('.atcd-psy-chip'), document.getElementById('atcd-psy-free').value].filter(Boolean).join(', ');
-  const toxChips = getCheckedValues('.atcd-tox-chip');
-  const toxDetails = [
-    document.getElementById('atcd-tox-debut')?.value ? `Début: ${document.getElementById('atcd-tox-debut').value}` : '',
-    document.getElementById('atcd-tox-derniere-prise')?.value ? `Dernière prise: ${document.getElementById('atcd-tox-derniere-prise').value}` : '',
-    document.getElementById('atcd-tox-raison-arret')?.value ? `Quantité/Arrêt: ${document.getElementById('atcd-tox-raison-arret').value}` : ''
-  ].filter(Boolean).join(', ');
-  const tox = [...toxChips, toxDetails, document.getElementById('atcd-tox-free').value].filter(Boolean).join(', ');
+  const tox = buildDetailedToxSummary();
   const med = [...getCheckedValues('.atcd-med-chip'), document.getElementById('atcd-med-free').value].filter(Boolean).join(', ');
   const traitement = document.getElementById('field-traitement').value || '';
 
@@ -574,11 +652,6 @@ function generateEvolutionText() {
   if (typeof window.showToast === 'function') window.showToast("Présentation de l'évolution générée !");
 }
 
-function toggleToxDetails() {
-  const checkedTox = document.querySelectorAll('.atcd-tox-chip:checked');
-  document.getElementById('tox-extra-fields').classList.toggle('hidden', checkedTox.length === 0);
-}
-function checkToxNone(cb) { if (cb.checked) { document.querySelectorAll('.atcd-tox-chip').forEach(c => c.checked = false); document.getElementById('tox-extra-fields').classList.add('hidden'); } }
 function checkPsyNone(cb) { if (cb.checked) document.querySelectorAll('.atcd-psy-chip').forEach(c => c.checked = false); }
 function checkMedNone(cb) { if (cb.checked) document.querySelectorAll('.atcd-med-chip').forEach(c => c.checked = false); }
 
