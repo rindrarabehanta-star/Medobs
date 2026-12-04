@@ -11,7 +11,7 @@ import {
 
 import {
   PSYCHIATRIE_SKELETON_TEMPLATE, AI_FEW_SHOT_EXAMPLES, AI_PROMPTS_CONFIG,
-  addTag, collectFormDataForSkeleton, addBioTag, sanitizeGeneratedObservation,
+  addTag, fillBioSectionField, validateBioSectionToGlobal, validateAllBioSectionsToGlobal, collectFormDataForSkeleton, addBioTag, sanitizeGeneratedObservation,
   buildStrictObservationDraft, generateObservationText, callSelectedAIProvider,
   generateObservationWithAI, generateEvolutionWithAI, triggerBlobDownload,
   exportWordHtmlFallback, exportToWordDocx, exportRoomObservationWord,
@@ -94,7 +94,7 @@ Object.assign(window, {
   generateEvolutionText, generateEvolutionWithAI,
   toggleToxDetails, checkToxNone, checkPsyNone, checkMedNone,
   toggleGynecoBlock, addGynecoTag,
-  generateStaffReport, addTag, exportToWordDocx, exportRoomObservationWord, goToEvolutionEntryForSelectedBed,
+  generateStaffReport, addTag, fillBioSectionField, validateBioSectionToGlobal, validateAllBioSectionsToGlobal, exportToWordDocx, exportRoomObservationWord, goToEvolutionEntryForSelectedBed,
   setRoomFilter, renderRoomsView, selectRoomPatient, selectBedSlot,
   createRoomFromUI, addBedToRoomFromUI, addQuickNumberedBeds,
   deleteRoomFromUI, deleteBedFromRoom, saveBedDraftPatient,
