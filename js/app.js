@@ -1,4 +1,5 @@
 // js/app.js — MedObs (Psychiatrie, Neurologie & Suivi Clinique)
+// Inclut : templates par compte (avec réinitialisation) + personnalisation complète par section (boutons & champs texte)
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
@@ -15,6 +16,7 @@ import {
   getFirestore,
   collection,
   doc,
+  getDoc,
   setDoc,
   addDoc,
   deleteDoc,
@@ -76,6 +78,8 @@ const state = {
   selectedBedId: null,
   rooms: [],
   groups: [],
+  userTemplates: [],
+  sectionsCustom: {},
   evolutionDaysOffset: 0,
   selectedEvoDateKey: null,
   unsubscribePatients: null,
@@ -97,6 +101,13 @@ function escapeHtml(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function escapeJsArg(value) {
+  return String(value ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/\n/g, " ");
 }
 
 export function showToast(message) {
@@ -137,18 +148,15 @@ function getCheckedValues(selector) {
     .filter(Boolean);
 }
 
-function setCheckedByValues(selector, values = []) {
-  const set = new Set(values || []);
-  document.querySelectorAll(selector).forEach((el) => {
-    el.checked = set.has(el.value.trim());
-  });
-}
-
 function normalizeEmailFromMatriculeOrEmail(raw) {
   const clean = (raw || "").trim();
   if (!clean) return "";
   if (clean.includes("@")) return clean.toLowerCase();
   return `${clean.toLowerCase().replace(/[^a-z0-9._-]/g, "")}@medobs.local`;
+}
+
+function getCurrentAccountKey() {
+  return state.user?.uid || "local-user";
 }
 
 // ============================================================================
@@ -191,6 +199,8 @@ function loadLocalState() {
 
   const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
   applyThemeMode(savedTheme);
+  loadUserTemplatesFromLocal();
+  loadAllSectionsCustomizationLocal();
 }
 
 function saveLocalState() {
@@ -239,7 +249,7 @@ function clearAuthNotices() {
   $("auth-info")?.classList.add("hidden");
 }
 
-function enterApp(userObj, offline = false) {
+async function enterApp(userObj, offline = false) {
   state.user = userObj;
   state.isOfflineMode = offline;
   $("auth-screen")?.classList.add("hidden");
@@ -263,9 +273,14 @@ function enterApp(userObj, offline = false) {
   }
 
   refreshGroupSelects();
+  loadUserTemplatesFromLocal();
+  loadAllSectionsCustomizationLocal();
   renderAll();
+
   if (firebaseReady && !offline && userObj?.uid) {
     subscribeToUserPatients(userObj.uid);
+    await syncUserTemplatesFromCloud();
+    await syncAllSectionsCustomizationFromCloud();
   }
 }
 
@@ -283,13 +298,13 @@ export async function handleLogin() {
 
   if (!firebaseReady || !auth) {
     localStorage.setItem(STORAGE_KEYS.localSession, JSON.stringify({ email: loginEmail, matricule: mat }));
-    enterApp({ uid: "local-user", email: loginEmail, matricule: mat, displayName: mat || loginEmail }, true);
+    await enterApp({ uid: "local-user", email: loginEmail, matricule: mat, displayName: mat || loginEmail }, true);
     return;
   }
 
   try {
     const cred = await signInWithEmailAndPassword(auth, loginEmail, password);
-    enterApp({
+    await enterApp({
       uid: cred.user.uid,
       email: cred.user.email,
       displayName: cred.user.displayName || mat,
@@ -314,7 +329,7 @@ export async function handleSignUp() {
   }
 
   if (!firebaseReady || !auth) {
-    enterApp({ uid: "local-user", email: accountEmail, matricule: mat, displayName }, true);
+    await enterApp({ uid: "local-user", email: accountEmail, matricule: mat, displayName }, true);
     return;
   }
 
@@ -332,7 +347,7 @@ export async function handleSignUp() {
       }, { merge: true });
     }
     showAuthInfo("Compte créé avec succès.");
-    enterApp({ uid: cred.user.uid, email: cred.user.email, matricule: mat, displayName }, false);
+    await enterApp({ uid: cred.user.uid, email: cred.user.email, matricule: mat, displayName }, false);
   } catch (err) {
     showAuthError(err.message || "Erreur lors de la création du compte.");
   }
@@ -357,8 +372,8 @@ export async function handlePasswordReset() {
   }
 }
 
-export function bypassAuth() {
-  enterApp({ uid: "local-user", email: "local@medobs.app", displayName: "Mode Local" }, true);
+export async function bypassAuth() {
+  await enterApp({ uid: "local-user", email: "local@medobs.app", displayName: "Mode Local" }, true);
   showToast("Mode local / hors-ligne activé");
 }
 
@@ -378,6 +393,7 @@ export function openAccountModal() {
   $("account-current-matricule").textContent = `Matricule : ${state.user?.matricule || "—"}`;
   $("account-current-uid").textContent = state.user?.uid ? `UID : ${state.user.uid}` : "";
   $("account-display-name").value = state.user?.displayName || "";
+  renderUserTemplatesUI();
   $("account-modal")?.classList.remove("hidden");
 }
 
@@ -430,7 +446,506 @@ export async function handleChangePassword() {
 }
 
 // ============================================================================
-// 5. SYNCHRONISATION FIRESTORE PATIENTS
+// 5. TEMPLATES PERSONNALISÉS PAR COMPTE + REMISE À ZÉRO PAR COMPTE
+// ============================================================================
+function getLocalTemplatesKey(uid = getCurrentAccountKey()) {
+  return `medobs_user_templates_${uid}`;
+}
+
+function loadUserTemplatesFromLocal() {
+  const key = getLocalTemplatesKey();
+  try {
+    state.userTemplates = JSON.parse(localStorage.getItem(key) || "[]");
+  } catch {
+    state.userTemplates = [];
+  }
+  renderUserTemplatesUI();
+}
+
+function saveUserTemplatesToLocal() {
+  localStorage.setItem(getLocalTemplatesKey(), JSON.stringify(state.userTemplates || []));
+}
+
+export async function syncUserTemplatesFromCloud() {
+  const uid = getCurrentAccountKey();
+  loadUserTemplatesFromLocal();
+  if (!firebaseReady || !db || state.isOfflineMode || uid === "local-user") return;
+
+  try {
+    const q = query(collection(db, "user_templates"), where("ownerUid", "==", uid));
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      state.userTemplates = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      saveUserTemplatesToLocal();
+      renderUserTemplatesUI();
+    }
+  } catch (err) {
+    console.warn("Chargement templates cloud impossible :", err);
+  }
+}
+
+export async function saveUserTemplateFromUI() {
+  const uid = getCurrentAccountKey();
+  const editId = ($("tpl-edit-id")?.value || "").trim();
+  const name = ($("tpl-name-input")?.value || "").trim();
+  const category = $("tpl-category-input")?.value || "obs";
+  const content = ($("tpl-content-input")?.value || "").trim();
+
+  if (!name || !content) {
+    showToast("Indiquez un nom et un contenu pour le modèle");
+    return;
+  }
+
+  const tpl = {
+    id: editId || `tpl-${uid}-${Date.now()}`,
+    ownerUid: uid,
+    name,
+    category,
+    content,
+    updatedAt: new Date().toISOString()
+  };
+
+  state.userTemplates = state.userTemplates || [];
+  const idx = state.userTemplates.findIndex((t) => t.id === tpl.id);
+  if (idx >= 0) state.userTemplates[idx] = tpl;
+  else state.userTemplates.unshift(tpl);
+
+  saveUserTemplatesToLocal();
+  renderUserTemplatesUI();
+  resetTemplateEditor();
+
+  if (firebaseReady && db && !state.isOfflineMode && uid !== "local-user") {
+    try {
+      await setDoc(doc(db, "user_templates", tpl.id), tpl, { merge: true });
+    } catch (err) {
+      console.warn("Erreur synchro template Firestore :", err);
+    }
+  }
+  showToast(`Modèle "${name}" enregistré`);
+}
+
+export function editUserTemplate(templateId) {
+  const tpl = (state.userTemplates || []).find((t) => t.id === templateId);
+  if (!tpl) return;
+  if ($("tpl-edit-id")) $("tpl-edit-id").value = tpl.id;
+  if ($("tpl-name-input")) $("tpl-name-input").value = tpl.name || "";
+  if ($("tpl-category-input")) $("tpl-category-input").value = tpl.category || "obs";
+  if ($("tpl-content-input")) $("tpl-content-input").value = tpl.content || "";
+}
+
+export function resetTemplateEditor() {
+  if ($("tpl-edit-id")) $("tpl-edit-id").value = "";
+  if ($("tpl-name-input")) $("tpl-name-input").value = "";
+  if ($("tpl-content-input")) $("tpl-content-input").value = "";
+}
+
+export function loadCurrentFormAsNewTemplate() {
+  const currentObs = ($("field-obs-medicale")?.value || buildObservationFromFormOrPatient() || "").trim();
+  if (!currentObs) {
+    showToast("Aucune observation à copier");
+    return;
+  }
+  resetTemplateEditor();
+  if ($("tpl-content-input")) $("tpl-content-input").value = currentObs;
+  showToast("Observation copiée dans l'éditeur");
+}
+
+export async function deleteUserTemplate(templateId) {
+  const uid = getCurrentAccountKey();
+  state.userTemplates = (state.userTemplates || []).filter((t) => t.id !== templateId);
+  saveUserTemplatesToLocal();
+  renderUserTemplatesUI();
+
+  if (firebaseReady && db && !state.isOfflineMode && uid !== "local-user") {
+    try { await deleteDoc(doc(db, "user_templates", templateId)); } catch {}
+  }
+  showToast("Modèle supprimé");
+}
+
+export async function resetAccountTemplates() {
+  const uid = getCurrentAccountKey();
+  const existing = state.userTemplates || [];
+
+  if (firebaseReady && db && !state.isOfflineMode && uid !== "local-user") {
+    for (const tpl of existing) {
+      if (tpl?.id) {
+        try { await deleteDoc(doc(db, "user_templates", tpl.id)); } catch {}
+      }
+    }
+  }
+
+  state.userTemplates = [];
+  saveUserTemplatesToLocal();
+  resetTemplateEditor();
+  renderUserTemplatesUI();
+  showToast("Modèles du compte réinitialisés");
+}
+
+function replacePatientPlaceholders(rawText) {
+  const nom = ($("field-nom")?.value || "").trim();
+  const prenom = ($("field-prenom")?.value || "").trim();
+  const fullName = `${nom} ${prenom}`.trim() || "Patient";
+  const age = ($("field-age")?.value || "").trim();
+  const motif = ($("field-motif")?.value || "").trim();
+  const salle = ($("field-salle")?.value || "").trim();
+  const lit = ($("field-lit")?.value || "").trim();
+
+  return String(rawText || "")
+    .replace(/\{\{NOM_COMPLET\}\}/g, fullName)
+    .replace(/\{\{NOM\}\}/g, nom)
+    .replace(/\{\{PRENOM\}\}/g, prenom)
+    .replace(/\{\{AGE\}\}/g, age)
+    .replace(/\{\{MOTIF\}\}/g, motif)
+    .replace(/\{\{SALLE\}\}/g, salle)
+    .replace(/\{\{LIT\}\}/g, lit);
+}
+
+export function applySelectedUserTemplate(targetTextareaId = "field-obs-medicale") {
+  const tplId = $("user-template-select")?.value;
+  const tpl = (state.userTemplates || []).find((t) => t.id === tplId);
+  const target = $(targetTextareaId);
+  if (!tpl || !target) {
+    showToast("Sélectionnez un modèle d'abord");
+    return;
+  }
+
+  const processed = replacePatientPlaceholders(tpl.content);
+  target.value = target.value.trim() ? `${target.value.trim()}\n\n${processed}` : processed;
+  target.dispatchEvent(new Event("input", { bubbles: true }));
+  showToast(`Modèle "${tpl.name}" inséré`);
+}
+
+function renderUserTemplatesUI() {
+  const templates = state.userTemplates || [];
+  if ($("user-templates-count")) {
+    $("user-templates-count").textContent = `${templates.length} modèle(s)`;
+  }
+
+  const select = $("user-template-select");
+  if (select) {
+    select.innerHTML =
+      `<option value="">-- Insérer un modèle de mon compte --</option>` +
+      templates
+        .map((t) => `<option value="${escapeHtml(t.id)}">[${escapeHtml(String(t.category || "obs").toUpperCase())}] ${escapeHtml(t.name)}</option>`)
+        .join("");
+  }
+
+  const list = $("user-templates-list");
+  if (!list) return;
+
+  if (!templates.length) {
+    list.innerHTML = `<div class="text-slate-400 text-[11px] py-2">Aucun modèle enregistré pour ce compte.</div>`;
+    return;
+  }
+
+  list.innerHTML = templates
+    .map(
+      (t) => `
+      <div class="p-2 rounded-lg bg-slate-50 border flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-bold text-slate-800 truncate">${escapeHtml(t.name)} <span class="text-[10px] font-semibold text-medical-700">(${escapeHtml(t.category || "obs")})</span></div>
+          <div class="text-[11px] text-slate-500 truncate">${escapeHtml(t.content || "")}</div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="editUserTemplate('${escapeHtml(t.id)}')" class="px-2 py-1 bg-amber-100 text-amber-900 rounded font-bold text-[11px]">Modifier</button>
+          <button type="button" onclick="deleteUserTemplate('${escapeHtml(t.id)}')" class="px-2 py-1 bg-rose-100 text-rose-800 rounded font-bold text-[11px]">Suppr.</button>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+}
+
+// ============================================================================
+// 6. PERSONNALISATION GÉNÉRIQUE PAR SECTION (BOUTONS & CHAMPS TEXTE)
+// ============================================================================
+function getSectionsStorageKey(uid = getCurrentAccountKey()) {
+  return `medobs_sections_custom_${uid}`;
+}
+
+function getBoxFromElement(el) {
+  return el?.closest?.(".custom-section-box") || null;
+}
+
+function ensureSectionData(sectionId) {
+  state.sectionsCustom = state.sectionsCustom || {};
+  if (!state.sectionsCustom[sectionId]) {
+    state.sectionsCustom[sectionId] = { buttons: [], extraFields: [] };
+  }
+  return state.sectionsCustom[sectionId];
+}
+
+export function loadAllSectionsCustomizationLocal() {
+  const key = getSectionsStorageKey();
+  try {
+    const raw = localStorage.getItem(key);
+    state.sectionsCustom = raw ? JSON.parse(raw) : {};
+  } catch {
+    state.sectionsCustom = {};
+  }
+  renderAllCustomSections();
+}
+
+export async function syncAllSectionsCustomizationFromCloud() {
+  const uid = getCurrentAccountKey();
+  loadAllSectionsCustomizationLocal();
+  if (!firebaseReady || !db || state.isOfflineMode || uid === "local-user") return;
+
+  try {
+    const snap = await getDoc(doc(db, "user_sections_configs", uid));
+    if (snap.exists() && snap.data()?.sections) {
+      state.sectionsCustom = snap.data().sections;
+      localStorage.setItem(getSectionsStorageKey(uid), JSON.stringify(state.sectionsCustom));
+      renderAllCustomSections();
+    }
+  } catch (err) {
+    console.warn("Chargement config sections cloud impossible :", err);
+  }
+}
+
+async function persistAllSectionsCustomization() {
+  const uid = getCurrentAccountKey();
+  const key = getSectionsStorageKey(uid);
+  const sectionsObj = state.sectionsCustom || {};
+  localStorage.setItem(key, JSON.stringify(sectionsObj));
+
+  if (firebaseReady && db && !state.isOfflineMode && uid !== "local-user") {
+    try {
+      await setDoc(doc(db, "user_sections_configs", uid), {
+        ownerUid: uid,
+        sections: sectionsObj,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+    } catch (err) {
+      console.warn("Sauvegarde config sections cloud impossible :", err);
+    }
+  }
+}
+
+export function insertTextIntoSectionTarget(sectionId, text, explicitTargetId = "") {
+  const box = document.querySelector(`.custom-section-box[data-section-id="${sectionId}"]`);
+  const targetId = explicitTargetId || box?.dataset?.defaultTarget || "field-hdm";
+  const el = $(targetId);
+  if (!el) {
+    showToast("Champ cible introuvable");
+    return;
+  }
+
+  const current = (el.value || "").trim();
+  if (!current) {
+    el.value = text;
+  } else if (!current.includes(text)) {
+    el.value = `${current}, ${text}`;
+  }
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+  el.focus();
+}
+
+export function resetSectionButtonForm(el) {
+  const box = getBoxFromElement(el);
+  if (!box) return;
+  const editId = box.querySelector(".sec-btn-edit-id");
+  const label = box.querySelector(".sec-btn-label");
+  const text = box.querySelector(".sec-btn-text");
+  if (editId) editId.value = "";
+  if (label) label.value = "";
+  if (text) text.value = "";
+}
+
+export async function saveSectionCustomButton(el) {
+  const box = getBoxFromElement(el);
+  if (!box) return;
+  const sectionId = box.dataset.sectionId;
+  const defaultTarget = box.dataset.defaultTarget || "";
+  const editId = (box.querySelector(".sec-btn-edit-id")?.value || "").trim();
+  const label = (box.querySelector(".sec-btn-label")?.value || "").trim();
+  const text = (box.querySelector(".sec-btn-text")?.value || "").trim();
+
+  if (!label || !text) {
+    showToast("Renseignez le libellé et le texte du bouton");
+    return;
+  }
+
+  const sec = ensureSectionData(sectionId);
+  if (editId) {
+    sec.buttons = sec.buttons.map((b) => (b.id === editId ? { ...b, label, text } : b));
+  } else {
+    sec.buttons.push({
+      id: `btn-${sectionId}-${Date.now()}`,
+      label,
+      text,
+      targetId: defaultTarget
+    });
+  }
+
+  await persistAllSectionsCustomization();
+  resetSectionButtonForm(box);
+  renderSingleCustomSection(box);
+  showToast("Bouton enregistré");
+}
+
+export function editSectionCustomButton(sectionId, btnId) {
+  const box = document.querySelector(`.custom-section-box[data-section-id="${sectionId}"]`);
+  const sec = ensureSectionData(sectionId);
+  const btn = sec.buttons.find((b) => b.id === btnId);
+  if (!box || !btn) return;
+
+  const editIdEl = box.querySelector(".sec-btn-edit-id");
+  const labelEl = box.querySelector(".sec-btn-label");
+  const textEl = box.querySelector(".sec-btn-text");
+  if (editIdEl) editIdEl.value = btn.id;
+  if (labelEl) labelEl.value = btn.label;
+  if (textEl) textEl.value = btn.text;
+
+  const details = box.querySelector("details");
+  if (details) details.open = true;
+}
+
+export async function deleteSectionCustomButton(sectionId, btnId) {
+  const sec = ensureSectionData(sectionId);
+  sec.buttons = sec.buttons.filter((b) => b.id !== btnId);
+  await persistAllSectionsCustomization();
+  renderAllCustomSections();
+  showToast("Bouton supprimé");
+}
+
+export async function addSectionCustomField(el) {
+  const box = getBoxFromElement(el);
+  if (!box) return;
+  const sectionId = box.dataset.sectionId;
+  const label = (box.querySelector(".sec-field-label")?.value || "").trim();
+  const placeholder = (box.querySelector(".sec-field-placeholder")?.value || "").trim();
+
+  if (!label) {
+    showToast("Indiquez un nom de champ");
+    return;
+  }
+
+  const sec = ensureSectionData(sectionId);
+  sec.extraFields.push({
+    id: `fld-${sectionId}-${Date.now()}`,
+    label,
+    placeholder,
+    value: ""
+  });
+
+  const labelInput = box.querySelector(".sec-field-label");
+  const phInput = box.querySelector(".sec-field-placeholder");
+  if (labelInput) labelInput.value = "";
+  if (phInput) phInput.value = "";
+
+  await persistAllSectionsCustomization();
+  renderSingleCustomSection(box);
+  showToast(`Champ "${label}" ajouté`);
+}
+
+export async function updateSectionCustomFieldValue(sectionId, fieldId, value) {
+  const sec = ensureSectionData(sectionId);
+  const field = sec.extraFields.find((f) => f.id === fieldId);
+  if (!field) return;
+  field.value = value;
+  await persistAllSectionsCustomization();
+}
+
+export async function deleteSectionCustomField(sectionId, fieldId) {
+  const sec = ensureSectionData(sectionId);
+  sec.extraFields = sec.extraFields.filter((f) => f.id !== fieldId);
+  await persistAllSectionsCustomization();
+  renderAllCustomSections();
+  showToast("Champ supprimé");
+}
+
+export async function resetSectionCustomization(el) {
+  const box = getBoxFromElement(el);
+  if (!box) return;
+  const sectionId = box.dataset.sectionId;
+  state.sectionsCustom = state.sectionsCustom || {};
+  state.sectionsCustom[sectionId] = { buttons: [], extraFields: [] };
+  await persistAllSectionsCustomization();
+  renderSingleCustomSection(box);
+  showToast("Personnalisation de la section réinitialisée");
+}
+
+export function collectAllSectionsExtraFieldsText() {
+  const all = state.sectionsCustom || {};
+  const lines = [];
+  Object.entries(all).forEach(([sectionId, cfg]) => {
+    (cfg.extraFields || []).forEach((f) => {
+      if ((f.value || "").trim()) {
+        lines.push(`[${sectionId.toUpperCase()}] ${f.label} : ${f.value.trim()}`);
+      }
+    });
+  });
+  return lines.join("\n");
+}
+
+function renderSingleCustomSection(box) {
+  const sectionId = box.dataset.sectionId;
+  const sec = ensureSectionData(sectionId);
+
+  const buttonsBar = box.querySelector(".section-custom-buttons");
+  const fieldsBox = box.querySelector(".section-custom-fields");
+  const manager = box.querySelector(".sec-btn-manager");
+
+  if (buttonsBar) {
+    buttonsBar.innerHTML = (sec.buttons || [])
+      .map(
+        (b) => `
+        <button type="button" onclick="insertTextIntoSectionTarget('${escapeJsArg(sectionId)}', '${escapeJsArg(b.text)}', '${escapeJsArg(b.targetId || "")}')"
+          class="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer hover:bg-sky-100 transition">
+          ${escapeHtml(b.label)}
+        </button>
+      `
+      )
+      .join("");
+  }
+
+  if (manager) {
+    manager.innerHTML = (sec.buttons || [])
+      .map(
+        (b) => `
+        <div class="flex items-center justify-between bg-white px-2.5 py-1 rounded-lg border text-[11px]">
+          <span class="truncate"><b>${escapeHtml(b.label)}</b> → ${escapeHtml(b.text)}</span>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" onclick="editSectionCustomButton('${escapeJsArg(sectionId)}', '${escapeJsArg(b.id)}')" class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold">Modifier</button>
+            <button type="button" onclick="deleteSectionCustomButton('${escapeJsArg(sectionId)}', '${escapeJsArg(b.id)}')" class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold">Suppr.</button>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  if (fieldsBox) {
+    fieldsBox.innerHTML = (sec.extraFields || [])
+      .map(
+        (f) => `
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">${escapeHtml(f.label)}</label>
+            <button type="button" onclick="deleteSectionCustomField('${escapeJsArg(sectionId)}', '${escapeJsArg(f.id)}')" class="text-[11px] text-rose-600 font-bold hover:underline">
+              Supprimer champ
+            </button>
+          </div>
+          <textarea rows="2" placeholder="${escapeHtml(f.placeholder || "")}"
+            oninput="updateSectionCustomFieldValue('${escapeJsArg(sectionId)}', '${escapeJsArg(f.id)}', this.value)"
+            class="w-full p-2 border rounded-lg text-xs">${escapeHtml(f.value || "")}</textarea>
+        </div>
+      `
+      )
+      .join("");
+  }
+}
+
+export function renderAllCustomSections() {
+  document.querySelectorAll(".custom-section-box").forEach((box) => {
+    renderSingleCustomSection(box);
+  });
+}
+
+// ============================================================================
+// 7. SYNCHRONISATION FIRESTORE PATIENTS
 // ============================================================================
 function subscribeToUserPatients(uid) {
   if (!db) return;
@@ -462,7 +977,7 @@ async function syncPatientToCloud(patient) {
 }
 
 // ============================================================================
-// 6. NAVIGATION ENTRE VUES & ONGLETS
+// 8. NAVIGATION ENTRE VUES & ONGLETS
 // ============================================================================
 export function switchView(viewName) {
   $("view-rooms")?.classList.toggle("hidden", viewName !== "rooms");
@@ -491,8 +1006,7 @@ export function switchFormTab(tabName) {
   $("tab-content-evo")?.classList.toggle("hidden", tabName !== "evo");
   $("tab-content-presentation")?.classList.toggle("hidden", tabName !== "presentation");
 
-  const tabs = ["obs", "evo", "presentation"];
-  tabs.forEach((t) => {
+  ["obs", "evo", "presentation"].forEach((t) => {
     const btn = $(`tab-btn-${t}`);
     if (!btn) return;
     const active = t === tabName;
@@ -506,7 +1020,7 @@ export function switchFormTab(tabName) {
 }
 
 // ============================================================================
-// 7. GESTION DES SALLES & LITS
+// 9. GESTION DES SALLES & LITS
 // ============================================================================
 export function setRoomFilter(filter) {
   state.roomFilter = filter;
@@ -631,7 +1145,7 @@ export function renderRoomsView() {
           const isSelected = state.selectedRoomId === room.id && state.selectedBedId === bed.id;
 
           return `
-            <button type="button" onclick="selectRoomBed('${escapeHtml(room.id)}', '${escapeHtml(bed.id)}')"
+            <button type="button" onclick="selectRoomBed('${escapeJsArg(room.id)}', '${escapeJsArg(bed.id)}')"
               class="w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
                 isSelected
                   ? "bg-sky-50 border-medical-500 ring-2 ring-medical-500/30"
@@ -879,7 +1393,7 @@ export function exportRoomObservationWord() {
 }
 
 // ============================================================================
-// 8. LISTE PATIENTS, CRÉATION, ÉDITION & SUPPRESSION
+// 10. LISTE PATIENTS, CRÉATION, ÉDITION & SUPPRESSION
 // ============================================================================
 function createEmptyPatient() {
   return {
@@ -1073,13 +1587,13 @@ export function renderPatientsList() {
             <div class="text-[11px] text-slate-400 mt-0.5">${loc ? escapeHtml(loc) + " • " : ""}${(p.evolutions || []).length} évolution(s)</div>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="openPatientEditor('${escapeHtml(p.id)}', 'obs')" class="px-3 py-1.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl text-xs font-bold touch-btn">
+            <button type="button" onclick="openPatientEditor('${escapeJsArg(p.id)}', 'obs')" class="px-3 py-1.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl text-xs font-bold touch-btn">
               Ouvrir
             </button>
-            <button type="button" onclick="openRecordsManager('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+            <button type="button" onclick="openRecordsManager('${escapeJsArg(p.id)}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
               Gérer
             </button>
-            <button type="button" onclick="deletePatientById('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-bold">
+            <button type="button" onclick="deletePatientById('${escapeJsArg(p.id)}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-bold">
               <i class="fa-solid fa-trash"></i>
             </button>
           </div>
@@ -1090,7 +1604,7 @@ export function renderPatientsList() {
 }
 
 // ============================================================================
-// 9. GESTION DES ENREGISTREMENTS & MODIFICATIONS D'ÉVOLUTIONS
+// 11. GESTION DES ENREGISTREMENTS & MODIFICATIONS D'ÉVOLUTIONS
 // ============================================================================
 export function openRecordsManager(patientId) {
   const p = state.patients.find((item) => item.id === patientId);
@@ -1099,8 +1613,7 @@ export function openRecordsManager(patientId) {
   state.editingEvoIndex = null;
   $("mgr-evo-edit-box")?.classList.add("hidden");
 
-  const panel = $("records-manager-panel");
-  panel?.classList.remove("hidden");
+  $("records-manager-panel")?.classList.remove("hidden");
   if ($("mgr-patient-title")) $("mgr-patient-title").textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
   if ($("mgr-patient-meta")) $("mgr-patient-meta").textContent = p.motif || "";
 
@@ -1199,7 +1712,7 @@ export async function deleteEvolutionAt(index) {
 }
 
 // ============================================================================
-// 10. ANTÉCÉDENTS, BIOGRAPHIE, HDM & EXAMEN PSYCHIATRIQUE INITIAL (OM)
+// 12. ANTÉCÉDENTS, BIOGRAPHIE, HDM & EXAMEN PSYCHIATRIQUE INITIAL (OM)
 // ============================================================================
 export function toggleGynecoBlock() {
   const sexe = $("field-sexe")?.value || "M";
@@ -1291,6 +1804,8 @@ export function addTag(text) {
   const el = $("field-hdm");
   if (!el) return;
   el.value = el.value.trim() ? `${el.value.trim()}, ${text.toLowerCase()}` : text;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
   el.focus();
 }
 
@@ -1410,7 +1925,7 @@ export function generateDiagnosticHypothesesSection() {
   }
 
   if ($("field-hypothese-pour") && !$("field-hypothese-pour").value.trim()) {
-    $("field-hypothese-pour").value = `En faveur de cette hypothèse, le tableau clinique associe le motif d'admission (${motif})${hdm ? `, une histoire de la maladie marquée par : ${hdm}` : ""}${psySummary ? `, ainsi que les éléments sémiologiques recueillis à l'examen initial (${psySummary.replace(/\n/g, " / ")})` : ""}. Ces éléments justifient une analyse sémiologique rigoureuse et une surveillance clinique rapprochée.`;
+    $("field-hypothese-pour").value = `En faveur de cette hypothèse, le tableau clinique associe le motif d'admission (${motif})${hdm ? `, une histoire de la maladie marquée par : ${hdm}` : ""}${psySummary ? `, ainsi que les éléments sémiologiques recueillis à l'examen initial (${psySummary.replace(/\n/g, " / ")})` : ""}.`;
   }
 
   if ($("field-hypothese-contre") && !$("field-hypothese-contre").value.trim()) {
@@ -1430,12 +1945,13 @@ function buildObservationFromFormOrPatient(fallbackPatient = null) {
   const hdm = ($("field-hdm")?.value || fallbackPatient?.hdm || "").trim();
   const paraDem = ($("field-paraclinique-demande")?.value || fallbackPatient?.paracliniqueDemande || "").trim();
   const paraAtt = ($("field-paraclinique-attendus")?.value || fallbackPatient?.paracliniqueAttendus || "").trim();
-  const phy = collectPhysicalExamSummary() || fallbackPatient?.phySummary || "";
-  const psy = collectPsyOMSummary() || fallbackPatient?.psySummary || "";
+  const phy = collectPhysicalExamSummary();
+  const psy = collectPsyOMSummary();
   const trt = ($("field-traitement")?.value || fallbackPatient?.traitement || "").trim();
   const hypDiag = ($("field-hypothese-diag")?.value || fallbackPatient?.hypotheseDiag || "").trim();
   const hypPour = ($("field-hypothese-pour")?.value || fallbackPatient?.hypothesePour || "").trim();
   const hypContre = ($("field-hypothese-contre")?.value || fallbackPatient?.hypotheseContre || "").trim();
+  const customExtraText = collectAllSectionsExtraFieldsText();
 
   const identiteLine = [
     `${nom} ${prenom}`.trim(),
@@ -1463,6 +1979,7 @@ function buildObservationFromFormOrPatient(fallbackPatient = null) {
           .filter(Boolean)
           .join("\n")}`
       : "",
+    customExtraText ? `\nCOMPLÉMENTS PERSONNALISÉS :\n${customExtraText}` : "",
     trt ? `\nTRAITEMENT / CONDUITE À TENIR :\n${trt}` : ""
   ]
     .filter(Boolean)
@@ -1571,7 +2088,7 @@ export async function exportToWordDocx() {
 }
 
 // ============================================================================
-// 11. ÉVOLUTIONS JOURNALIÈRES & ONGLET PRÉSENTATION
+// 13. ÉVOLUTIONS JOURNALIÈRES & ONGLET PRÉSENTATION
 // ============================================================================
 export function toggleAutoPsyEvo(cb) {
   if (!cb?.checked) return;
@@ -1648,7 +2165,6 @@ export async function addEvolutionEntry() {
   p.evolutions = p.evolutions || [];
   p.evolutions.push(entry);
 
-  // Marquer le lit correspondant comme validé aujourd'hui
   const todayKey = getTodayDateKey(0);
   state.rooms.forEach((r) => {
     (r.beds || []).forEach((b) => {
@@ -1786,7 +2302,7 @@ export function copyPresentationFull() {
 }
 
 // ============================================================================
-// 12. GROUPES & MESSAGERIE BRAINSTORMING
+// 14. GROUPES & MESSAGERIE BRAINSTORMING
 // ============================================================================
 function refreshGroupSelects() {
   const groupSelect = $("field-shared-group");
@@ -1970,11 +2486,13 @@ export async function sendMessengerMessage() {
 }
 
 // ============================================================================
-// 13. RENDU GLOBAL & EXPOSITION SUR WINDOW
+// 15. RENDU GLOBAL & EXPOSITION SUR WINDOW
 // ============================================================================
 function renderAll() {
   renderPatientsList();
   renderRoomsView();
+  renderUserTemplatesUI();
+  renderAllCustomSections();
   if (state.currentTab === "evo") renderEvolutionsList();
   if (state.currentTab === "presentation") refreshPresentationTab();
 }
@@ -1990,7 +2508,24 @@ Object.assign(window, {
   handleUpdateDisplayName,
   handleUpdateRecoveryEmail,
   handleSendResetForCurrentUser,
+  handleChangePassword,
   toggleThemeMode,
+  saveUserTemplateFromUI,
+  editUserTemplate,
+  resetTemplateEditor,
+  loadCurrentFormAsNewTemplate,
+  deleteUserTemplate,
+  resetAccountTemplates,
+  applySelectedUserTemplate,
+  insertTextIntoSectionTarget,
+  resetSectionButtonForm,
+  saveSectionCustomButton,
+  editSectionCustomButton,
+  deleteSectionCustomButton,
+  addSectionCustomField,
+  updateSectionCustomFieldValue,
+  deleteSectionCustomField,
+  resetSectionCustomization,
   switchView,
   switchFormTab,
   setRoomFilter,
@@ -2063,9 +2598,9 @@ document.addEventListener("DOMContentLoaded", () => {
   loadLocalState();
 
   if (firebaseReady && auth) {
-    onAuthStateChanged(auth, (fbUser) => {
+    onAuthStateChanged(auth, async (fbUser) => {
       if (fbUser) {
-        enterApp({
+        await enterApp({
           uid: fbUser.uid,
           email: fbUser.email,
           displayName: fbUser.displayName || fbUser.email
