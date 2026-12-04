@@ -1,7 +1,7 @@
 // js/app.js — MedObs (Psychiatrie, Neurologie & Suivi Clinique)
-// Inclut : templates par compte (avec réinitialisation) + personnalisation complète par section (boutons & champs texte)
+// Inclut : templates par compte + personnalisation par section + intégration Messenger (DM & Groupes)
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { initializeApp } from "[https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js](https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js)";
 import {
   getAuth,
   onAuthStateChanged,
@@ -11,23 +11,30 @@ import {
   updatePassword,
   sendPasswordResetEmail,
   signOut
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+} from "[https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js](https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js)";
 import {
   getFirestore,
   collection,
   doc,
   getDoc,
   setDoc,
-  addDoc,
   deleteDoc,
   getDocs,
   query,
   where,
-  orderBy,
-  limit,
   onSnapshot,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+} from "[https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js](https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js)";
+import {
+  initMessenger,
+  bindMessengerUserSession,
+  toggleMessengerBubble,
+  toggleMessengerWindow,
+  sendMessengerMessage,
+  openGroupsModal,
+  closeGroupsModal,
+  getMessengerGroups
+} from "./messenger.js";
 
 // ============================================================================
 // 1. CONFIGURATION FIREBASE & ÉTAT GLOBAL
@@ -83,7 +90,6 @@ const state = {
   evolutionDaysOffset: 0,
   selectedEvoDateKey: null,
   unsubscribePatients: null,
-  unsubscribeMessages: null,
   editingEvoIndex: null,
   managerPatientId: null
 };
@@ -276,6 +282,7 @@ async function enterApp(userObj, offline = false) {
   loadUserTemplatesFromLocal();
   loadAllSectionsCustomizationLocal();
   renderAll();
+  bindMessengerUserSession();
 
   if (firebaseReady && !offline && userObj?.uid) {
     subscribeToUserPatients(userObj.uid);
@@ -340,8 +347,10 @@ export async function handleSignUp() {
     }
     if (db) {
       await setDoc(doc(db, "users", cred.user.uid), {
-        matricule: mat || null,
-        recoveryEmail: recoveryEmail || null,
+        uid: cred.user.uid,
+        email: accountEmail,
+        matricule: mat.toUpperCase() || null,
+        backupEmail: recoveryEmail.toLowerCase() || null,
         displayName: displayName || null,
         updatedAt: serverTimestamp()
       }, { merge: true });
@@ -379,7 +388,6 @@ export async function bypassAuth() {
 
 export async function handleLogout() {
   if (typeof state.unsubscribePatients === "function") state.unsubscribePatients();
-  if (typeof state.unsubscribeMessages === "function") state.unsubscribeMessages();
   if (firebaseReady && auth && !state.isOfflineMode) {
     try { await signOut(auth); } catch {}
   }
@@ -408,15 +416,18 @@ export async function handleUpdateDisplayName() {
   if ($("header-account-label")) $("header-account-label").textContent = name;
   if (firebaseReady && auth?.currentUser) {
     await updateProfile(auth.currentUser, { displayName: name });
+    if (db) {
+      await setDoc(doc(db, "users", auth.currentUser.uid), { displayName: name }, { merge: true });
+    }
   }
   showToast("Nom clinique mis à jour");
 }
 
 export async function handleUpdateRecoveryEmail() {
-  const rec = $("account-recovery-email")?.value.trim() || "";
+  const rec = $("account-recovery-email")?.value.trim().toLowerCase() || "";
   if (!rec) return;
   if (firebaseReady && db && state.user?.uid) {
-    await setDoc(doc(db, "users", state.user.uid), { recoveryEmail: rec }, { merge: true });
+    await setDoc(doc(db, "users", state.user.uid), { backupEmail: rec }, { merge: true });
   }
   showToast("E-mail de secours enregistré");
 }
@@ -657,22 +668,10 @@ function renderUserTemplatesUI() {
 }
 
 // ============================================================================
-// 6. PERSONNALISATION GÉNÉRIQUE PAR SECTION (BOUTONS & CHAMPS TEXTE)
+// 6. PERSONNALISATION GÉNÉRIQUE PAR SECTION
 // ============================================================================
 function getSectionsStorageKey(uid = getCurrentAccountKey()) {
   return `medobs_sections_custom_${uid}`;
-}
-
-function getBoxFromElement(el) {
-  return el?.closest?.(".custom-section-box") || null;
-}
-
-function ensureSectionData(sectionId) {
-  state.sectionsCustom = state.sectionsCustom || {};
-  if (!state.sectionsCustom[sectionId]) {
-    state.sectionsCustom[sectionId] = { buttons: [], extraFields: [] };
-  }
-  return state.sectionsCustom[sectionId];
 }
 
 export function loadAllSectionsCustomizationLocal() {
@@ -683,7 +682,6 @@ export function loadAllSectionsCustomizationLocal() {
   } catch {
     state.sectionsCustom = {};
   }
-  renderAllCustomSections();
 }
 
 export async function syncAllSectionsCustomizationFromCloud() {
@@ -696,175 +694,10 @@ export async function syncAllSectionsCustomizationFromCloud() {
     if (snap.exists() && snap.data()?.sections) {
       state.sectionsCustom = snap.data().sections;
       localStorage.setItem(getSectionsStorageKey(uid), JSON.stringify(state.sectionsCustom));
-      renderAllCustomSections();
     }
   } catch (err) {
     console.warn("Chargement config sections cloud impossible :", err);
   }
-}
-
-async function persistAllSectionsCustomization() {
-  const uid = getCurrentAccountKey();
-  const key = getSectionsStorageKey(uid);
-  const sectionsObj = state.sectionsCustom || {};
-  localStorage.setItem(key, JSON.stringify(sectionsObj));
-
-  if (firebaseReady && db && !state.isOfflineMode && uid !== "local-user") {
-    try {
-      await setDoc(doc(db, "user_sections_configs", uid), {
-        ownerUid: uid,
-        sections: sectionsObj,
-        updatedAt: new Date().toISOString()
-      }, { merge: true });
-    } catch (err) {
-      console.warn("Sauvegarde config sections cloud impossible :", err);
-    }
-  }
-}
-
-export function insertTextIntoSectionTarget(sectionId, text, explicitTargetId = "") {
-  const box = document.querySelector(`.custom-section-box[data-section-id="${sectionId}"]`);
-  const targetId = explicitTargetId || box?.dataset?.defaultTarget || "field-hdm";
-  const el = $(targetId);
-  if (!el) {
-    showToast("Champ cible introuvable");
-    return;
-  }
-
-  const current = (el.value || "").trim();
-  if (!current) {
-    el.value = text;
-  } else if (!current.includes(text)) {
-    el.value = `${current}, ${text}`;
-  }
-  el.dispatchEvent(new Event("input", { bubbles: true }));
-  el.dispatchEvent(new Event("change", { bubbles: true }));
-  el.focus();
-}
-
-export function resetSectionButtonForm(el) {
-  const box = getBoxFromElement(el);
-  if (!box) return;
-  const editId = box.querySelector(".sec-btn-edit-id");
-  const label = box.querySelector(".sec-btn-label");
-  const text = box.querySelector(".sec-btn-text");
-  if (editId) editId.value = "";
-  if (label) label.value = "";
-  if (text) text.value = "";
-}
-
-export async function saveSectionCustomButton(el) {
-  const box = getBoxFromElement(el);
-  if (!box) return;
-  const sectionId = box.dataset.sectionId;
-  const defaultTarget = box.dataset.defaultTarget || "";
-  const editId = (box.querySelector(".sec-btn-edit-id")?.value || "").trim();
-  const label = (box.querySelector(".sec-btn-label")?.value || "").trim();
-  const text = (box.querySelector(".sec-btn-text")?.value || "").trim();
-
-  if (!label || !text) {
-    showToast("Renseignez le libellé et le texte du bouton");
-    return;
-  }
-
-  const sec = ensureSectionData(sectionId);
-  if (editId) {
-    sec.buttons = sec.buttons.map((b) => (b.id === editId ? { ...b, label, text } : b));
-  } else {
-    sec.buttons.push({
-      id: `btn-${sectionId}-${Date.now()}`,
-      label,
-      text,
-      targetId: defaultTarget
-    });
-  }
-
-  await persistAllSectionsCustomization();
-  resetSectionButtonForm(box);
-  renderSingleCustomSection(box);
-  showToast("Bouton enregistré");
-}
-
-export function editSectionCustomButton(sectionId, btnId) {
-  const box = document.querySelector(`.custom-section-box[data-section-id="${sectionId}"]`);
-  const sec = ensureSectionData(sectionId);
-  const btn = sec.buttons.find((b) => b.id === btnId);
-  if (!box || !btn) return;
-
-  const editIdEl = box.querySelector(".sec-btn-edit-id");
-  const labelEl = box.querySelector(".sec-btn-label");
-  const textEl = box.querySelector(".sec-btn-text");
-  if (editIdEl) editIdEl.value = btn.id;
-  if (labelEl) labelEl.value = btn.label;
-  if (textEl) textEl.value = btn.text;
-
-  const details = box.querySelector("details");
-  if (details) details.open = true;
-}
-
-export async function deleteSectionCustomButton(sectionId, btnId) {
-  const sec = ensureSectionData(sectionId);
-  sec.buttons = sec.buttons.filter((b) => b.id !== btnId);
-  await persistAllSectionsCustomization();
-  renderAllCustomSections();
-  showToast("Bouton supprimé");
-}
-
-export async function addSectionCustomField(el) {
-  const box = getBoxFromElement(el);
-  if (!box) return;
-  const sectionId = box.dataset.sectionId;
-  const label = (box.querySelector(".sec-field-label")?.value || "").trim();
-  const placeholder = (box.querySelector(".sec-field-placeholder")?.value || "").trim();
-
-  if (!label) {
-    showToast("Indiquez un nom de champ");
-    return;
-  }
-
-  const sec = ensureSectionData(sectionId);
-  sec.extraFields.push({
-    id: `fld-${sectionId}-${Date.now()}`,
-    label,
-    placeholder,
-    value: ""
-  });
-
-  const labelInput = box.querySelector(".sec-field-label");
-  const phInput = box.querySelector(".sec-field-placeholder");
-  if (labelInput) labelInput.value = "";
-  if (phInput) phInput.value = "";
-
-  await persistAllSectionsCustomization();
-  renderSingleCustomSection(box);
-  showToast(`Champ "${label}" ajouté`);
-}
-
-export async function updateSectionCustomFieldValue(sectionId, fieldId, value) {
-  const sec = ensureSectionData(sectionId);
-  const field = sec.extraFields.find((f) => f.id === fieldId);
-  if (!field) return;
-  field.value = value;
-  await persistAllSectionsCustomization();
-}
-
-export async function deleteSectionCustomField(sectionId, fieldId) {
-  const sec = ensureSectionData(sectionId);
-  sec.extraFields = sec.extraFields.filter((f) => f.id !== fieldId);
-  await persistAllSectionsCustomization();
-  renderAllCustomSections();
-  showToast("Champ supprimé");
-}
-
-export async function resetSectionCustomization(el) {
-  const box = getBoxFromElement(el);
-  if (!box) return;
-  const sectionId = box.dataset.sectionId;
-  state.sectionsCustom = state.sectionsCustom || {};
-  state.sectionsCustom[sectionId] = { buttons: [], extraFields: [] };
-  await persistAllSectionsCustomization();
-  renderSingleCustomSection(box);
-  showToast("Personnalisation de la section réinitialisée");
 }
 
 export function collectAllSectionsExtraFieldsText() {
@@ -880,73 +713,20 @@ export function collectAllSectionsExtraFieldsText() {
   return lines.join("\n");
 }
 
-function renderSingleCustomSection(box) {
-  const sectionId = box.dataset.sectionId;
-  const sec = ensureSectionData(sectionId);
-
-  const buttonsBar = box.querySelector(".section-custom-buttons");
-  const fieldsBox = box.querySelector(".section-custom-fields");
-  const manager = box.querySelector(".sec-btn-manager");
-
-  if (buttonsBar) {
-    buttonsBar.innerHTML = (sec.buttons || [])
-      .map(
-        (b) => `
-        <button type="button" onclick="insertTextIntoSectionTarget('${escapeJsArg(sectionId)}', '${escapeJsArg(b.text)}', '${escapeJsArg(b.targetId || "")}')"
-          class="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer hover:bg-sky-100 transition">
-          ${escapeHtml(b.label)}
-        </button>
-      `
-      )
-      .join("");
-  }
-
-  if (manager) {
-    manager.innerHTML = (sec.buttons || [])
-      .map(
-        (b) => `
-        <div class="flex items-center justify-between bg-white px-2.5 py-1 rounded-lg border text-[11px]">
-          <span class="truncate"><b>${escapeHtml(b.label)}</b> → ${escapeHtml(b.text)}</span>
-          <div class="flex gap-1 shrink-0">
-            <button type="button" onclick="editSectionCustomButton('${escapeJsArg(sectionId)}', '${escapeJsArg(b.id)}')" class="px-2 py-0.5 bg-amber-100 text-amber-900 rounded font-bold">Modifier</button>
-            <button type="button" onclick="deleteSectionCustomButton('${escapeJsArg(sectionId)}', '${escapeJsArg(b.id)}')" class="px-2 py-0.5 bg-rose-100 text-rose-800 rounded font-bold">Suppr.</button>
-          </div>
-        </div>
-      `
-      )
-      .join("");
-  }
-
-  if (fieldsBox) {
-    fieldsBox.innerHTML = (sec.extraFields || [])
-      .map(
-        (f) => `
-        <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-700">${escapeHtml(f.label)}</label>
-            <button type="button" onclick="deleteSectionCustomField('${escapeJsArg(sectionId)}', '${escapeJsArg(f.id)}')" class="text-[11px] text-rose-600 font-bold hover:underline">
-              Supprimer champ
-            </button>
-          </div>
-          <textarea rows="2" placeholder="${escapeHtml(f.placeholder || "")}"
-            oninput="updateSectionCustomFieldValue('${escapeJsArg(sectionId)}', '${escapeJsArg(f.id)}', this.value)"
-            class="w-full p-2 border rounded-lg text-xs">${escapeHtml(f.value || "")}</textarea>
-        </div>
-      `
-      )
-      .join("");
-  }
+// ============================================================================
+// 7. SYNCHRONISATION FIRESTORE PATIENTS & PARTAGE GROUPES
+// ============================================================================
+function refreshGroupSelects() {
+  const groupSelect = $("field-shared-group");
+  if (!groupSelect) return;
+  const groups = getMessengerGroups();
+  const cur = groupSelect.value;
+  groupSelect.innerHTML =
+    `<option value="">Privé (moi uniquement)</option>` +
+    groups.map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
+  if (cur) groupSelect.value = cur;
 }
 
-export function renderAllCustomSections() {
-  document.querySelectorAll(".custom-section-box").forEach((box) => {
-    renderSingleCustomSection(box);
-  });
-}
-
-// ============================================================================
-// 7. SYNCHRONISATION FIRESTORE PATIENTS
-// ============================================================================
 function subscribeToUserPatients(uid) {
   if (!db) return;
   if (typeof state.unsubscribePatients === "function") state.unsubscribePatients();
@@ -1441,6 +1221,7 @@ export function openPatientEditor(patientId, tab = "obs") {
   const p = state.patients.find((item) => item.id === patientId);
   if (!p) return;
   state.currentPatientId = p.id;
+  refreshGroupSelects();
   fillFormFromPatient(p);
   switchView("form");
   switchFormTab(tab);
@@ -1777,10 +1558,7 @@ export function validateAllBioSectionsToGlobal() {
     ["Grossesse et naissance", "bio-grossesse-naissance"],
     ["Développement psychomoteur", "bio-dev-psychomoteur"],
     ["Vie scolaire", "bio-vie-scolaire"],
-    ["Puberté et vie affective/sexuelle", "bio-puberte-affectif"],
-    ["Vie professionnelle", "bio-vie-professionnelle"],
-    ["Personnalité", "bio-personnalite"],
-    ["Entourage socio-économique", "bio-personnalite-entourage"]
+    ["Personnalité & entourage", "bio-personnalite"]
   ];
   const dst = $("field-biographie");
   if (!dst) return;
@@ -2012,7 +1790,7 @@ export async function generateObservationWithAI() {
     let resultText = "";
     if (provider === "google") {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2024,10 +1802,10 @@ export async function generateObservationWithAI() {
     } else {
       const endpoint =
         provider === "groq"
-          ? "https://api.groq.com/openai/v1/chat/completions"
+          ? "[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)"
           : provider === "mistral"
-          ? "https://api.mistral.ai/v1/chat/completions"
-          : "https://openrouter.ai/api/v1/chat/completions";
+          ? "[https://api.mistral.ai/v1/chat/completions](https://api.mistral.ai/v1/chat/completions)"
+          : "[https://openrouter.ai/api/v1/chat/completions](https://openrouter.ai/api/v1/chat/completions)";
       const res = await fetch(endpoint, {
         method: "POST",
         headers: {
@@ -2119,163 +1897,96 @@ export function generateEvolutionText() {
   ]
     .filter(Boolean)
     .join(" ; ");
-
   const phy = [...getCheckedValues(".evo-phy-chip"), $("evo-phy-free")?.value.trim()].filter(Boolean).join(" ; ");
   const cat = ($("evo-cat-text")?.value || "").trim();
 
   const text = [
-    `${jour}${resume ? " — " + resume : ""}`,
+    `${jour} (${new Date().toLocaleDateString("fr-FR")}) :`,
+    resume ? `Résumé : ${resume}` : "",
     psy ? `Examen psychiatrique : ${psy}.` : "",
-    phy ? `Examen physique & neurologique : ${phy}.` : "",
-    cat ? `CAT / Traitement : ${cat}` : ""
+    phy ? `Examen physique : ${phy}.` : "",
+    cat ? `Conduite à tenir : ${cat}` : ""
   ]
     .filter(Boolean)
     .join("\n");
 
   if ($("evo-presentation-text")) $("evo-presentation-text").value = text;
-  showToast("Évolution générée");
+  return text;
 }
 
-export function generateEvolutionWithAI() {
+export async function generateEvolutionWithAI() {
   generateEvolutionText();
-  showToast("Évolution préparée");
+  showToast("Synthèse d'évolution actualisée");
 }
 
 export async function addEvolutionEntry() {
-  const p = state.patients.find((item) => item.id === state.currentPatientId);
-  if (!p) {
-    showToast("Aucun patient sélectionné");
+  const patient = state.patients.find((p) => p.id === state.currentPatientId);
+  if (!patient) {
+    showToast("Enregistrez d'abord le dossier patient");
     return;
   }
 
-  if (!$("evo-presentation-text")?.value.trim()) {
-    generateEvolutionText();
-  }
-
+  const presentation = ($("evo-presentation-text")?.value || "").trim() || generateEvolutionText();
   const entry = {
     id: "evo-" + Date.now(),
-    date: new Date().toLocaleDateString("fr-FR"),
     dateKey: getTodayDateKey(0),
-    jour: ($("evo-jour-tag")?.value || "").trim() || `J${(p.evolutions?.length || 0) + 1}`,
+    date: new Date().toLocaleDateString("fr-FR"),
+    jour: ($("evo-jour-tag")?.value || "").trim() || `J${(patient.evolutions || []).length + 1}`,
     resume: ($("evo-resume-text")?.value || "").trim(),
-    presentation: ($("evo-presentation-text")?.value || "").trim(),
+    presentation,
     cat: ($("evo-cat-text")?.value || "").trim()
   };
 
-  p.evolutions = p.evolutions || [];
-  p.evolutions.push(entry);
+  patient.evolutions = patient.evolutions || [];
+  patient.evolutions.push(entry);
 
-  const todayKey = getTodayDateKey(0);
   state.rooms.forEach((r) => {
     (r.beds || []).forEach((b) => {
       if (
-        (p.salle || "").trim().toLowerCase() === r.name.trim().toLowerCase() &&
-        (p.lit || "").trim().toLowerCase() === b.name.trim().toLowerCase()
+        (r.name || "").trim().toLowerCase() === (patient.salle || "").trim().toLowerCase() &&
+        (b.name || "").trim().toLowerCase() === (patient.lit || "").trim().toLowerCase()
       ) {
-        b.validatedDate = todayKey;
+        b.validatedDate = entry.dateKey;
       }
     });
   });
 
+  if ($("evo-count")) $("evo-count").textContent = String(patient.evolutions.length);
   saveLocalState();
-  await syncPatientToCloud(p);
-  renderAll();
+  await syncPatientToCloud(patient);
   renderEvolutionsList();
-  showToast("Évolution enregistrée");
-}
-
-export function renderEvolutionsList() {
-  const list = $("evo-history-list");
-  const p = state.patients.find((item) => item.id === state.currentPatientId);
-  if ($("evo-count")) $("evo-count").textContent = String((p?.evolutions || []).length);
-  if (!list) return;
-
-  const evos = [...(p?.evolutions || [])].reverse();
-  if (!evos.length) {
-    list.innerHTML = `<div class="bg-white p-4 rounded-2xl border border-slate-200 text-xs text-slate-400 text-center">Aucune évolution enregistrée.</div>`;
-    return;
-  }
-
-  list.innerHTML = evos
-    .map(
-      (ev) => `
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-1.5">
-        <div class="flex items-center justify-between font-bold text-slate-800 border-b pb-1">
-          <span>${escapeHtml(ev.jour)} • ${escapeHtml(ev.date)}</span>
-          <span class="text-medical-700">${escapeHtml(ev.resume || "")}</span>
-        </div>
-        <div class="whitespace-pre-line font-mono text-[11px] text-slate-700">${escapeHtml(ev.presentation || "")}</div>
-        ${ev.cat ? `<div class="text-emerald-800 font-semibold pt-1">CAT : ${escapeHtml(ev.cat)}</div>` : ""}
-      </div>
-    `
-    )
-    .join("");
+  renderRoomsView();
+  showToast("Évolution journalière enregistrée");
 }
 
 export function copyEvolutionForAI() {
-  const txt = ($("evo-presentation-text")?.value || "").trim();
+  const txt = ($("evo-presentation-text")?.value || "").trim() || generateEvolutionText();
   navigator.clipboard?.writeText(txt);
   showToast("Évolution copiée pour l'IA");
 }
 
-export function refreshPresentationTab() {
-  const p = state.patients.find((item) => item.id === state.currentPatientId);
-  if (!p) return;
+function renderEvolutionsList() {
+  const container = $("evo-history-list");
+  const patient = state.patients.find((p) => p.id === state.currentPatientId);
+  if (!container || !patient) return;
 
-  const fullName = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
-  if ($("pres-patient-title")) $("pres-patient-title").textContent = fullName;
-  if ($("pres-patient-meta")) $("pres-patient-meta").textContent = `${p.age || ""} ${p.sexe ? "• " + p.sexe : ""} ${p.motif ? "• " + p.motif : ""}`;
-
-  const datesBar = $("evo-dates-bar");
-  const cardsStream = $("evo-cards-stream");
-  const totalDays = 7 + state.evolutionDaysOffset;
-
-  const dateKeys = [];
-  for (let i = 0; i < totalDays; i++) {
-    dateKeys.push(getTodayDateKey(-i));
-  }
-  if (!state.selectedEvoDateKey) state.selectedEvoDateKey = dateKeys[0];
-
-  if (datesBar) {
-    datesBar.innerHTML = dateKeys
-      .map((dk) => {
-        const active = dk === state.selectedEvoDateKey;
-        return `<button type="button" onclick="selectPresentationDate('${dk}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${
-          active ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-        }">${escapeHtml(formatDateFr(dk))}</button>`;
-      })
-      .join("");
-  }
-
-  const evos = p.evolutions || [];
-  if (cardsStream) {
-    cardsStream.innerHTML = evos.length
-      ? [...evos]
-          .reverse()
-          .map(
-            (ev) => `
-          <div class="min-w-[240px] max-w-[280px] p-3 rounded-xl border border-slate-200 bg-slate-50 shrink-0 text-xs space-y-1">
-            <div class="font-bold text-slate-800">${escapeHtml(ev.jour)} — ${escapeHtml(ev.date)}</div>
-            <div class="text-slate-600 line-clamp-3 whitespace-pre-line">${escapeHtml(ev.presentation || "")}</div>
+  const evos = [...(patient.evolutions || [])].reverse();
+  container.innerHTML = evos.length
+    ? evos
+        .map(
+          (ev) => `
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm text-xs space-y-1">
+          <div class="flex items-center justify-between font-bold text-slate-800">
+            <span>${escapeHtml(ev.jour || "Évolution")} — ${escapeHtml(ev.date || "")}</span>
+            <span class="text-medical-700">${escapeHtml(ev.resume || "")}</span>
           </div>
-        `
-          )
-          .join("")
-      : `<div class="text-xs text-slate-400 py-2">Aucune évolution enregistrée.</div>`;
-  }
-
-  const matchingEvo = [...evos].reverse().find((e) => e.dateKey === state.selectedEvoDateKey) || evos[evos.length - 1];
-  if ($("pres-evo-output")) {
-    $("pres-evo-output").textContent = matchingEvo?.presentation || "Aucune évolution rédigée pour cette date.";
-  }
-  if ($("pres-obs-output")) {
-    $("pres-obs-output").textContent = p.observationMedicale || buildObservationFromFormOrPatient(p);
-  }
-}
-
-export function selectPresentationDate(dateKey) {
-  state.selectedEvoDateKey = dateKey;
-  refreshPresentationTab();
+          <div class="whitespace-pre-line font-mono text-[11px] text-slate-700">${escapeHtml(ev.presentation || "")}</div>
+          ${ev.cat ? `<div class="text-emerald-800 font-semibold">CAT : ${escapeHtml(ev.cat)}</div>` : ""}
+        </div>
+      `
+        )
+        .join("")
+    : `<div class="text-center text-xs text-slate-400 py-4">Aucune évolution enregistrée pour ce patient.</div>`;
 }
 
 export function extendEvolutionHistory(days = 7) {
@@ -2284,220 +1995,90 @@ export function extendEvolutionHistory(days = 7) {
 }
 
 export function jumpToTodayEvolution() {
+  state.evolutionDaysOffset = 0;
   state.selectedEvoDateKey = getTodayDateKey(0);
   refreshPresentationTab();
+}
+
+export function selectPresentationEvoDate(dateKey) {
+  state.selectedEvoDateKey = dateKey;
+  refreshPresentationTab();
+}
+
+export function refreshPresentationTab() {
+  const patient = state.patients.find((p) => p.id === state.currentPatientId);
+  if (!patient) return;
+
+  const fullName = `${patient.nom || ""} ${patient.prenom || ""}`.trim() || "Patient";
+  if ($("pres-patient-title")) $("pres-patient-title").textContent = `${fullName} (${patient.age || "?"}, ${patient.sexe || "?"})`;
+  if ($("pres-patient-meta")) $("pres-patient-meta").textContent = `${patient.motif || "Observation"} • ${[patient.salle, patient.lit].filter(Boolean).join(" ")}`;
+
+  const obsText = ($("field-obs-medicale")?.value || "").trim() || patient.observationMedicale || buildObservationFromFormOrPatient(patient);
+  if ($("pres-obs-output")) $("pres-obs-output").textContent = obsText;
+
+  const evos = patient.evolutions || [];
+  const totalDays = 7 + state.evolutionDaysOffset;
+  const dateKeys = [];
+  for (let i = totalDays - 1; i >= 0; i--) {
+    dateKeys.push(getTodayDateKey(-i));
+  }
+
+  if (!state.selectedEvoDateKey) state.selectedEvoDateKey = getTodayDateKey(0);
+
+  const datesBar = $("evo-dates-bar");
+  if (datesBar) {
+    datesBar.innerHTML = dateKeys
+      .map((dk) => {
+        const hasEvo = evos.some((e) => e.dateKey === dk);
+        const active = dk === state.selectedEvoDateKey;
+        return `
+          <button type="button" onclick="selectPresentationEvoDate('${dk}')"
+            class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0 border ${
+              active
+                ? "bg-sky-600 text-white border-sky-600"
+                : hasEvo
+                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                : "bg-slate-50 text-slate-500 border-slate-200"
+            }">
+            ${escapeHtml(formatDateFr(dk))}
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  const matchingEvos = evos.filter((e) => e.dateKey === state.selectedEvoDateKey);
+  const evoText = matchingEvos.length
+    ? matchingEvos.map((e) => e.presentation).join("\n\n")
+    : evos.length
+    ? evos[evos.length - 1].presentation
+    : "Aucune évolution enregistrée pour cette date.";
+
+  if ($("pres-evo-output")) $("pres-evo-output").textContent = evoText;
 }
 
 export function copyElementText(elementId) {
   const txt = $(elementId)?.textContent || "";
   navigator.clipboard?.writeText(txt);
-  showToast("Copié dans le presse-papiers");
+  showToast("Texte copié");
 }
 
 export function copyPresentationFull() {
-  const evo = $("pres-evo-output")?.textContent || "";
   const obs = $("pres-obs-output")?.textContent || "";
-  navigator.clipboard?.writeText(`${evo}\n\n---\n\n${obs}`);
+  const evo = $("pres-evo-output")?.textContent || "";
+  navigator.clipboard?.writeText(`${obs}\n\n--- ÉVOLUTION ---\n${evo}`);
   showToast("Présentation complète copiée");
 }
 
 // ============================================================================
-// 14. GROUPES & MESSAGERIE BRAINSTORMING
-// ============================================================================
-function refreshGroupSelects() {
-  const groupSelect = $("field-shared-group");
-  const msgSelect = $("messenger-group-select");
-
-  if (groupSelect) {
-    groupSelect.innerHTML =
-      `<option value="">Privé (moi uniquement)</option>` +
-      state.groups.map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
-  }
-
-  if (msgSelect) {
-    msgSelect.innerHTML =
-      `<option value="global">Général</option>` +
-      state.groups.map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
-  }
-}
-
-export function openGroupsModal() {
-  renderGroupsModalList();
-  $("groups-modal")?.classList.remove("hidden");
-}
-
-export function closeGroupsModal() {
-  $("groups-modal")?.classList.add("hidden");
-}
-
-export function handleCreateGroup() {
-  const name = ($("new-group-name")?.value || "").trim();
-  const membersRaw = ($("new-group-emails")?.value || "").trim();
-  if (!name) {
-    showToast("Entrez un nom de groupe");
-    return;
-  }
-  const members = membersRaw
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  state.groups.push({
-    id: "grp-" + Date.now(),
-    name,
-    members
-  });
-  saveLocalState();
-  refreshGroupSelects();
-  renderGroupsModalList();
-  if ($("new-group-name")) $("new-group-name").value = "";
-  if ($("new-group-emails")) $("new-group-emails").value = "";
-  showToast(`Groupe "${name}" créé`);
-}
-
-function renderGroupsModalList() {
-  const container = $("groups-list-container");
-  if (!container) return;
-  if (!state.groups.length) {
-    container.innerHTML = `<div class="text-slate-400">Aucun groupe créé.</div>`;
-    return;
-  }
-  container.innerHTML = state.groups
-    .map(
-      (g) => `
-      <div class="p-2 rounded-lg bg-slate-50 border flex items-center justify-between">
-        <span class="font-bold text-slate-700">${escapeHtml(g.name)}</span>
-        <span class="text-[10px] text-slate-500">${(g.members || []).length} membre(s)</span>
-      </div>
-    `
-    )
-    .join("");
-}
-
-export function toggleMessengerBubble() {
-  toggleMessengerWindow();
-}
-
-export function toggleMessengerWindow() {
-  const win = $("messenger-window");
-  if (!win) return;
-  win.classList.toggle("hidden");
-  if (!win.classList.contains("hidden")) {
-    switchMessengerGroup();
-  }
-}
-
-export function switchMessengerGroup() {
-  const channelId = $("messenger-group-select")?.value || "global";
-  subscribeToChannelMessages(channelId);
-}
-
-function subscribeToChannelMessages(channelId) {
-  const box = $("messenger-messages");
-  if (!box) return;
-
-  if (typeof state.unsubscribeMessages === "function") {
-    state.unsubscribeMessages();
-    state.unsubscribeMessages = null;
-  }
-
-  if (!firebaseReady || !db || state.isOfflineMode) {
-    const localKey = `medobs_msgs_${channelId}`;
-    const msgs = JSON.parse(localStorage.getItem(localKey) || "[]");
-    renderMessagesList(box, msgs);
-    return;
-  }
-
-  const q = query(
-    collection(db, "messages"),
-    where("channelId", "==", channelId),
-    orderBy("createdAt", "asc"),
-    limit(80)
-  );
-
-  state.unsubscribeMessages = onSnapshot(q, (snap) => {
-    const msgs = snap.docs.map((d) => ({
-      ...d.data(),
-      timeStr: d.data().createdAt?.toDate
-        ? d.data().createdAt.toDate().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
-        : ""
-    }));
-    renderMessagesList(box, msgs);
-  });
-}
-
-function renderMessagesList(box, msgs) {
-  const myUid = state.user?.uid || "local-user";
-  if (!msgs.length) {
-    box.innerHTML = `<div class="text-center text-slate-400 text-[11px] py-4">Aucun message pour le moment.</div>`;
-    return;
-  }
-  box.innerHTML = msgs
-    .map((m) => {
-      const mine = m.senderUid === myUid;
-      return `
-        <div class="flex ${mine ? "justify-end" : "justify-start"}">
-          <div class="max-w-[85%] px-3 py-2 rounded-2xl ${
-            mine ? "bg-indigo-600 text-white rounded-br-sm" : "bg-white border border-slate-200 text-slate-800 rounded-bl-sm"
-          }">
-            ${!mine ? `<div class="text-[10px] font-bold text-indigo-600 mb-0.5">${escapeHtml(m.senderName || "Collègue")}</div>` : ""}
-            <div class="whitespace-pre-line break-words">${escapeHtml(m.text || "")}</div>
-            <div class="text-[9px] opacity-75 mt-1 text-right">${escapeHtml(m.timeStr || "")}</div>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-  box.scrollTop = box.scrollHeight;
-}
-
-export async function sendMessengerMessage() {
-  const input = $("messenger-input");
-  const text = (input?.value || "").trim();
-  if (!text) return;
-
-  const channelId = $("messenger-group-select")?.value || "global";
-  const senderName = state.user?.displayName || state.user?.email || "Clinicien";
-  const senderUid = state.user?.uid || "local-user";
-
-  if (!firebaseReady || !db || state.isOfflineMode) {
-    const localKey = `medobs_msgs_${channelId}`;
-    const msgs = JSON.parse(localStorage.getItem(localKey) || "[]");
-    msgs.push({
-      text,
-      senderName,
-      senderUid,
-      timeStr: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
-    });
-    localStorage.setItem(localKey, JSON.stringify(msgs));
-    renderMessagesList($("messenger-messages"), msgs);
-    input.value = "";
-    return;
-  }
-
-  await addDoc(collection(db, "messages"), {
-    channelId,
-    text,
-    senderName,
-    senderUid,
-    createdAt: serverTimestamp()
-  });
-  input.value = "";
-}
-
-// ============================================================================
-// 15. RENDU GLOBAL & EXPOSITION SUR WINDOW
+// 14. INITIALISATION GLOBALE & EXPOSITION SUR WINDOW
 // ============================================================================
 function renderAll() {
-  renderPatientsList();
   renderRoomsView();
-  renderUserTemplatesUI();
-  renderAllCustomSections();
-  if (state.currentTab === "evo") renderEvolutionsList();
-  if (state.currentTab === "presentation") refreshPresentationTab();
+  renderPatientsList();
 }
 
-Object.assign(window, {
+const windowExports = {
   handleLogin,
   handleSignUp,
   handlePasswordReset,
@@ -2509,23 +2090,15 @@ Object.assign(window, {
   handleUpdateRecoveryEmail,
   handleSendResetForCurrentUser,
   handleChangePassword,
-  toggleThemeMode,
   saveUserTemplateFromUI,
   editUserTemplate,
-  resetTemplateEditor,
-  loadCurrentFormAsNewTemplate,
   deleteUserTemplate,
   resetAccountTemplates,
+  loadCurrentFormAsNewTemplate,
   applySelectedUserTemplate,
-  insertTextIntoSectionTarget,
-  resetSectionButtonForm,
-  saveSectionCustomButton,
-  editSectionCustomButton,
-  deleteSectionCustomButton,
-  addSectionCustomField,
-  updateSectionCustomFieldValue,
-  deleteSectionCustomField,
-  resetSectionCustomization,
+  openGroupsModal,
+  closeGroupsModal,
+  toggleThemeMode,
   switchView,
   switchFormTab,
   setRoomFilter,
@@ -2547,6 +2120,7 @@ Object.assign(window, {
   openPatientEditor,
   saveCurrentPatient,
   deletePatientById,
+  renderPatientsList,
   openRecordsManager,
   closeRecordsManager,
   startEditEvolution,
@@ -2577,35 +2151,63 @@ Object.assign(window, {
   generateEvolutionWithAI,
   addEvolutionEntry,
   copyEvolutionForAI,
-  selectPresentationDate,
   extendEvolutionHistory,
   jumpToTodayEvolution,
+  selectPresentationEvoDate,
+  refreshPresentationTab,
   copyElementText,
   copyPresentationFull,
-  openGroupsModal,
-  closeGroupsModal,
-  handleCreateGroup,
   toggleMessengerBubble,
   toggleMessengerWindow,
-  switchMessengerGroup,
-  sendMessengerMessage,
-  renderPatientsList,
-  renderRoomsView,
-  refreshPresentationTab
-});
+  sendMessengerMessage
+};
+
+Object.assign(window, windowExports);
 
 document.addEventListener("DOMContentLoaded", () => {
   loadLocalState();
 
+  initMessenger({
+    db,
+    getUser: () => state.user,
+    isOffline: () => state.isOfflineMode,
+    showToast
+  });
+
+  $("openrouter-model")?.addEventListener("change", (e) => {
+    localStorage.setItem(STORAGE_KEYS.apiModel, e.target.value);
+  });
+
   if (firebaseReady && auth) {
-    onAuthStateChanged(auth, async (fbUser) => {
-      if (fbUser) {
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        let mat = "";
+        if (db) {
+          try {
+            const snap = await getDoc(doc(db, "users", user.uid));
+            if (snap.exists()) mat = snap.data().matricule || "";
+          } catch {}
+        }
         await enterApp({
-          uid: fbUser.uid,
-          email: fbUser.email,
-          displayName: fbUser.displayName || fbUser.email
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName || mat,
+          matricule: mat
         }, false);
       }
     });
+  } else {
+    const localSess = localStorage.getItem(STORAGE_KEYS.localSession);
+    if (localSess) {
+      try {
+        const parsed = JSON.parse(localSess);
+        enterApp({
+          uid: "local-user",
+          email: parsed.email || "local@medobs.app",
+          matricule: parsed.matricule || "",
+          displayName: parsed.matricule || "Mode Local"
+        }, true);
+      } catch {}
+    }
   }
 });
