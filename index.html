@@ -1,541 +1,662 @@
 <!DOCTYPE html>
-<html lang="fr" class="h-full bg-slate-50">
+<html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>MedObs - Psychiatrie, Neurologie & Assistant IA</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MedObs — Psychiatrie, Neurologie & Suivi Clinique</title>
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- docx.js et FileSaver.js pour l'export Word native -->
-  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-
   <script>
     tailwind.config = {
+      darkMode: "class",
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             medical: {
-              50: '#f0f9ff', 100: '#e0f2fe', 500: '#0284c7', 600: '#0369a1', 700: '#075985', 800: '#0c4a6e',
+              50: "#f0f9ff",
+              100: "#e0f2fe",
+              500: "#0ea5e9",
+              600: "#0284c7",
+              700: "#0369a1",
+              800: "#075985",
+              900: "#0c4a6e"
             }
           }
         }
       }
-    }
+    };
   </script>
 
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       MEDOBS — STYLES INTÉGRÉS & MODE SOMBRE COMPLET
+    ===================================================================== */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .clinical-prose {
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.75;
+    }
+
+    .touch-btn {
+      transition: transform 0.08s ease;
+    }
+
+    .touch-btn:active {
+      transform: scale(0.97);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+
+    /* Mode sombre : surfaces, cartes, champs, modales et Messenger */
+    html.dark,
+    html.dark body {
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+
+    html.dark .bg-white {
+      background-color: #111827 !important;
+      color: #f1f5f9 !important;
+    }
+
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70 {
+      background-color: #0f172a !important;
+      color: #e2e8f0 !important;
+    }
+
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-200 {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+
+    html.dark .bg-sky-50,
+    html.dark .bg-sky-50\/60,
+    html.dark .bg-sky-50\/70 {
+      background-color: #0c273a !important;
+      color: #e0f2fe !important;
+    }
+
+    html.dark .bg-indigo-50,
+    html.dark .bg-indigo-50\/60 {
+      background-color: #171b38 !important;
+      color: #e0e7ff !important;
+    }
+
+    html.dark .bg-rose-50,
+    html.dark .bg-rose-50\/30,
+    html.dark .bg-rose-50\/50 {
+      background-color: #2c121a !important;
+      color: #ffe4e6 !important;
+    }
+
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/30 {
+      background-color: #0b2920 !important;
+      color: #d1fae5 !important;
+    }
+
+    html.dark .bg-amber-50,
+    html.dark .bg-amber-50\/70 {
+      background-color: #2b1f0b !important;
+      color: #fef3c7 !important;
+    }
+
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/80,
+    html.dark .border-sky-100,
+    html.dark .border-sky-200,
+    html.dark .border-indigo-200,
+    html.dark .border-rose-200,
+    html.dark .border-emerald-200,
+    html.dark .border-amber-200 {
+      border-color: #334155 !important;
+    }
+
+    html.dark .text-slate-900,
+    html.dark .text-slate-800,
+    html.dark .text-slate-700 {
+      color: #f1f5f9 !important;
+    }
+
+    html.dark .text-slate-600,
+    html.dark .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+
+    html.dark .text-slate-400 {
+      color: #64748b !important;
+    }
+
+    html.dark .text-sky-900,
+    html.dark .text-sky-800,
+    html.dark .text-sky-700,
+    html.dark .text-medical-700,
+    html.dark .text-medical-600 {
+      color: #38bdf8 !important;
+    }
+
+    html.dark .text-indigo-900,
+    html.dark .text-indigo-700,
+    html.dark .text-indigo-600 {
+      color: #a5b4fc !important;
+    }
+
+    html.dark .text-emerald-800 {
+      color: #6ee7b7 !important;
+    }
+
+    html.dark .text-rose-800,
+    html.dark .text-rose-700 {
+      color: #fda4af !important;
+    }
+
+    html.dark .text-amber-900 {
+      color: #fcd34d !important;
+    }
+
+    html.dark input,
+    html.dark textarea,
+    html.dark select {
+      background-color: #0b1120 !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+
+    html.dark footer {
+      background-color: #111827 !important;
+      border-color: #1e293b !important;
+    }
+
+    html.dark .hover\:bg-white:hover,
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-100:hover {
+      background-color: #1e293b !important;
+    }
+  </style>
 </head>
-<body class="h-full font-sans text-slate-800 antialiased flex flex-col justify-between select-none relative overflow-x-hidden">
 
-  <!-- AUTH SCREEN -->
-  <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-900 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm p-6 rounded-2xl shadow-xl space-y-4 text-center">
-      <div class="w-14 h-14 bg-sky-100 rounded-full flex items-center justify-center mx-auto text-medical-600 text-2xl">
-        <i class="fa-solid fa-brain"></i>
-      </div>
-      <div>
-        <h2 class="text-xl font-bold text-slate-800">MedObs Access</h2>
-        <p class="text-xs text-slate-500">Connectez-vous pour accéder à vos patients Firebase</p>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-medical-500 selection:text-white">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden items-center gap-2 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-text">Action effectuée</span>
+  </div>
+
+  <!-- =====================================================================
+       ÉCRAN DE CONNEXION / INSCRIPTION
+  ====================================================================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-medical-900 via-medical-700 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-medical-100 text-medical-700 text-2xl shadow-inner">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">MedObs</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Observations Médicales, Neuro-Psychiatrie &amp; Suivi Hospitalier</p>
       </div>
 
-      <div class="space-y-2.5 text-left">
+      <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+      <div id="auth-info" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"></div>
+
+      <div class="space-y-3">
         <div>
-          <label class="text-xs font-semibold text-slate-600">Numéro de matricule (identifiant principal)</label>
-          <input type="text" id="auth-matricule" placeholder="ex: MAT2026-042" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm font-mono uppercase focus:ring-2 focus:ring-medical-500 outline-none">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Matricule ou Identifiant</label>
+          <input type="text" id="auth-matricule" placeholder="ex: MAT2026-001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none uppercase" />
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-600">Mot de passe</label>
-          <input type="password" id="auth-password" placeholder="••••••••" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-medical-500 outline-none">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail de secours / récupération (optionnel pour matricule)</label>
+          <input type="email" id="auth-email" placeholder="secours@hopital.mg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none" />
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-600">E-mail de secours / relais de sécurité</label>
-          <input type="email" id="auth-email" placeholder="secours@email.com (récupération / secours)" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-medical-500 outline-none">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nom / Prénom (pour inscription)</label>
+          <input type="text" id="auth-display-name" placeholder="ex: Dr Rindratiana" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none" />
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-600">Nom / Identifiant clinique (optionnel)</label>
-          <input type="text" id="auth-display-name" placeholder="ex: Dr Rindratiana" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-medical-500 outline-none">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mot de passe</label>
+          <input type="password" id="auth-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none" />
         </div>
-        <label class="flex items-center gap-2 text-[11px] text-slate-600 pt-0.5 cursor-pointer">
-          <input type="checkbox" id="auth-force-device" class="rounded border-slate-300">
-          <span>Transférer la session sur cet appareil (déconnecte l'ancien appareil)</span>
-        </label>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="handlePasswordReset()" class="text-[11px] font-semibold text-medical-700 hover:text-medical-900 underline">
+            Mot de passe oublié ? (envoyer à l'e-mail de secours)
+          </button>
+        </div>
+
+        <div class="pt-2 space-y-2.5">
+          <button onclick="handleLogin()" class="w-full py-3 bg-medical-600 hover:bg-medical-700 text-white font-semibold rounded-xl text-sm shadow-lg shadow-medical-600/30 transition touch-btn">
+            Se connecter
+          </button>
+          <button onclick="handleSignUp()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-sm transition touch-btn">
+            Créer un compte
+          </button>
+        </div>
       </div>
 
-      <p id="auth-error" class="text-xs text-rose-600 font-semibold hidden"></p>
-      <p id="auth-info" class="text-xs text-emerald-700 font-semibold hidden"></p>
-
-      <div class="flex gap-2 pt-2">
-        <button onclick="handleLogin()" class="flex-1 py-2.5 bg-medical-600 text-white font-bold rounded-xl text-sm shadow hover:bg-medical-700 touch-btn">
-          Se connecter
-        </button>
-        <button onclick="handleSignUp()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl text-sm hover:bg-slate-200 touch-btn">
-          Créer un compte
-        </button>
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-slate-400">ou</span>
+        <div class="flex-grow border-t border-slate-200"></div>
       </div>
 
-      <div class="flex items-center justify-between pt-1 text-xs">
-        <button type="button" onclick="handlePasswordReset()" class="font-semibold text-medical-600 hover:text-medical-800 underline">
-          Mot de passe oublié ?
-        </button>
-        <button type="button" onclick="bypassAuth()" class="font-semibold text-slate-400 hover:text-slate-600 underline">
-          Mode local / hors-ligne
-        </button>
-      </div>
+      <button onclick="bypassAuth()" class="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition touch-btn">
+        <i class="fa-solid fa-wifi-slash"></i>
+        <span>Accès hors-ligne / Sans compte (Mode Local)</span>
+      </button>
     </div>
   </div>
 
-  <!-- APPLICATION CONTAINER -->
-  <div id="app-container" class="flex-1 flex flex-col justify-between min-h-screen hidden">
+  <!-- =====================================================================
+       APPLICATION PRINCIPALE
+  ====================================================================== -->
+  <div id="app-container" class="hidden min-h-screen flex flex-col pb-20">
 
-    <!-- Application Header -->
+    <!-- Top Header -->
     <header class="bg-medical-700 text-white sticky top-0 z-30 shadow-md">
-      <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center space-x-2 min-w-0">
-          <i class="fa-solid fa-brain text-xl sm:text-2xl text-sky-300 shrink-0"></i>
+      <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i class="fa-solid fa-hospital-user text-xl text-sky-200 shrink-0"></i>
           <div class="truncate">
-            <h1 class="font-bold text-sm sm:text-lg leading-tight truncate">MedObs - Psychiatrie & Neuro</h1>
-            <span class="text-[11px] text-sky-200 hidden sm:inline">Saisie Modulaire & Assistant IA</span>
+            <span class="font-bold text-sm sm:text-base tracking-tight">MedObs</span>
+            <span id="sync-status" class="ml-2 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-100 font-medium">Actif</span>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="switchView('rooms')" class="px-2 py-1.5 bg-sky-900 hover:bg-sky-800 text-white rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 transition touch-btn">
-            <i class="fa-solid fa-bed-pulse text-sky-300"></i>
-            <span class="hidden md:inline">Salles & Lits</span>
-          </button>
-          <button onclick="openGroupsModal()" class="px-2 py-1.5 bg-teal-700 hover:bg-teal-600 text-white rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 transition touch-btn" title="Groupes">
-            <i class="fa-solid fa-people-group"></i>
-            <span class="hidden md:inline">Groupes</span>
-          </button>
-          <button onclick="toggleMessengerBubble()" class="px-2 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 transition touch-btn" title="Brainstorming">
-            <i class="fa-solid fa-comments"></i>
-            <span class="hidden md:inline">Brainstorming</span>
-          </button>
-          <button onclick="switchView('list')" class="px-2 py-1.5 bg-medical-800 hover:bg-medical-600 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition touch-btn">
-            <i class="fa-solid fa-folder-open text-sky-300"></i>
-            <span class="hidden sm:inline">Dossiers</span>
-            <span>(<span id="patient-count">0</span>)</span>
-          </button>
-          <button type="button" onclick="toggleThemeMode()" id="header-theme-btn" class="px-2 py-1.5 bg-sky-800/80 hover:bg-sky-700 text-white rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition touch-btn" title="Basculer entre mode clair Bento et mode sombre Obsidian">
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
+          <button type="button" onclick="toggleThemeMode()" id="header-theme-btn" class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition touch-btn" title="Basculer thème clair / sombre">
             <i id="header-theme-icon" class="fa-solid fa-moon text-sky-200"></i>
-            <span id="header-theme-label" class="hidden xl:inline">Sombre</span>
+            <span id="header-theme-label" class="hidden sm:inline">Sombre</span>
           </button>
-          <button onclick="openAccountModal()" id="header-account-btn" class="px-2 py-1.5 bg-sky-800/80 hover:bg-sky-700 text-white rounded-lg text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition touch-btn" title="Gestion du compte">
-            <i class="fa-solid fa-user-doctor text-sky-200"></i>
-            <span id="header-account-label" class="max-w-[90px] sm:max-w-[140px] truncate">Compte</span>
+
+          <button type="button" onclick="openGroupsModal()" class="text-xs bg-teal-500/25 hover:bg-teal-500/35 border border-teal-300/30 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition touch-btn relative" title="Groupes & Messagerie">
+            <i class="fa-solid fa-users text-teal-100"></i>
+            <span class="hidden sm:inline">Groupes</span>
+            <span id="header-messenger-badge" class="hidden bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
           </button>
-          <button onclick="handleLogout()" class="p-1.5 text-sky-200 hover:text-white transition" title="Se déconnecter">
-            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+
+          <button type="button" onclick="openAccountModal()" class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition touch-btn" title="Gérer le compte, mot de passe et e-mail de secours">
+            <i class="fa-solid fa-user-gear text-sky-200"></i>
+            <span id="header-account-label" class="hidden md:inline max-w-[130px] truncate">Compte</span>
           </button>
+
+          <button onclick="handleLogout()" class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition touch-btn" title="Déconnexion">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden sm:inline">Quitter</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre configuration IA -->
+      <div class="bg-medical-800/90 border-t border-white/10 px-3 sm:px-4 py-1.5">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-1.5 flex-1 min-w-[200px]">
+            <i class="fa-solid fa-key text-amber-300"></i>
+            <input type="password" id="openrouter-api-key" placeholder="Clé API Gemini / OpenRouter / Groq / Mistral..." class="w-full bg-white/10 text-white placeholder-sky-200/70 px-2.5 py-1 rounded-lg border border-white/15 focus:outline-none focus:bg-white/20 text-xs" />
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-sky-200 hidden sm:inline">Modèle :</span>
+            <select id="openrouter-model" class="bg-medical-900 text-white border border-white/20 rounded-lg px-2 py-1 text-xs outline-none">
+              <option value="google|gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (Google AI Studio)</option>
+              <option value="google|gemini-2.5-flash">Gemini 2.5 Flash (Google AI Studio)</option>
+              <option value="google|gemini-2.5-pro">Gemini 2.5 Pro (Google AI Studio)</option>
+              <option value="openrouter|openai/gpt-4o-mini">OpenRouter · GPT-4o Mini</option>
+              <option value="openrouter|deepseek/deepseek-chat">OpenRouter · DeepSeek Chat</option>
+              <option value="openrouter|meta-llama/llama-3.3-70b-instruct:free">OpenRouter · Llama 3.3 70B (Gratuit)</option>
+              <option value="groq|llama-3.3-70b-versatile">Groq · Llama 3.3 70B</option>
+              <option value="mistral|mistral-small-latest">Mistral · Small Latest</option>
+            </select>
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-4 pb-24 overflow-y-auto">
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-4 space-y-4">
 
-      <!-- Toast Notification Box -->
-      <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg items-center gap-2 transition-all">
-        <i class="fa-solid fa-circle-check text-emerald-400"></i>
-        <span id="toast-text">Notification</span>
-      </div>
-
-      <!-- CONFIGURATION API KEY MULTI-FOURNISSEURS -->
-      <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 mb-3 flex flex-col md:flex-row items-stretch md:items-center gap-2 text-xs">
-        <div class="flex items-center gap-1.5 shrink-0">
-          <i class="fa-solid fa-key text-medical-600"></i>
-          <span class="font-semibold text-slate-700">Clé API :</span>
-        </div>
-        <input type="password" id="openrouter-api-key" placeholder="Collez votre clé AIzaSy... ou sk-or-v1-..." class="flex-1 min-w-0 p-2 border border-slate-200 rounded-lg font-mono text-xs outline-none focus:ring-2 focus:ring-medical-500">
-
-        <div class="flex items-center gap-1.5 md:w-64 shrink-0">
-          <i class="fa-solid fa-robot text-indigo-600 shrink-0"></i>
-          <select id="openrouter-model" class="w-full min-w-0 p-2 border border-slate-200 rounded-lg text-xs font-semibold bg-slate-50 outline-none">
-            <optgroup label="Google AI Studio (Gratuit - AIzaSy...)">
-              <option value="google|gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (Gratuit)</option>
-              <option value="google|gemini-3.8-flash">Gemini 3.8 Flash (Gratuit)</option>
-              <option value="google|gemini-3.6-flash">Gemini 3.6 Flash (Gratuit)</option>
-              <option value="google|gemma-4">Gemma 4 (Gratuit)</option>
-            </optgroup>
-            <optgroup label="OpenRouter (Gratuit - sk-or-v1-...)">
-              <option value="openrouter|openrouter/free">OpenRouter Auto (Gratuit)</option>
-              <option value="openrouter|meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Gratuit)</option>
-              <option value="openrouter|deepseek/deepseek-r1:free">DeepSeek R1 (Gratuit)</option>
-            </optgroup>
-            <optgroup label="Groq (Gratuit - gsk_...)">
-              <option value="groq|llama-3.3-70b-versatile">Groq Llama 3.3 70B (Gratuit)</option>
-            </optgroup>
-            <optgroup label="Mistral AI (Gratuit)">
-              <option value="mistral|mistral-small-latest">Mistral Small (Gratuit)</option>
-            </optgroup>
-          </select>
-        </div>
-      </div>
-
-      <!-- VIEW 0: SALLES & LITS -->
-      <section id="view-rooms" class="space-y-3">
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
-              <i class="fa-solid fa-bed-pulse text-medical-600"></i> Salles & Lits — Suivi Quotidien
-            </h2>
-            <p class="text-xs text-slate-500" id="rooms-today-label"></p>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
-              <span id="rooms-stats-badge" class="text-xs font-extrabold text-slate-800 tabular-nums">0 / 0 validés</span>
-              <div class="w-16 h-2 bg-slate-300/80 rounded-full overflow-hidden">
-                <div id="rooms-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+      <!-- =================================================================
+           VUE 0 : SALLES & LITS (TOURNÉE JOURNALIÈRE)
+      ================================================================== -->
+      <section id="view-rooms" class="space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-bed-pulse text-medical-600"></i>
+                <span>Salles &amp; Lits — Suivi Quotidien</span>
+              </h2>
+              <p id="rooms-today-label" class="text-xs text-slate-500">Tournée du jour</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="rooms-stats-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">0 / 0 validés</span>
+              <div class="flex rounded-xl bg-slate-100 p-0.5 text-[11px] font-semibold">
+                <button type="button" onclick="setRoomFilter('all')" id="rflt-all" class="px-2.5 py-1 rounded-lg bg-white text-slate-800 shadow-sm">Tous</button>
+                <button type="button" onclick="setRoomFilter('pending')" id="rflt-pending" class="px-2.5 py-1 rounded-lg text-slate-600">À faire</button>
+                <button type="button" onclick="setRoomFilter('done')" id="rflt-done" class="px-2.5 py-1 rounded-lg text-slate-600">Validés</button>
               </div>
             </div>
-            <button onclick="startNewPatient()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow touch-btn">
-              <i class="fa-solid fa-user-plus"></i> Nouveau Patient
-            </button>
           </div>
-        </div>
 
-        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs items-end">
-          <div class="lg:col-span-4 space-y-1 min-w-0">
-            <label class="font-bold text-slate-700 flex items-center gap-1">
-              <i class="fa-solid fa-door-closed text-medical-600"></i> Créer / Ajouter une Salle
-            </label>
-            <div class="flex gap-1.5 min-w-0">
-              <input type="text" id="new-room-name-input" placeholder="ex: Salle A, Unité Femmes..." class="flex-1 min-w-0 px-2.5 py-2 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-medical-500">
-              <button type="button" onclick="createRoomFromUI()" class="px-3 py-2 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold shadow touch-btn shrink-0">
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="rooms-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1 text-xs">
+            <div class="flex gap-1.5">
+              <input type="text" id="new-room-name-input" placeholder="Nouvelle salle (ex: Salle B)..." class="flex-1 px-3 py-2 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-medical-500" />
+              <button type="button" onclick="createRoomFromUI()" class="px-3 py-2 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold shrink-0 touch-btn">
                 <i class="fa-solid fa-plus"></i> Salle
               </button>
             </div>
-          </div>
 
-          <div class="lg:col-span-5 space-y-1 min-w-0">
-            <label class="font-bold text-slate-700 flex items-center gap-1">
-              <i class="fa-solid fa-bed text-indigo-600"></i> Ajouter un Lit dans une Salle
-            </label>
-            <div class="flex flex-wrap sm:flex-nowrap gap-1.5 min-w-0">
-              <select id="bed-target-room-select" class="w-full sm:w-28 shrink-0 px-2 py-2 border border-slate-200 rounded-xl bg-slate-50 font-semibold outline-none focus:ring-2 focus:ring-medical-500">
-              </select>
-              <input type="text" id="new-bed-name-input" placeholder="ex: Lit 1, Lit 2..." class="flex-1 min-w-[90px] px-2.5 py-2 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-medical-500">
-              <button type="button" onclick="addBedToRoomFromUI()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow touch-btn shrink-0">
-                <i class="fa-solid fa-plus"></i> Lit
+            <div class="flex gap-1.5">
+              <select id="bed-target-room-select" class="px-2.5 py-2 border rounded-xl bg-slate-50 font-semibold outline-none"></select>
+              <input type="text" id="new-bed-name-input" placeholder="Nom lit (ex: Lit 3)..." class="flex-1 px-2.5 py-2 border rounded-xl bg-slate-50 focus:bg-white outline-none" />
+              <button type="button" onclick="addBedToRoomFromUI()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shrink-0 touch-btn">
+                <i class="fa-solid fa-bed"></i> + Lit
               </button>
             </div>
-          </div>
 
-          <div class="lg:col-span-3 space-y-1 min-w-0">
-            <label class="font-bold text-slate-700 flex items-center gap-1">
-              <i class="fa-solid fa-layer-group text-emerald-600"></i> Génération rapide
-            </label>
-            <button type="button" onclick="addQuickNumberedBeds()" class="w-full py-2 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl font-bold touch-btn">
-              + Ajouter Lits 1 à 5
-            </button>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="addQuickNumberedBeds()" class="flex-1 px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl font-bold touch-btn">
+                <i class="fa-solid fa-layer-group mr-1"></i> + Lits 1..5 rapides
+              </button>
+              <input type="text" id="room-search-input" oninput="renderRoomsView()" placeholder="Filtrer lit/patient..." class="w-36 px-2.5 py-2 border rounded-xl bg-slate-50 outline-none" />
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-4 space-y-3 min-w-0">
-            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-              <div class="flex gap-1 text-xs font-bold">
-                <button onclick="setRoomFilter('all')" id="rflt-all" class="flex-1 py-1.5 rounded-lg bg-slate-900 text-white ring-2 ring-medical-600">Tous</button>
-                <button onclick="setRoomFilter('pending')" id="rflt-pending" class="flex-1 py-1.5 rounded-lg bg-amber-100 text-amber-800">À faire</button>
-                <button onclick="setRoomFilter('done')" id="rflt-done" class="flex-1 py-1.5 rounded-lg bg-emerald-100 text-emerald-800">Validés</button>
-              </div>
-              <input type="text" id="room-search-input" oninput="renderRoomsView()" placeholder="Filtrer salle, lit, nom, motif..." class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-medical-500">
-            </div>
-            <div id="rooms-list-container" class="space-y-3 max-h-[70vh] overflow-y-auto pr-1"></div>
-          </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div id="rooms-list-container" class="lg:col-span-5 space-y-3"></div>
 
-          <div class="lg:col-span-8 space-y-4 min-w-0">
-            <div id="room-empty-state" class="bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500">
-              Cliquez sur un <strong>lit</strong> à gauche pour ouvrir sa fiche de rédaction ou consulter l'observation complète.
+          <div class="lg:col-span-7 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 min-h-[340px]">
+            <div id="room-empty-state" class="text-center py-12 text-slate-400 text-xs space-y-2">
+              <i class="fa-solid fa-bed text-3xl text-slate-300"></i>
+              <p>Sélectionnez un lit à gauche pour afficher ou rédiger l'évolution du patient.</p>
             </div>
 
-            <div id="room-free-bed-panel" class="hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div id="room-free-bed-panel" class="hidden space-y-3 text-xs">
+              <div class="flex items-center justify-between border-b pb-2">
                 <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 id="free-bed-title" class="font-bold text-base text-slate-800">Salle — Lit</h3>
-                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Lit disponible — Fiche de rédaction</span>
-                  </div>
-                  <p class="text-xs text-slate-500 mt-0.5">Remplissez cette fiche directement pour affecter un patient à ce lit.</p>
+                  <span id="free-bed-title" class="font-bold text-sm text-slate-800">Lit</span>
+                  <span class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">Lit libre — Rédaction directe</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <button type="button" onclick="openFullFormForSelectedBed()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow touch-btn">
-                    <i class="fa-solid fa-up-right-from-square"></i> Ouvrir Observation Complète
-                  </button>
-                  <button type="button" onclick="openFreeBedPresentation()" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow touch-btn">
-                    <i class="fa-solid fa-file-lines"></i> Voir la Présentation
-                  </button>
-                </div>
+                <button type="button" onclick="openFullFormForSelectedBed()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold touch-btn">
+                  <i class="fa-solid fa-up-right-from-square mr-1"></i> Fiche complète
+                </button>
               </div>
 
-              <div class="space-y-3 text-xs">
-                <div>
-                  <label class="font-bold text-slate-700 block mb-1">Affecter un patient existant à ce lit (optionnel)</label>
-                  <select id="free-bed-existing-patient" onchange="prefillExistingPatientForBed()" class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 font-semibold outline-none focus:ring-2 focus:ring-medical-500">
-                    <option value="">-- Nouveau dossier patient sur ce lit --</option>
-                  </select>
-                </div>
+              <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1">
+                <label class="font-bold text-sky-900 block">Associer un patient existant à ce lit (optionnel) :</label>
+                <select id="free-bed-existing-patient" onchange="prefillExistingPatientForBed()" class="w-full p-2 border rounded-lg bg-white font-semibold">
+                  <option value="">-- Nouveau dossier patient sur ce lit --</option>
+                </select>
+              </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div>
-                    <label class="font-semibold text-slate-600">Nom du patient</label>
-                    <input type="text" id="free-bed-nom" placeholder="Nom..." class="w-full p-2 border rounded-xl font-semibold">
-                  </div>
-                  <div>
-                    <label class="font-semibold text-slate-600">Prénom</label>
-                    <input type="text" id="free-bed-prenom" placeholder="Prénom..." class="w-full p-2 border rounded-xl font-semibold">
-                  </div>
-                  <div>
-                    <label class="font-semibold text-slate-600">Âge / Sexe</label>
-                    <div class="flex gap-1.5">
-                      <input type="text" id="free-bed-age" placeholder="ex: 32 ans" class="w-2/3 p-2 border rounded-xl">
-                      <select id="free-bed-sexe" class="w-1/3 p-2 border rounded-xl font-semibold bg-white">
-                        <option value="M">M</option>
-                        <option value="F">F</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <input type="text" id="free-bed-nom" placeholder="Nom" class="p-2 border rounded-lg" />
+                <input type="text" id="free-bed-prenom" placeholder="Prénom" class="p-2 border rounded-lg" />
+                <input type="text" id="free-bed-age" placeholder="Âge (ex: 28 ans)" class="p-2 border rounded-lg" />
+                <select id="free-bed-sexe" class="p-2 border rounded-lg bg-white">
+                  <option value="M">Homme (M)</option>
+                  <option value="F">Femme (F)</option>
+                </select>
+              </div>
 
-                <div>
-                  <label class="font-semibold text-slate-600">Motif d'hospitalisation / d'admission</label>
-                  <input type="text" id="free-bed-motif" placeholder="ex: Agitation psychomotrice, Trouble thymique..." class="w-full p-2 border rounded-xl font-semibold">
-                </div>
+              <input type="text" id="free-bed-motif" placeholder="Motif d'hospitalisation / diagnostic..." class="w-full p-2 border rounded-lg font-semibold" />
 
-                <div>
-                  <label class="font-semibold text-slate-600">Rédaction initiale / Notes cliniques à remplir</label>
-                  <textarea id="free-bed-notes" rows="5" placeholder="Rédigez ici les premières notes cliniques..." class="w-full p-2.5 border rounded-xl bg-slate-50 font-mono text-xs focus:bg-white outline-none focus:ring-2 focus:ring-medical-500"></textarea>
-                </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Évolution / Notes cliniques du jour :</label>
+                <textarea id="free-bed-notes" rows="4" placeholder="Rédigez ici l'évolution du jour, l'examen mental/physique ou les éléments d'observation..." class="w-full p-2.5 border rounded-xl bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-medical-500"></textarea>
+              </div>
 
-                <div>
-                  <label class="font-semibold text-slate-600">Traitement / Conduite à tenir (CAT) initial(e)</label>
-                  <textarea id="free-bed-cat" rows="2" placeholder="Prescriptions initiales, surveillance..." class="w-full p-2 border rounded-xl font-mono text-xs"></textarea>
-                </div>
+              <div>
+                <label class="font-bold text-slate-700 block mb-1">Traitement / Conduite à tenir (CAT) :</label>
+                <input type="text" id="free-bed-cat" placeholder="ex: Poursuite traitement, surveillance..." class="w-full p-2 border rounded-lg" />
+              </div>
 
-                <div class="flex flex-wrap gap-2 pt-1">
-                  <button type="button" onclick="saveBedDraftPatient(false)" class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
-                    <i class="fa-solid fa-floppy-disk"></i> Enregistrer sur ce Lit
-                  </button>
-                  <button type="button" onclick="saveBedDraftPatient(true)" class="py-2.5 px-4 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
-                    <i class="fa-solid fa-file-pen"></i> Enregistrer & Compléter Observation
-                  </button>
-                </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="saveBedDraftPatient(false)" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow touch-btn">
+                  <i class="fa-solid fa-check mr-1"></i> Enregistrer sur ce lit
+                </button>
+                <button type="button" onclick="saveBedDraftPatient(true)" class="px-3.5 py-2.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold shadow touch-btn">
+                  Enregistrer &amp; Ouvrir fiche
+                </button>
+                <button type="button" onclick="openFreeBedPresentation()" class="px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow touch-btn">
+                  Présentation
+                </button>
               </div>
             </div>
 
             <div id="room-detail-panel" class="hidden space-y-4">
-              <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h3 id="room-ws-title" class="font-bold text-base text-slate-800">Patient</h3>
-                      <span id="room-ws-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
-                    </div>
-                    <p id="room-ws-motif" class="text-xs text-slate-500"></p>
+              <div class="flex flex-wrap items-start justify-between gap-2 border-b pb-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 id="room-ws-title" class="text-base font-bold text-slate-900">Patient</h3>
+                    <span id="room-ws-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">En attente</span>
                   </div>
-                  <div class="flex items-center gap-1.5 text-xs">
-                    <input type="text" id="room-ws-salle" placeholder="Salle" class="w-24 px-2 py-1.5 border rounded-lg font-semibold">
-                    <input type="text" id="room-ws-lit" placeholder="Lit" class="w-20 px-2 py-1.5 border rounded-lg font-semibold">
-                    <button onclick="saveRoomBedFromPanel()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold touch-btn">
-                      OK
+                  <p id="room-ws-motif" class="text-xs text-slate-500 mt-0.5">Motif</p>
+                </div>
+
+                <div class="flex items-center gap-1.5 text-xs">
+                  <input type="text" id="room-ws-salle" placeholder="Salle" class="w-24 px-2 py-1.5 border rounded-lg bg-slate-50 font-semibold" />
+                  <input type="text" id="room-ws-lit" placeholder="Lit" class="w-20 px-2 py-1.5 border rounded-lg bg-slate-50 font-semibold" />
+                  <button type="button" onclick="saveRoomBedFromPanel()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-bold touch-btn" title="Enregistrer Salle / Lit">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 text-xs">
+                <button type="button" onclick="goToEvolutionEntryForSelectedBed()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow touch-btn flex items-center gap-1.5">
+                  <i class="fa-solid fa-pen-to-square"></i> Rédiger / Valider Évolution du Jour
+                </button>
+                <button type="button" onclick="jumpToEditorTemplate('obs')" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl font-bold touch-btn">
+                  Fiche Observation
+                </button>
+                <button type="button" onclick="openRoomPresentation()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold touch-btn">
+                  <i class="fa-solid fa-display mr-1"></i> Présentation
+                </button>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    <i class="fa-solid fa-clock-rotate-left text-medical-600 mr-1"></i> Évolutions (Plus récente en haut)
+                  </h4>
+                </div>
+                <div id="room-retrograde-evos" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+              </div>
+
+              <div class="pt-2 border-t space-y-2">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700">
+                    <i class="fa-solid fa-file-lines mr-1"></i> Observation Complète (A → Z)
+                  </h4>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="copyRoomObservationAtoZ()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-bold">
+                      <i class="fa-regular fa-copy mr-1"></i> Copier
+                    </button>
+                    <button type="button" onclick="exportRoomObservationWord()" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold">
+                      <i class="fa-solid fa-file-word mr-1"></i> Word
                     </button>
                   </div>
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  <button type="button" onclick="goToEvolutionEntryForSelectedBed()" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Saisir l'Évolution
-                  </button>
-                  <button type="button" onclick="jumpToEditorTemplate('obs', false)" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
-                    <i class="fa-solid fa-file-pen"></i> Ouvrir l'Observation
-                  </button>
-                  <button type="button" onclick="openRoomPresentation()" class="py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-bold shadow flex items-center justify-center gap-2 touch-btn">
-                    <i class="fa-solid fa-file-lines"></i> Voir la Présentation
-                  </button>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-                <div class="xl:col-span-6 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                  <div class="flex items-center justify-between gap-2 border-b pb-2">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-medical-700 flex items-center gap-1.5">
-                      <i class="fa-solid fa-clock-rotate-left"></i> Suivi des Évolutions (Lecture seule)
-                    </h4>
-                    <a href="#tab-content-evo" onclick="event.preventDefault(); goToEvolutionEntryForSelectedBed();" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline flex items-center gap-1">
-                      <span>Aller à la saisie d'évolution</span>
-                      <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                    </a>
-                  </div>
-
-                  <div class="space-y-2">
-                    <span class="text-[11px] font-bold uppercase text-slate-400 block">Historique rétrograde (plus récent en haut)</span>
-                    <div id="room-retrograde-evos" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
-                  </div>
-                </div>
-
-                <div class="xl:col-span-6 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-                  <div class="flex items-center justify-between gap-1.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                      <i class="fa-solid fa-file-lines text-emerald-600"></i> Observation Médicale (A → Z)
-                    </h4>
-                    <div class="flex items-center gap-1.5">
-                      <button type="button" onclick="exportRoomObservationWord()" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold">
-                        <i class="fa-solid fa-file-word"></i> Word
-                      </button>
-                      <button type="button" onclick="copyRoomObservationAtoZ()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">
-                        Copier
-                      </button>
-                    </div>
-                  </div>
-                  <pre id="room-full-obs-text" class="whitespace-pre-wrap font-mono text-[11px] leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200 max-h-[460px] overflow-y-auto text-slate-800"></pre>
-                </div>
+                <div id="room-full-obs-text" class="p-3 rounded-xl bg-slate-50 border text-xs font-mono whitespace-pre-line max-h-56 overflow-y-auto text-slate-700"></div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- VIEW 1: PATIENTS LIST -->
-      <section id="view-list" class="hidden space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="text-base font-bold text-slate-700 flex items-center gap-2">
-            <i class="fa-solid fa-users text-medical-600"></i> Mes Patients Suivis (Firebase)
-          </h2>
-          <div>
-            <button onclick="startNewPatient()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center gap-1.5 touch-btn">
-              <i class="fa-solid fa-user-plus"></i> Nouveau Patient
+      <!-- =================================================================
+           VUE 1 : LISTE DES PATIENTS
+      ================================================================== -->
+      <section id="view-list" class="hidden space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-800">Patients</h2>
+            <span id="patient-count" class="text-xs bg-medical-100 text-medical-800 font-bold px-2.5 py-0.5 rounded-full">0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 sm:w-64">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="search-patient" oninput="renderPatientsList()" placeholder="Rechercher nom, motif, âge..." class="w-full pl-8 pr-3 py-1.5 bg-slate-100 focus:bg-white border border-transparent focus:border-medical-500 rounded-xl text-xs outline-none transition" />
+            </div>
+            <button onclick="startNewPatient()" class="bg-medical-600 hover:bg-medical-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow touch-btn shrink-0">
+              <i class="fa-solid fa-plus"></i>
+              <span>Nouveau</span>
             </button>
           </div>
         </div>
 
-        <div class="relative">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-          <input type="text" id="search-patient" placeholder="Rechercher nom, motif, âge..." onkeyup="renderPatientsList()" class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-medical-500 shadow-sm">
-        </div>
+        <div id="patients-container" class="space-y-2.5"></div>
 
-        <div id="patients-container" class="space-y-3"></div>
-
-        <div id="records-manager-panel" class="hidden bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+        <div id="records-manager-panel" class="hidden bg-white p-4 rounded-2xl shadow-md border border-medical-200 space-y-3 text-xs">
+          <div class="flex items-center justify-between border-b pb-2">
             <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-medical-700">Gestion des Enregistrements & Modifications</span>
-              <h3 id="mgr-patient-title" class="text-sm font-extrabold text-slate-800">Patient</h3>
+              <h3 id="mgr-patient-title" class="font-bold text-sm text-slate-900">Gestion des enregistrements</h3>
               <p id="mgr-patient-meta" class="text-[11px] text-slate-500"></p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="mgr-edit-obs-btn" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold touch-btn">
-                <i class="fa-solid fa-pen-to-square"></i> Modifier l'Observation
-              </button>
-              <button type="button" id="mgr-sync-btn" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold touch-btn">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Synchroniser Firebase
-              </button>
-              <button type="button" onclick="closeRecordsManager()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
-                Fermer
-              </button>
-            </div>
-          </div>
-
-          <div id="mgr-evo-edit-box" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2 text-xs">
-            <div class="flex items-center justify-between font-bold text-amber-900">
-              <span><i class="fa-solid fa-pen"></i> Modifier l'évolution sélectionnée</span>
-              <button type="button" onclick="cancelEditEvolution()" class="text-[11px] text-slate-500 hover:text-slate-800 underline">Annuler</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="text" id="mgr-edit-evo-jour" placeholder="Jour (ex: J3)" class="p-2 bg-white border rounded-lg font-semibold">
-              <input type="text" id="mgr-edit-evo-resume" placeholder="Résumé" class="p-2 bg-white border rounded-lg">
-            </div>
-            <textarea id="mgr-edit-evo-pres" rows="3" placeholder="Rédaction / Présentation..." class="w-full p-2 bg-white border rounded-lg font-mono text-xs"></textarea>
-            <input type="text" id="mgr-edit-evo-cat" placeholder="CAT" class="w-full p-2 bg-white border rounded-lg">
-            <button type="button" onclick="saveEditedEvolution()" class="w-full py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold shadow touch-btn">
-              <i class="fa-solid fa-check"></i> Enregistrer la modification de l'évolution
+            <button type="button" onclick="closeRecordsManager()" class="text-slate-400 hover:text-slate-700 text-base">
+              <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
 
-          <div class="space-y-2">
-            <span class="text-[11px] font-bold uppercase text-slate-500 block">Évolutions enregistrées (Modifier ou Supprimer)</span>
-            <div id="mgr-evolutions-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="mgr-edit-obs-btn" class="px-3 py-1.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold touch-btn">
+              <i class="fa-solid fa-pen-to-square mr-1"></i> Modifier l'observation
+            </button>
+            <button type="button" id="mgr-sync-btn" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold touch-btn">
+              <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Synchroniser
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="font-bold text-slate-700">Évolutions enregistrées (modifier ou supprimer) :</div>
+            <div id="mgr-evolutions-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+          </div>
+
+          <div id="mgr-evo-edit-box" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+            <div class="font-bold text-amber-900">Modifier l'évolution sélectionnée</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" id="mgr-edit-evo-jour" placeholder="Jour (ex: J3)" class="p-2 border rounded-lg bg-white" />
+              <input type="text" id="mgr-edit-evo-resume" placeholder="Résumé synthétique" class="p-2 border rounded-lg bg-white" />
+            </div>
+            <textarea id="mgr-edit-evo-pres" rows="3" placeholder="Texte de l'évolution..." class="w-full p-2 border rounded-lg bg-white font-mono"></textarea>
+            <input type="text" id="mgr-edit-evo-cat" placeholder="CAT / Traitement" class="w-full p-2 border rounded-lg bg-white" />
+            <div class="flex gap-2">
+              <button type="button" onclick="saveEditedEvolution()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold">
+                Enregistrer la modification
+              </button>
+              <button type="button" onclick="cancelEditEvolution()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg font-bold">
+                Annuler
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- VIEW 2: FORM, EVOLUTION & PRESENTATION -->
+      <!-- =================================================================
+           VUE 2 : FICHE PATIENT (OBSERVATION & ÉVOLUTIONS)
+      ================================================================== -->
       <section id="view-form" class="hidden space-y-4">
-
-        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between flex-wrap gap-2">
-          <div class="flex items-center gap-3">
-            <button onclick="switchView('list')" class="w-9 h-9 bg-slate-100 rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-200 touch-btn">
+        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="switchView('list')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 touch-btn">
               <i class="fa-solid fa-arrow-left"></i>
             </button>
-            <div>
-              <h3 id="display-patient-name" class="font-bold text-slate-800 text-base">Patient</h3>
-              <span id="display-patient-info" class="text-xs font-medium text-slate-500">Observation Clinique & Sémiologique</span>
+            <div class="truncate">
+              <h2 id="display-patient-name" class="text-sm sm:text-base font-bold text-slate-900 truncate">Nouveau Patient</h2>
+              <p id="display-patient-info" class="text-[11px] text-slate-500 truncate">Observation psychiatrique &amp; suivi</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="form-save-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
-              Prêt
-            </span>
-            <button type="button" onclick="saveCurrentPatient(false)" class="px-3.5 py-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-xl text-xs font-bold flex items-center gap-1.5 touch-btn shadow">
-              <i class="fa-solid fa-floppy-disk"></i> Enregistrer
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="form-save-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Brouillon</span>
+            <button type="button" onclick="saveCurrentPatient(false)" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1">
+              <i class="fa-solid fa-floppy-disk"></i><span>Enregistrer</span>
             </button>
-            <button onclick="copyObservationForAI()" class="px-3 py-1.5 bg-indigo-600 text-white hover:bg-indigo-700 rounded-xl text-xs font-bold flex items-center gap-1.5 touch-btn shadow">
-              <i class="fa-solid fa-robot"></i> 📋 Copier pour l'IA
+            <button onclick="copyObservationForAI()" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold flex items-center gap-1 touch-btn" title="Copier l'observation pour coller dans une IA externe">
+              <i class="fa-solid fa-robot"></i><span class="hidden sm:inline">Copier IA</span>
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-1 bg-slate-200 p-1 rounded-xl text-xs font-bold text-slate-600">
-          <button id="tab-btn-obs" onclick="switchFormTab('obs')" class="py-2 rounded-lg text-center bg-white text-medical-700 shadow">
-            <i class="fa-solid fa-clipboard-list mr-1"></i> Observation
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-200/80 p-1 rounded-2xl text-xs font-bold">
+          <button onclick="switchFormTab('obs')" id="tab-btn-obs" class="py-2.5 rounded-xl bg-white text-medical-700 shadow flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-file-medical"></i>
+            <span>Observation</span>
           </button>
-          <button id="tab-btn-evo" onclick="switchFormTab('evo')" class="py-2 rounded-lg text-center hover:text-slate-900">
-            <i class="fa-solid fa-chart-line mr-1"></i> Évolutions (<span id="evo-count">0</span>)
+          <button onclick="switchFormTab('evo')" id="tab-btn-evo" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Évolutions (<span id="evo-count">0</span>)</span>
           </button>
-          <button id="tab-btn-presentation" onclick="switchFormTab('presentation')" class="py-2 rounded-lg text-center hover:text-slate-900">
-            <i class="fa-solid fa-file-lines mr-1"></i> Présentation
+          <button onclick="switchFormTab('presentation')" id="tab-btn-presentation" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-display"></i>
+            <span>Présentation</span>
           </button>
         </div>
 
-        <!-- TAB 1: OBSERVATION INITIALE COMPLÈTE -->
+        <!-- TAB 1: OBSERVATION MÉDICALE -->
         <div id="tab-content-obs" class="space-y-4">
 
-          <!-- Barre rapide d'insertion de template du compte actif -->
-          <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-1.5 font-bold text-slate-700">
-              <i class="fa-solid fa-wand-magic-sparkles text-medical-600"></i>
-              <span>Template du compte :</span>
-            </div>
-            <div class="flex flex-1 min-w-[220px] items-center gap-2">
-              <select id="user-template-select" class="flex-1 p-2 border rounded-xl bg-slate-50 font-semibold outline-none focus:ring-2 focus:ring-medical-500">
-                <option value="">-- Choisir un modèle enregistré --</option>
-              </select>
-              <button type="button" onclick="applySelectedUserTemplate('field-obs-medicale')" class="px-3 py-2 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold touch-btn shrink-0">
-                Insérer
-              </button>
-            </div>
+          <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-bold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-layer-group text-medical-600"></i> Modèles du compte :
+            </span>
+            <select id="user-template-select" class="flex-1 min-w-[180px] p-2 border rounded-xl bg-slate-50 font-semibold outline-none">
+              <option value="">-- Insérer un modèle de mon compte --</option>
+            </select>
+            <button type="button" onclick="applySelectedUserTemplate('field-obs-medicale')" class="px-3 py-2 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold touch-btn">
+              Insérer
+            </button>
+            <button type="button" onclick="openAccountModal()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold touch-btn">
+              Gérer / Zéro
+            </button>
           </div>
 
-          <!-- IDENTITÉ & PROFIL SOCIODÉMOGRAPHIQUE -->
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-              <i class="fa-solid fa-id-card"></i> Identité & Profil Sociodémographique
+              <i class="fa-solid fa-id-card"></i> Identité &amp; Données Socio-Démographiques
             </h4>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-              <div><label class="font-medium text-slate-500">Nom</label><input type="text" id="field-nom" placeholder="Nom..." class="w-full p-2 border rounded-lg font-semibold"></div>
-              <div><label class="font-medium text-slate-500">Prénom</label><input type="text" id="field-prenom" placeholder="Prénom..." class="w-full p-2 border rounded-lg font-semibold"></div>
-              <div><label class="font-medium text-slate-500">Âge</label><input type="text" id="field-age" placeholder="ex: 44 ans" class="w-full p-2 border rounded-lg font-semibold"></div>
-              <div><label class="font-medium text-slate-500">Sexe</label><select id="field-sexe" onchange="toggleGynecoBlock()" class="w-full p-2 border rounded-lg font-semibold"><option value="M">Masculin</option><option value="F">Féminin</option></select></div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+              <div><label class="font-medium text-slate-500">Nom</label><input type="text" id="field-nom" placeholder="Nom" class="w-full p-2 border rounded-lg font-semibold"></div>
+              <div><label class="font-medium text-slate-500">Prénom(s)</label><input type="text" id="field-prenom" placeholder="Prénom(s)" class="w-full p-2 border rounded-lg font-semibold"></div>
+              <div><label class="font-medium text-slate-500">Âge</label><input type="text" id="field-age" placeholder="ex: 24 ans" class="w-full p-2 border rounded-lg"></div>
+              <div>
+                <label class="font-medium text-slate-500">Sexe</label>
+                <select id="field-sexe" onchange="toggleGynecoBlock()" class="w-full p-2 border rounded-lg bg-white">
+                  <option value="M">Masculin (M)</option>
+                  <option value="F">Féminin (F)</option>
+                </select>
+              </div>
               <div><label class="font-medium text-slate-500">État civil</label><input type="text" id="field-etatcivil" placeholder="Célibataire..." class="w-full p-2 border rounded-lg"></div>
               <div><label class="font-medium text-slate-500">Profession</label><input type="text" id="field-profession" placeholder="Profession..." class="w-full p-2 border rounded-lg"></div>
               <div><label class="font-medium text-slate-500">NSE (Socio-Éco)</label><input type="text" id="field-nse" placeholder="Niveau..." class="w-full p-2 border rounded-lg"></div>
@@ -656,14 +777,14 @@
           <!-- BIOGRAPHIE -->
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
             <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-              <i class="fa-solid fa-book-open-reader"></i> Biographie (Saisie par étape & Validation)
+              <i class="fa-solid fa-book-open-reader"></i> Biographie (Saisie par étape &amp; Validation)
             </h4>
 
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
                 <span class="tag-title font-bold text-slate-700 w-full">1. Grossesse et naissance :</span>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100" onclick="fillBioSectionField('bio-grossesse-naissance', 'Grossesse : RAS')">+ Grossesse RAS</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100" onclick="fillBioSectionField('bio-grossesse-naissance', 'Déroulement de l'accouchement : RAS')">+ Accouchement RAS</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100" onclick="fillBioSectionField('bio-grossesse-naissance', 'Déroulement de l\'accouchement : RAS')">+ Accouchement RAS</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100" onclick="fillBioSectionField('bio-grossesse-naissance', 'Accouchement par voie basse')">+ Voie basse</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100" onclick="fillBioSectionField('bio-grossesse-naissance', 'Césarienne')">+ Césarienne</button>
               </div>
@@ -692,7 +813,7 @@
 
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
-                <span class="tag-title font-bold text-slate-700 w-full">3. Vie scolaire & sociale :</span>
+                <span class="tag-title font-bold text-slate-700 w-full">3. Vie scolaire &amp; sociale :</span>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100" onclick="fillBioSectionField('bio-vie-scolaire', 'Début scolarité : RAS')">+ Début</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100" onclick="fillBioSectionField('bio-vie-scolaire', 'Relation avec ses camarades : RAS')">+ Camarades</button>
               </div>
@@ -706,7 +827,7 @@
 
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2">
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
-                <span class="tag-title font-bold text-slate-700 w-full">4. Puberté, personnalité & entourage :</span>
+                <span class="tag-title font-bold text-slate-700 w-full">4. Puberté, personnalité &amp; entourage :</span>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100" onclick="fillBioSectionField('bio-personnalite', 'Personnalité : RAS')">+ Personnalité RAS</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100" onclick="fillBioSectionField('bio-personnalite', 'Sociable')">+ Sociable</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full cursor-pointer hover:bg-sky-100" onclick="fillBioSectionField('bio-personnalite', 'Réservé / introverti')">+ Réservé</button>
@@ -737,7 +858,7 @@
             </h4>
 
             <div class="tags-group flex flex-wrap gap-1.5 items-center">
-              <span class="tag-title text-xs font-bold text-slate-500 w-full">Sommeil & Comportement :</span>
+              <span class="tag-title text-xs font-bold text-slate-500 w-full">Sommeil &amp; Comportement :</span>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100" onclick="addTag(&quot;Insomnie d'endormissement&quot;)">+ Insomnie d'endormissement</button>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100" onclick="addTag('Insomnie totale')">+ Insomnie totale</button>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100" onclick="addTag('Fatigue au réveil')">+ Fatigue au réveil</button>
@@ -745,7 +866,7 @@
             </div>
 
             <div class="tags-group flex flex-wrap gap-1.5 items-center mt-2">
-              <span class="tag-title text-xs font-bold text-slate-500 w-full">Somatique, Instinctuel & Traitement :</span>
+              <span class="tag-title text-xs font-bold text-slate-500 w-full">Somatique, Instinctuel &amp; Traitement :</span>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100" onclick="addTag('Appétit conservé')">+ Appétit conservé</button>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100" onclick="addTag('Sans fièvre')">+ Sans fièvre</button>
               <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-full text-xs cursor-pointer hover:bg-sky-100" onclick="addTag('Aucun traitement reçu au préalable')">+ Aucun traitement reçu</button>
@@ -758,7 +879,7 @@
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-                <i class="fa-solid fa-vial-circle-check"></i> Bilans Paracliniques à Demander & Résultats Attendus
+                <i class="fa-solid fa-vial-circle-check"></i> Bilans Paracliniques à Demander &amp; Résultats Attendus
               </h4>
               <button type="button" onclick="suggestParacliniqueFromCourses()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-[11px] font-bold shadow touch-btn flex items-center gap-1.5">
                 <i class="fa-solid fa-book-medical"></i> Proposer selon les cours
@@ -842,11 +963,11 @@
             </div>
           </div>
 
-          <!-- EXAMEN PSYCHIATRIQUE INITIAL (OM) — BOUTONS EN BLEU -->
+          <!-- EXAMEN PSYCHIATRIQUE INITIAL (OM) -->
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-                <i class="fa-solid fa-brain"></i> Examen Psychiatrique Initial (OM) — Saisie Rapide & Caractéristiques
+                <i class="fa-solid fa-brain"></i> Examen Psychiatrique Initial (OM) — Saisie Rapide &amp; Caractéristiques
               </h4>
               <label class="flex items-center gap-1 text-[11px] text-medical-700 bg-slate-50 px-2 py-1 rounded border cursor-pointer font-semibold">
                 <input type="checkbox" onchange="toggleAutoPsyOM(this)"> Remplissage auto (signes normaux/négatifs)
@@ -854,7 +975,7 @@
             </div>
 
             <div class="bg-slate-50 p-3 rounded-xl space-y-2 border text-xs">
-              <span class="font-bold text-slate-700 block">A. Présentation, Contact, Comportement & Psychomotricité :</span>
+              <span class="font-bold text-slate-700 block">A. Présentation, Contact, Comportement &amp; Psychomotricité :</span>
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Tenue adaptée')">+ Tenue adaptée</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Négligence vestimentaire / hygiène à préciser')">+ Négligence / hygiène</button>
@@ -862,7 +983,7 @@
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Contact réticent / méfiant')">+ Contact réticent</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Hypomimie')">+ Hypomimie</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Mimique expressive / hypermimie')">+ Mimique / hypermimie</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Pas d'agitation psychomotrice')">+ Pas d'agitation</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Pas d\'agitation psychomotrice')">+ Pas d'agitation</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Agitation psychomotrice (intensité/contexte)')">+ Agitation</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Ralentissement psychomoteur')">+ Ralentissement</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Stéréotypies / maniérisme / catatonie')">+ Stéréotypies / catatonie</button>
@@ -885,11 +1006,11 @@
             </div>
 
             <div class="bg-slate-50 p-3 rounded-xl space-y-2 border text-xs">
-              <span class="font-bold text-slate-700 block">C. Conduites Sociales & Dangerosité :</span>
+              <span class="font-bold text-slate-700 block">C. Conduites Sociales &amp; Dangerosité :</span>
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Pas d'idées ni de tentatives de suicide')">+ Pas d'idées suicidaires</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Pas d\'idées ni de tentatives de suicide')">+ Pas d'idées suicidaires</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Idées / tentatives de suicide (scénario, intentionnalité, létalité)')">+ Risque suicidaire</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Pas d'hétéro-agressivité notée')">+ Pas d'hétéro-agressivité</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Pas d\'hétéro-agressivité notée')">+ Pas d'hétéro-agressivité</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Hétéro-agressivité verbale / physique (cible, contexte)')">+ Hétéro-agressivité</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Pas de fugue')">+ Pas de fugue</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Fugues / vols pathologiques / actes médico-légaux (préciser)')">+ Fugue / vols / actes</button>
@@ -898,15 +1019,15 @@
             </div>
 
             <div class="bg-slate-50 p-3 rounded-xl space-y-2 border text-xs">
-              <span class="font-bold text-slate-700 block">D. Fonctions Supérieures, Pensée, Perceptions & Conscience (Insight) :</span>
+              <span class="font-bold text-slate-700 block">D. Fonctions Supérieures, Pensée, Perceptions &amp; Conscience (Insight) :</span>
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Orientation temporo-spatiale conservée')">+ Orientation T-S</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Attention / concentration conservées')">+ Attention / mémoire</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Langage cohérent et fluide (pas d'aphasie ni incohérence)')">+ Langage cohérent</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Langage cohérent et fluide (pas d\'aphasie ni incohérence)')">+ Langage cohérent</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Cours de la pensée normal, pas de barrage ni relâchement associatif')">+ Cours pensée normal</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Troubles du cours de la pensée (tachypsychie / bradypsychie / barrage / coq-à-l'âne / dissociation)')">+ Troubles du cours</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Troubles du cours de la pensée (tachypsychie / bradypsychie / barrage / coq-à-l\'âne / dissociation)')">+ Troubles du cours</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Idées / thèmes délirants (mécanisme, thème, systématisation, adhésion)')">+ Délire (thème/mécanisme)</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Pas d'hallucination')">+ Pas d'hallucination</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Pas d\'hallucination')">+ Pas d'hallucination</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Hallucinations (auditives / visuelles / cénesthésiques / olfactives, fréquence, adhésion)')">+ Hallucinations</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Conscience des troubles (insight) : bonne / partielle / absente')">+ Insight / conscience</button>
               </div>
@@ -914,13 +1035,13 @@
             </div>
 
             <div class="bg-slate-50 p-3 rounded-xl space-y-2 border text-xs">
-              <span class="font-bold text-slate-700 block">E. Expression des Affects, Humeur & Anxiété :</span>
+              <span class="font-bold text-slate-700 block">E. Expression des Affects, Humeur &amp; Anxiété :</span>
               <div class="tags-group flex flex-wrap gap-1.5 items-center">
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Humeur athymique / neutre')">+ Humeur neutre</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Humeur triste / dépressive (intensité, durée, anhédonie)')">+ Humeur triste</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Humeur expansive / exaltée / irritable / labile')">+ Humeur expansive/irritable</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Affects adaptés / émoussés / discordants (préciser)')">+ Affects / réactivité</button>
-                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Pas d'anxiété manifeste')">+ Pas d'anxiété</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Pas d\'anxiété manifeste')">+ Pas d'anxiété</button>
                 <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Anxiété / angoisse (type, intensité, signes somatiques)')">+ Anxiété / angoisse</button>
               </div>
               <textarea id="om-aff-free" rows="2" placeholder="✎ Caractéristiques humeur, affects, anxiété..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
@@ -941,7 +1062,7 @@
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-                <i class="fa-solid fa-diagram-project"></i> Discussion & Hypothèses Diagnostiques (Selon le Cours)
+                <i class="fa-solid fa-diagram-project"></i> Discussion &amp; Hypothèses Diagnostiques (Selon le Cours)
               </h4>
               <button type="button" onclick="generateDiagnosticHypothesesSection()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1.5">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> Générer
@@ -967,7 +1088,7 @@
           <div class="bg-indigo-50/60 p-4 rounded-2xl shadow-sm border border-indigo-200 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
-                <i class="fa-solid fa-file-pen"></i> Observation Médicale Complète (Générée & Prête)
+                <i class="fa-solid fa-file-pen"></i> Observation Médicale Complète (Générée &amp; Prête)
               </h4>
               <div class="flex gap-2 flex-wrap">
                 <button onclick="generateObservationText()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow touch-btn flex items-center gap-1.5">
@@ -985,7 +1106,7 @@
           </div>
 
           <button onclick="saveCurrentPatient()" class="w-full py-3.5 bg-medical-600 hover:bg-medical-700 text-white rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 touch-btn">
-            <i class="fa-solid fa-floppy-disk"></i> Enregistrer le Dossier Patient (Firebase & Local)
+            <i class="fa-solid fa-floppy-disk"></i> Enregistrer le Dossier Patient (Firebase &amp; Local)
           </button>
 
         </div>
@@ -1035,7 +1156,7 @@
 
             <div class="p-3 bg-slate-50 rounded-xl border space-y-3 text-xs">
               <div class="flex items-center justify-between">
-                <h5 class="font-bold text-slate-700">3. Examen Physique & Neurologique du Jour</h5>
+                <h5 class="font-bold text-slate-700">3. Examen Physique &amp; Neurologique du Jour</h5>
                 <label class="flex items-center gap-1 text-[11px] text-medical-700 bg-white px-2 py-1 rounded border cursor-pointer font-semibold">
                   <input type="checkbox" onchange="toggleAutoPhyEvo(this)"> Remplissage auto
                 </label>
@@ -1048,7 +1169,7 @@
             </div>
 
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2 text-xs">
-              <h5 class="font-bold text-slate-700">4. Traitement & Conduite à Tenir (CAT) du jour</h5>
+              <h5 class="font-bold text-slate-700">4. Traitement &amp; Conduite à Tenir (CAT) du jour</h5>
               <textarea id="evo-cat-text" rows="2" placeholder="ex: Poursuite du traitement..." class="w-full p-2 border rounded-lg bg-white"></textarea>
             </div>
 
@@ -1137,7 +1258,7 @@
       <div class="max-w-5xl mx-auto grid grid-cols-3 p-1.5 gap-1">
         <button onclick="switchView('rooms')" id="nav-btn-rooms" class="py-2 flex flex-col items-center text-medical-600 font-bold text-xs rounded-xl bg-sky-50">
           <i class="fa-solid fa-bed-pulse text-base"></i>
-          <span>Salles & Lits</span>
+          <span>Salles &amp; Lits</span>
         </button>
         <button onclick="switchView('list')" id="nav-btn-list" class="py-2 flex flex-col items-center text-slate-500 font-medium text-xs rounded-xl hover:bg-slate-50">
           <i class="fa-solid fa-list-ul text-base"></i>
@@ -1151,37 +1272,12 @@
     </footer>
   </div>
 
-  <!-- MODAL GROUPES -->
-  <div id="groups-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-4 text-xs">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
-          <i class="fa-solid fa-people-group text-teal-600"></i> Groupes de Suivi & Partage
-        </h3>
-        <button onclick="closeGroupsModal()" class="text-slate-400 hover:text-slate-700 text-base"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="space-y-2">
-        <label class="font-semibold text-slate-600 block">Nom du groupe</label>
-        <input type="text" id="new-group-name" placeholder="ex: Garde Psychiatrie Salle A" class="w-full p-2 border rounded-lg">
-        <label class="font-semibold text-slate-600 block">Matricules ou e-mails des membres</label>
-        <input type="text" id="new-group-emails" placeholder="MAT2026-001, MAT2026-002" class="w-full p-2 border rounded-lg">
-        <button onclick="handleCreateGroup()" class="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-bold touch-btn">
-          Créer le groupe
-        </button>
-      </div>
-      <div class="space-y-1.5 pt-2 border-t">
-        <span class="font-bold text-slate-500 uppercase text-[10px] block">Mes groupes</span>
-        <div id="groups-list-container" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL COMPTE & TEMPLATES PERSONNALISÉS PAR COMPTE -->
   <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-5 space-y-4 text-xs max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2.5">
         <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
-          <i class="fa-solid fa-user-doctor text-medical-600"></i> Mon Compte & Sécurité
+          <i class="fa-solid fa-user-doctor text-medical-600"></i> Mon Compte &amp; Sécurité
         </h3>
         <button onclick="closeAccountModal()" class="text-slate-400 hover:text-slate-700 text-base">
           <i class="fa-solid fa-xmark"></i>
@@ -1227,7 +1323,6 @@
         </button>
       </div>
 
-      <!-- PERSONNALISATION & MODIFICATIONS À CHAUD PAR COMPTE -->
       <div id="user-templates-panel" class="space-y-2.5 border-t pt-3">
         <div class="flex items-center justify-between gap-2">
           <span class="font-bold text-slate-800 flex items-center gap-1.5">
@@ -1265,38 +1360,14 @@
     </div>
   </div>
 
-  <!-- BULLE FLOTTANTE MESSAGERIE / BRAINSTORMING -->
+  <!-- BULLE FLOTTANTE MESSAGERIE TYPE FACEBOOK MESSENGER -->
   <div id="messenger-bubble" class="fixed bottom-20 right-4 z-40">
-    <button onclick="toggleMessengerWindow()" id="messenger-fab" class="w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-xl flex items-center justify-center text-lg touch-btn animate-pulse-subtle relative" title="Brainstorming & Discussion Clinique">
-      <i class="fa-solid fa-comments"></i>
-      <span id="messenger-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">!</span>
+    <button onclick="toggleMessengerWindow()" id="messenger-fab" class="w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-xl flex items-center justify-center text-lg touch-btn relative" title="Messagerie Privée &amp; Groupes">
+      <i class="fa-brands fa-facebook-messenger"></i>
+      <span id="messenger-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
     </button>
 
-    <div id="messenger-window" class="hidden fixed bottom-20 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[65vh]">
-      <div class="bg-indigo-600 text-white px-3.5 py-2.5 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-users-rays text-sm"></i>
-          <span class="font-bold text-xs">Brainstorming Clinique</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <select id="messenger-group-select" onchange="switchMessengerGroup()" class="bg-indigo-700 text-white text-[11px] rounded px-1.5 py-0.5 border border-indigo-400 outline-none max-w-[120px]">
-            <option value="global">Général</option>
-          </select>
-          <button onclick="toggleMessengerWindow()" class="text-indigo-100 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-      </div>
-
-      <div id="messenger-messages" class="flex-1 p-3 overflow-y-auto space-y-2 bg-slate-50 text-xs min-h-[180px] max-h-[38vh]">
-        <div class="text-center text-slate-400 text-[11px] py-4">Aucun message pour le moment.</div>
-      </div>
-
-      <div class="p-2 border-t bg-white flex items-center gap-1.5">
-        <textarea id="messenger-input" rows="1" placeholder="Note ou question clinique..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMessengerMessage();}" class="flex-1 p-2 border border-slate-200 rounded-xl text-xs resize-none outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        <button onclick="sendMessengerMessage()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold touch-btn">
-          <i class="fa-solid fa-paper-plane"></i>
-        </button>
-      </div>
-    </div>
+    <div id="messenger-window" class="hidden"></div>
   </div>
 
   <script src="js/courses-kb.js"></script>
