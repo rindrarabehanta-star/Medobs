@@ -989,56 +989,114 @@
             </div>
           </div>
 
-          <!-- EXAMEN PSYCHIATRIQUE INITIAL (OM) -->
+          <!-- EXAMEN PSYCHIATRIQUE INITIAL (OM) — SAISIE RAPIDE & CARACTÉRISTIQUES -->
           <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between flex-wrap gap-2">
               <h4 class="text-xs font-bold uppercase tracking-wider text-medical-600 flex items-center gap-1.5">
-                <i class="fa-solid fa-brain"></i> Examen Psychiatrique Initial (OM)
+                <i class="fa-solid fa-brain"></i> Examen Psychiatrique Initial (OM) — Saisie Rapide & Caractéristiques
               </h4>
               <label class="flex items-center gap-1 text-[11px] text-medical-700 bg-slate-50 px-2 py-1 rounded border cursor-pointer font-semibold">
-                <input type="checkbox" onchange="toggleAutoPsyOM(this)"> Remplissage auto
+                <input type="checkbox" onchange="toggleAutoPsyOM(this)"> Remplissage auto (signes normaux/négatifs)
               </label>
             </div>
-            
+
+            <!-- A. PRÉSENTATION / CONTACT / COMPORTEMENT / PSYCHOMOTRICITÉ -->
             <div class="bg-slate-50 p-3 rounded-xl space-y-2 border text-xs">
-              <span class="font-bold text-slate-700 block">A. Présentation / Contact / Comportement :</span>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pres-chip" value="Tenue adaptée"> Tenue adaptée</label>
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pres-chip" value="Hypomimie"> Hypomimie</label>
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pres-chip" value="Contact facile"> Contact facile</label>
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pres-chip" value="Pas d'agitation"> Pas d'agitation</label>
+              <span class="font-bold text-slate-700 block">A. Présentation, Contact, Comportement & Psychomotricité :</span>
+              <div class="tags-group flex flex-wrap gap-1.5 items-center">
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Tenue adaptée')">+ Tenue adaptée</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Négligence vestimentaire / hygiène à préciser')">+ Négligence / hygiène</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Contact facile et coopérant')">+ Contact facile</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Contact réticent / méfiant')">+ Contact réticent</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Hypomimie')">+ Hypomimie</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Mimique expressive / hypermimie')">+ Mimique / hypermimie</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Pas d\'agitation psychomotrice')">+ Pas d'agitation</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Agitation psychomotrice (intensité/contexte)')">+ Agitation</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Ralentissement psychomoteur')">+ Ralentissement</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pres-free', 'Stéréotypies / maniérisme / catatonie')">+ Stéréotypies / catatonie</button>
               </div>
-              <textarea id="om-pres-free" rows="2" placeholder="✎ Précisions présentation..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5 pt-1">
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pres-chip" value="Tenue adaptée"> Tenue adaptée</label>
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pres-chip" value="Hypomimie"> Hypomimie</label>
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pres-chip" value="Contact facile"> Contact facile</label>
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pres-chip" value="Pas d'agitation"> Pas d'agitation</label>
+              </div>
+              <textarea id="om-pres-free" rows="2" placeholder="✎ Caractéristiques présentation, contact, mimique, psychomotricité (ex: contact méfiant, débit rapide, agitation modérée)..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
             </div>
 
+            <!-- B. CONDUITES INSTINCTUELLES -->
             <div class="bg-slate-50 p-3 rounded-xl space-y-2 border text-xs">
-              <span class="font-bold text-slate-700 block">B. Conduites instinctuelles :</span>
-              <div class="grid grid-cols-2 md:grid-cols-3 gap-1.5">
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-inst-chip" value="Sphincters normaux"> Sphincters normaux</label>
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-inst-chip" value="Sommeil conservé 8h"> Sommeil conservé (8h)</label>
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-inst-chip" value="Alimentation normale"> Alimentation normale</label>
+              <span class="font-bold text-slate-700 block">B. Conduites Instinctuelles (Sommeil, Appétit, Sphincters, Vie sexuelle) :</span>
+              <div class="tags-group flex flex-wrap gap-1.5 items-center">
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-inst-free', 'Sommeil conservé (durée/qualité)')">+ Sommeil conservé</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-inst-free', 'Insomnie (endormissement / réveils / totale / durée)')">+ Insomnie</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-inst-free', 'Hypersomnie')">+ Hypersomnie</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-inst-free', 'Alimentation normale')">+ Alimentation normale</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-inst-free', 'Hyporexie / refus alimentaire / amaigrissement')">+ Appétit / refus</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-inst-free', 'Contrôle sphinctérien conservé')">+ Sphincters normaux</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-inst-free', 'Comportement sexuel et relations amoureuses : à préciser')">+ Conduite sexuelle</button>
               </div>
-              <textarea id="om-inst-free" rows="2" placeholder="✎ Précisions conduites instinctuelles..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-1.5 pt-1">
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-inst-chip" value="Sphincters normaux"> Sphincters normaux</label>
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-inst-chip" value="Sommeil conservé 8h"> Sommeil conservé (8h)</label>
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-inst-chip" value="Alimentation normale"> Alimentation normale</label>
+              </div>
+              <textarea id="om-inst-free" rows="2" placeholder="✎ Caractéristiques sommeil (type, ancienneté), appétit/poids, sphincters, vie sexuelle..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
             </div>
 
+            <!-- C. CONDUITES SOCIALES & DANGEROSITÉ -->
             <div class="bg-slate-50 p-3 rounded-xl space-y-2 border text-xs">
-              <span class="font-bold text-slate-700 block">C. Fonctions supérieures & Pensée :</span>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pens-chip" value="Pas de barrage"> Pas de barrage</label>
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pens-chip" value="Mémoire intacte"> Mémoire intacte</label>
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pens-chip" value="Cours pensée normal"> Cours pensée normal</label>
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pens-chip" value="Pas d'hallucination"> Pas d'hallucination</label>
+              <span class="font-bold text-slate-700 block">C. Conduites Sociales & Dangerosité :</span>
+              <div class="tags-group flex flex-wrap gap-1.5 items-center">
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Pas d\'idées ni de tentatives de suicide')">+ Pas d'idées suicidaires</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Idées / tentatives de suicide (scénario, intentionnalité, létalité)')">+ Risque suicidaire</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Pas d\'hétéro-agressivité notée')">+ Pas d'hétéro-agressivité</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Hétéro-agressivité verbale / physique (cible, contexte)')">+ Hétéro-agressivité</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Pas de fugue')">+ Pas de fugue</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-soc-free', 'Fugues / vols pathologiques / actes médico-légaux (préciser)')">+ Fugue / vols / actes</button>
               </div>
-              <textarea id="om-pens-free" rows="2" placeholder="✎ Précisions fonctions supérieures..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
+              <textarea id="om-soc-free" rows="2" placeholder="✎ Caractéristiques conduites sociales (idées suicidaires, hétéro-agressivité, fugue, vols, attentats aux mœurs, homicide)..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
             </div>
 
+            <!-- D. FONCTIONS SUPÉRIEURES, PENSÉE, PERCEPTIONS & CONSCIENCE -->
             <div class="bg-slate-50 p-3 rounded-xl space-y-2 border text-xs">
-              <span class="font-bold text-slate-700 block">D. Affects & Humeur :</span>
-              <div class="grid grid-cols-2 gap-1.5">
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-aff-chip" value="Humeur athymique"> Humeur athymique</label>
-                <label class="flex items-center gap-1 bg-white p-2 rounded-lg border cursor-pointer"><input type="checkbox" class="om-aff-chip" value="Pas d'anxiété"> Pas d'anxiété</label>
+              <span class="font-bold text-slate-700 block">D. Fonctions Supérieures, Pensée, Perceptions & Conscience (Insight) :</span>
+              <div class="tags-group flex flex-wrap gap-1.5 items-center">
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Orientation temporo-spatiale conservée')">+ Orientation T-S</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Attention / concentration conservées')">+ Attention / mémoire</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Langage cohérent et fluide (pas d\'aphasie ni incohérence)')">+ Langage cohérent</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Cours de la pensée normal, pas de barrage ni relâchement associatif')">+ Cours pensée normal</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Troubles du cours de la pensée (tachypsychie / bradypsychie / barrage / coq-à-l\'âne / dissociation)')">+ Troubles du cours</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Idées / thèmes délirants (mécanisme, thème, systématisation, adhésion)')">+ Délire (thème/mécanisme)</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Pas d\'hallucination')">+ Pas d'hallucination</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Hallucinations (auditives / visuelles / cénesthésiques / olfactives, fréquence, adhésion)')">+ Hallucinations</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-pens-free', 'Conscience des troubles (insight) : bonne / partielle / absente')">+ Insight / conscience</button>
               </div>
-              <textarea id="om-aff-free" rows="2" placeholder="✎ Précisions affectivité..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5 pt-1">
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pens-chip" value="Pas de barrage"> Pas de barrage</label>
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pens-chip" value="Mémoire intacte"> Mémoire intacte</label>
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pens-chip" value="Cours pensée normal"> Cours pensée normal</label>
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-pens-chip" value="Pas d'hallucination"> Pas d'hallucination</label>
+              </div>
+              <textarea id="om-pens-free" rows="2" placeholder="✎ Caractéristiques fonctions supérieures, thèmes/mécanismes délirants, hallucinations, conscience des troubles..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
+            </div>
+
+            <!-- E. AFFECTS & HUMEUR -->
+            <div class="bg-slate-50 p-3 rounded-xl space-y-2 border text-xs">
+              <span class="font-bold text-slate-700 block">E. Expression des Affects, Humeur & Anxiété :</span>
+              <div class="tags-group flex flex-wrap gap-1.5 items-center">
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Humeur athymique / neutre')">+ Humeur neutre</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Humeur triste / dépressive (intensité, durée, anhédonie)')">+ Humeur triste</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Humeur expansive / exaltée / irritable / labile')">+ Humeur expansive/irritable</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Affects adaptés / émoussés / discordants (préciser)')">+ Affects / réactivité</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Pas d\'anxiété manifeste')">+ Pas d'anxiété</button>
+                <button type="button" class="chip bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-1 rounded-full cursor-pointer hover:bg-sky-100" onclick="addOmTag('om-aff-free', 'Anxiété / angoisse (type, intensité, signes somatiques)')">+ Anxiété / angoisse</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-aff-chip" value="Humeur athymique"> Humeur athymique</label>
+                <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border cursor-pointer"><input type="checkbox" class="om-aff-chip" value="Pas d'anxiété"> Pas d'anxiété</label>
+              </div>
+              <textarea id="om-aff-free" rows="2" placeholder="✎ Caractéristiques humeur, expression émotionnelle/discordance, anxiété..." class="w-full p-2 border rounded-lg bg-white mt-1"></textarea>
             </div>
           </div>
 
