@@ -1,7 +1,7 @@
 // js/app.js — MedObs (Psychiatrie, Neurologie & Suivi Clinique)
 // Inclut : templates par compte + personnalisation par section + intégration Messenger (DM & Groupes)
 
-import { initializeApp } from "[https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js](https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js)";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getAuth,
   onAuthStateChanged,
@@ -11,7 +11,7 @@ import {
   updatePassword,
   sendPasswordResetEmail,
   signOut
-} from "[https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js](https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js)";
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   getFirestore,
   collection,
@@ -24,7 +24,7 @@ import {
   where,
   onSnapshot,
   serverTimestamp
-} from "[https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js](https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js)";
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import {
   initMessenger,
   bindMessengerUserSession,
@@ -35,7 +35,6 @@ import {
   closeGroupsModal,
   getMessengerGroups
 } from "./messenger.js";
-
 // ============================================================================
 // 1. CONFIGURATION FIREBASE & ÉTAT GLOBAL
 // ============================================================================
