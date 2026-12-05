@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MedObs — Psychiatrie, Neurologie & Suivi Clinique</title>
+  <title>MedObs — Psychiatrie, Neurologie &amp; Suivi Clinique</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -245,6 +245,11 @@
           <input type="password" id="auth-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-medical-500 outline-none" />
         </div>
 
+        <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer pt-0.5">
+          <input type="checkbox" id="auth-force-device" class="rounded border-slate-300 text-medical-600 focus:ring-medical-500" />
+          <span>Transférer la session sur cet appareil</span>
+        </label>
+
         <div class="flex justify-end">
           <button type="button" onclick="if(typeof handlePasswordReset==='function'){handlePasswordReset();}else{showAuthFallbackMsg('Module de réinitialisation indisponible.', true);}" class="text-[11px] font-semibold text-medical-700 hover:text-medical-900 underline">
             Mot de passe oublié ? (envoyer à l'e-mail de secours)
@@ -296,7 +301,7 @@
             <span id="header-theme-label" class="hidden sm:inline">Sombre</span>
           </button>
 
-          <button type="button" onclick="openGroupsModal()" class="text-xs bg-teal-500/25 hover:bg-teal-500/35 border border-teal-300/30 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition touch-btn relative" title="Groupes & Messagerie">
+          <button type="button" onclick="openGroupsModal()" class="text-xs bg-teal-500/25 hover:bg-teal-500/35 border border-teal-300/30 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition touch-btn relative" title="Groupes &amp; Messagerie">
             <i class="fa-solid fa-users text-teal-100"></i>
             <span class="hidden sm:inline">Groupes</span>
             <span id="header-messenger-badge" class="hidden bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
@@ -1387,7 +1392,7 @@
     }
 
     (function () {
-      var savedTheme = localStorage.getItem("medobs_theme");
+      var savedTheme = localStorage.getItem("medobs_theme") || localStorage.getItem("medobs_theme_v2");
       if (savedTheme === "dark") {
         document.documentElement.classList.add("dark");
       }
@@ -1400,19 +1405,14 @@
           if (authEl) authEl.classList.add("hidden");
           if (appEl) appEl.classList.remove("hidden");
           if (statusEl) statusEl.textContent = "Mode Local";
+          if (typeof window.renderRoomsView === "function") window.renderRoomsView();
+          if (typeof window.renderPatientsList === "function") window.renderPatientsList();
         };
       }
-
-      window.addEventListener("error", function (event) {
-        var authEl = document.getElementById("auth-screen");
-        if (authEl && !authEl.classList.contains("hidden") && event && event.message) {
-          showAuthFallbackMsg("Erreur script : " + event.message + " — utilisez le Mode Local ci-dessous.", true);
-        }
-      });
     })();
   </script>
 
-  <script src="js/courses-kb.js"></script>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="./js/firebase-auth.js"></script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
