@@ -1,4 +1,4 @@
-// js/app.js — MedObs (Psychiatrie, Neurologie & Suivi Clinique — Version Intégrale)
+// js/app.js — MedObs (Psychiatrie, Neurologie & Suivi Clinique — Version Intégrale Sécurisée)
 import {
   auth,
   db,
@@ -61,6 +61,21 @@ function $(id) {
   return document.getElementById(id);
 }
 
+function setText(id, value) {
+  const el = $(id);
+  if (el) el.textContent = String(value ?? "");
+}
+
+function setValue(id, value) {
+  const el = $(id);
+  if (el) el.value = String(value ?? "");
+}
+
+function setHidden(id, hidden) {
+  const el = $(id);
+  if (el) el.classList.toggle("hidden", Boolean(hidden));
+}
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -76,11 +91,21 @@ function escapeJsArg(value) {
     .replace(/\n/g, " ");
 }
 
+function safeJsonParse(raw, fallback) {
+  try {
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function showToast(message) {
   const toast = $("toast");
   const textEl = $("toast-text");
   if (!toast || !textEl) return;
-  textEl.textContent = message;
+  textEl.textContent = String(message ?? "");
   toast.classList.remove("hidden");
   toast.classList.add("flex");
   clearTimeout(showToast._timer);
@@ -93,7 +118,10 @@ export function showToast(message) {
 function getTodayDateKey(offsetDays = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().slice(0, 10);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
 }
 
 function formatDateFr(dateStr) {
@@ -108,9 +136,10 @@ function formatDateFr(dateStr) {
 }
 
 function getCheckedValues(selector) {
+  if (!selector) return [];
   return Array.from(document.querySelectorAll(selector))
-    .filter((el) => el.checked)
-    .map((el) => el.value.trim())
+    .filter((el) => Boolean(el && el.checked))
+    .map((el) => String(el.value || "").trim())
     .filter(Boolean);
 }
 
@@ -118,42 +147,39 @@ function getCurrentAccountKey() {
   return auth?.currentUser?.uid || "local_user";
 }
 
-function loadLocalState() {
-  try {
-    state.patients = JSON.parse(localStorage.getItem(STORAGE_KEYS.patients) || "[]");
-    state.rooms = JSON.parse(localStorage.getItem(STORAGE_KEYS.rooms) || "[]");
-    state.groups = JSON.parse(localStorage.getItem(STORAGE_KEYS.groups) || "[]");
-  } catch {
-    state.patients = [];
-    state.rooms = [];
-    state.groups = [];
-  }
+function getDefaultRooms() {
+  return [
+    {
+      id: "room_a",
+      name: "Salle A",
+      beds: [
+        { id: "lit-a-1", name: "Lit 1", validatedDate: null },
+        { id: "lit-a-2", name: "Lit 2", validatedDate: null },
+        { id: "lit-a-3", name: "Lit 3", validatedDate: null },
+        { id: "lit-a-4", name: "Lit 4", validatedDate: null }
+      ]
+    },
+    {
+      id: "room_b",
+      name: "Salle B",
+      beds: [
+        { id: "lit-b-1", name: "Lit 1", validatedDate: null },
+        { id: "lit-b-2", name: "Lit 2", validatedDate: null },
+        { id: "lit-b-3", name: "Lit 3", validatedDate: null },
+        { id: "lit-b-4", name: "Lit 4", validatedDate: null }
+      ]
+    }
+  ];
+}
 
-  if (!Array.isArray(state.rooms) || state.rooms.length === 0) {
-    state.rooms = [
-      {
-        id: "room_a",
-        name: "Salle A",
-        beds: [
-          { id: "lit-a-1", name: "Lit 1", validatedDate: null },
-          { id: "lit-a-2", name: "Lit 2", validatedDate: null },
-          { id: "lit-a-3", name: "Lit 3", validatedDate: null },
-          { id: "lit-a-4", name: "Lit 4", validatedDate: null }
-        ]
-      },
-      {
-        id: "room_b",
-        name: "Salle B",
-        beds: [
-          { id: "lit-b-1", name: "Lit 1", validatedDate: null },
-          { id: "lit-b-2", name: "Lit 2", validatedDate: null },
-          { id: "lit-b-3", name: "Lit 3", validatedDate: null },
-          { id: "lit-b-4", name: "Lit 4", validatedDate: null }
-        ]
-      }
-    ];
-    saveLocalState();
-  }
+function loadLocalState() {
+  const parsedPatients = safeJsonParse(localStorage.getItem(STORAGE_KEYS.patients), []);
+  const parsedRooms = safeJsonParse(localStorage.getItem(STORAGE_KEYS.rooms), []);
+  const parsedGroups = safeJsonParse(localStorage.getItem(STORAGE_KEYS.groups), []);
+
+  state.patients = Array.isArray(parsedPatients) ? parsedPatients : [];
+  state.rooms = Array.isArray(parsedRooms) && parsedRooms.length > 0 ? parsedRooms : getDefaultRooms();
+  state.groups = Array.isArray(parsedGroups) ? parsedGroups : [];
 
   if (!state.selectedRoomId && state.rooms[0]) {
     state.selectedRoomId = state.rooms[0].id;
@@ -162,21 +188,27 @@ function loadLocalState() {
 
   const savedKey = localStorage.getItem(STORAGE_KEYS.apiKey);
   const savedModel = localStorage.getItem(STORAGE_KEYS.apiModel);
-  if (savedKey && $("openrouter-api-key")) $("openrouter-api-key").value = savedKey;
-  if (savedModel && $("openrouter-model")) $("openrouter-model").value = savedModel;
+  if (savedKey) setValue("openrouter-api-key", savedKey);
+  if (savedModel && $("openrouter-model")) setValue("openrouter-model", savedModel);
 
   const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
   applyThemeMode(savedTheme);
   loadUserTemplatesFromLocal();
   loadAllSectionsCustomizationLocal();
+  saveLocalState();
 }
 
 function saveLocalState() {
-  localStorage.setItem(STORAGE_KEYS.patients, JSON.stringify(state.patients));
-  localStorage.setItem(STORAGE_KEYS.rooms, JSON.stringify(state.rooms));
-  localStorage.setItem(STORAGE_KEYS.groups, JSON.stringify(state.groups));
+  try {
+    localStorage.setItem(STORAGE_KEYS.patients, JSON.stringify(state.patients || []));
+    localStorage.setItem(STORAGE_KEYS.rooms, JSON.stringify(state.rooms || []));
+    localStorage.setItem(STORAGE_KEYS.groups, JSON.stringify(state.groups || []));
+  } catch (err) {
+    console.warn("Sauvegarde localStorage impossible :", err);
+  }
   window.patients = state.patients;
   window.groups = state.groups;
+  window.roomsCatalog = state.rooms;
 }
 
 export function toggleThemeMode() {
@@ -187,9 +219,11 @@ export function toggleThemeMode() {
 function applyThemeMode(mode) {
   const isDark = mode === "dark";
   document.documentElement.classList.toggle("dark", isDark);
-  document.body.classList.toggle("bg-slate-950", isDark);
-  document.body.classList.toggle("text-slate-100", isDark);
-  localStorage.setItem(STORAGE_KEYS.theme, mode);
+  document.body?.classList.toggle("bg-slate-950", isDark);
+  document.body?.classList.toggle("text-slate-100", isDark);
+  try {
+    localStorage.setItem(STORAGE_KEYS.theme, mode);
+  } catch {}
 
   const icon = $("header-theme-icon");
   const label = $("header-theme-label");
@@ -203,16 +237,15 @@ function getLocalTemplatesKey(uid = getCurrentAccountKey()) {
 
 function loadUserTemplatesFromLocal() {
   const key = getLocalTemplatesKey();
-  try {
-    state.userTemplates = JSON.parse(localStorage.getItem(key) || "[]");
-  } catch {
-    state.userTemplates = [];
-  }
+  const parsed = safeJsonParse(localStorage.getItem(key), []);
+  state.userTemplates = Array.isArray(parsed) ? parsed : [];
   renderUserTemplatesUI();
 }
 
 function saveUserTemplatesToLocal() {
-  localStorage.setItem(getLocalTemplatesKey(), JSON.stringify(state.userTemplates || []));
+  try {
+    localStorage.setItem(getLocalTemplatesKey(), JSON.stringify(state.userTemplates || []));
+  } catch {}
 }
 
 export async function syncUserTemplatesFromCloud() {
@@ -254,7 +287,7 @@ export async function saveUserTemplateFromUI() {
     updatedAt: new Date().toISOString()
   };
 
-  state.userTemplates = state.userTemplates || [];
+  state.userTemplates = Array.isArray(state.userTemplates) ? state.userTemplates : [];
   const idx = state.userTemplates.findIndex((t) => t.id === tpl.id);
   if (idx >= 0) state.userTemplates[idx] = tpl;
   else state.userTemplates.unshift(tpl);
@@ -276,16 +309,16 @@ export async function saveUserTemplateFromUI() {
 export function editUserTemplate(templateId) {
   const tpl = (state.userTemplates || []).find((t) => t.id === templateId);
   if (!tpl) return;
-  if ($("tpl-edit-id")) $("tpl-edit-id").value = tpl.id;
-  if ($("tpl-name-input")) $("tpl-name-input").value = tpl.name || "";
-  if ($("tpl-category-input")) $("tpl-category-input").value = tpl.category || "obs";
-  if ($("tpl-content-input")) $("tpl-content-input").value = tpl.content || "";
+  setValue("tpl-edit-id", tpl.id);
+  setValue("tpl-name-input", tpl.name || "");
+  if ($("tpl-category-input")) setValue("tpl-category-input", tpl.category || "obs");
+  setValue("tpl-content-input", tpl.content || "");
 }
 
 export function resetTemplateEditor() {
-  if ($("tpl-edit-id")) $("tpl-edit-id").value = "";
-  if ($("tpl-name-input")) $("tpl-name-input").value = "";
-  if ($("tpl-content-input")) $("tpl-content-input").value = "";
+  setValue("tpl-edit-id", "");
+  setValue("tpl-name-input", "");
+  setValue("tpl-content-input", "");
 }
 
 export function loadCurrentFormAsNewTemplate() {
@@ -295,7 +328,7 @@ export function loadCurrentFormAsNewTemplate() {
     return;
   }
   resetTemplateEditor();
-  if ($("tpl-content-input")) $("tpl-content-input").value = currentObs;
+  setValue("tpl-content-input", currentObs);
   showToast("Observation copiée dans l'éditeur");
 }
 
@@ -366,9 +399,7 @@ export function applySelectedUserTemplate(targetTextareaId = "field-obs-medicale
 
 function renderUserTemplatesUI() {
   const templates = state.userTemplates || [];
-  if ($("user-templates-count")) {
-    $("user-templates-count").textContent = `${templates.length} modèle(s)`;
-  }
+  setText("user-templates-count", `${templates.length} modèle(s)`);
 
   const select = $("user-template-select");
   if (select) {
@@ -414,21 +445,23 @@ function getBoxFromElement(el) {
 }
 
 function ensureSectionData(sectionId) {
-  state.sectionsCustom = state.sectionsCustom || {};
+  state.sectionsCustom = state.sectionsCustom && typeof state.sectionsCustom === "object" ? state.sectionsCustom : {};
   if (!state.sectionsCustom[sectionId]) {
     state.sectionsCustom[sectionId] = { buttons: [], extraFields: [] };
   }
+  state.sectionsCustom[sectionId].buttons = Array.isArray(state.sectionsCustom[sectionId].buttons)
+    ? state.sectionsCustom[sectionId].buttons
+    : [];
+  state.sectionsCustom[sectionId].extraFields = Array.isArray(state.sectionsCustom[sectionId].extraFields)
+    ? state.sectionsCustom[sectionId].extraFields
+    : [];
   return state.sectionsCustom[sectionId];
 }
 
 export function loadAllSectionsCustomizationLocal() {
   const key = getSectionsStorageKey();
-  try {
-    const raw = localStorage.getItem(key);
-    state.sectionsCustom = raw ? JSON.parse(raw) : {};
-  } catch {
-    state.sectionsCustom = {};
-  }
+  const parsed = safeJsonParse(localStorage.getItem(key), {});
+  state.sectionsCustom = parsed && typeof parsed === "object" ? parsed : {};
   renderAllCustomSections();
 }
 
@@ -441,7 +474,9 @@ export async function syncAllSectionsCustomizationFromCloud() {
     const snap = await getDoc(doc(db, "user_sections_configs", uid));
     if (snap.exists() && snap.data()?.sections) {
       state.sectionsCustom = snap.data().sections;
-      localStorage.setItem(getSectionsStorageKey(uid), JSON.stringify(state.sectionsCustom));
+      try {
+        localStorage.setItem(getSectionsStorageKey(uid), JSON.stringify(state.sectionsCustom));
+      } catch {}
       renderAllCustomSections();
     }
   } catch (err) {
@@ -453,7 +488,9 @@ async function persistAllSectionsCustomization() {
   const uid = getCurrentAccountKey();
   const key = getSectionsStorageKey(uid);
   const sectionsObj = state.sectionsCustom || {};
-  localStorage.setItem(key, JSON.stringify(sectionsObj));
+  try {
+    localStorage.setItem(key, JSON.stringify(sectionsObj));
+  } catch {}
 
   if (db && auth?.currentUser && uid !== "local_user") {
     try {
@@ -485,7 +522,7 @@ export function insertTextIntoSectionTarget(sectionId, text, explicitTargetId = 
   }
   el.dispatchEvent(new Event("input", { bubbles: true }));
   el.dispatchEvent(new Event("change", { bubbles: true }));
-  el.focus();
+  el.focus?.();
 }
 
 export function resetSectionButtonForm(el) {
@@ -617,7 +654,7 @@ export function collectAllSectionsExtraFieldsText() {
   const all = state.sectionsCustom || {};
   const lines = [];
   Object.entries(all).forEach(([sectionId, cfg]) => {
-    (cfg.extraFields || []).forEach((f) => {
+    (cfg?.extraFields || []).forEach((f) => {
       if ((f.value || "").trim()) {
         lines.push(`[${sectionId.toUpperCase()}] ${f.label} : ${f.value.trim()}`);
       }
@@ -627,7 +664,9 @@ export function collectAllSectionsExtraFieldsText() {
 }
 
 function renderSingleCustomSection(box) {
+  if (!box) return;
   const sectionId = box.dataset.sectionId;
+  if (!sectionId) return;
   const sec = ensureSectionData(sectionId);
 
   const buttonsBar = box.querySelector(".section-custom-buttons");
@@ -691,7 +730,7 @@ export function renderAllCustomSections() {
 }
 
 async function syncPatientToCloud(patient) {
-  if (!db) return;
+  if (!db || !patient?.id) return;
   const uid = getActiveUserId();
   if (!uid || uid === "local_user") return;
   try {
@@ -707,9 +746,9 @@ async function syncPatientToCloud(patient) {
 }
 
 export function switchView(viewName) {
-  $("view-rooms")?.classList.toggle("hidden", viewName !== "rooms");
-  $("view-list")?.classList.toggle("hidden", viewName !== "list");
-  $("view-form")?.classList.toggle("hidden", viewName !== "form");
+  setHidden("view-rooms", viewName !== "rooms");
+  setHidden("view-list", viewName !== "list");
+  setHidden("view-form", viewName !== "form");
 
   const isRooms = viewName === "rooms";
   const isList = viewName === "list";
@@ -729,9 +768,9 @@ export function switchView(viewName) {
 export function switchFormTab(tabName) {
   state.currentTab = tabName;
 
-  $("tab-content-obs")?.classList.toggle("hidden", tabName !== "obs");
-  $("tab-content-evo")?.classList.toggle("hidden", tabName !== "evo");
-  $("tab-content-presentation")?.classList.toggle("hidden", tabName !== "presentation");
+  setHidden("tab-content-obs", tabName !== "obs");
+  setHidden("tab-content-evo", tabName !== "evo");
+  setHidden("tab-content-presentation", tabName !== "presentation");
 
   ["obs", "evo", "presentation"].forEach((t) => {
     const btn = $(`tab-btn-${t}`);
@@ -760,10 +799,10 @@ export function setRoomFilter(filter) {
 function refreshRoomSelects() {
   const select = $("bed-target-room-select");
   if (!select) return;
-  select.innerHTML = state.rooms
+  select.innerHTML = (state.rooms || [])
     .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`)
     .join("");
-  if (state.selectedRoomId && state.rooms.some((r) => r.id === state.selectedRoomId)) {
+  if (state.selectedRoomId && (state.rooms || []).some((r) => r.id === state.selectedRoomId)) {
     select.value = state.selectedRoomId;
   }
 }
@@ -783,20 +822,21 @@ export function createRoomFromUI() {
   });
   state.selectedRoomId = id;
   state.selectedBedId = state.rooms[state.rooms.length - 1].beds[0].id;
-  input.value = "";
+  if (input) input.value = "";
   saveLocalState();
   renderRoomsView();
   showToast(`Salle "${name}" ajoutée`);
 }
 
 export function addBedToRoomFromUI() {
-  const roomId = $("bed-target-room-select")?.value || state.selectedRoomId || state.rooms[0]?.id;
+  const roomId = $("bed-target-room-select")?.value || state.selectedRoomId || state.rooms?.[0]?.id;
   const input = $("new-bed-name-input");
-  const room = state.rooms.find((r) => r.id === roomId);
+  const room = (state.rooms || []).find((r) => r.id === roomId);
   if (!room) {
     showToast("Sélectionnez d'abord une salle");
     return;
   }
+  room.beds = Array.isArray(room.beds) ? room.beds : [];
   const bedName = (input?.value || "").trim() || `Lit ${room.beds.length + 1}`;
   const bed = { id: "bed_" + Date.now(), name: bedName, validatedDate: null };
   room.beds.push(bed);
@@ -809,13 +849,14 @@ export function addBedToRoomFromUI() {
 }
 
 export function addQuickNumberedBeds() {
-  const roomId = $("bed-target-room-select")?.value || state.selectedRoomId || state.rooms[0]?.id;
-  const room = state.rooms.find((r) => r.id === roomId);
+  const roomId = $("bed-target-room-select")?.value || state.selectedRoomId || state.rooms?.[0]?.id;
+  const room = (state.rooms || []).find((r) => r.id === roomId);
   if (!room) return;
+  room.beds = Array.isArray(room.beds) ? room.beds : [];
 
   for (let i = 1; i <= 5; i++) {
     const label = `Lit ${i}`;
-    if (!room.beds.some((b) => b.name.toLowerCase() === label.toLowerCase())) {
+    if (!room.beds.some((b) => String(b.name || "").toLowerCase() === label.toLowerCase())) {
       room.beds.push({ id: `bed_${Date.now()}_${i}`, name: label, validatedDate: null });
     }
   }
@@ -833,10 +874,10 @@ export function selectRoomBed(roomId, bedId) {
 }
 
 function getPatientForBed(roomName, bedName) {
-  return state.patients.find(
+  return (state.patients || []).find(
     (p) =>
-      (p.salle || "").trim().toLowerCase() === (roomName || "").trim().toLowerCase() &&
-      (p.lit || "").trim().toLowerCase() === (bedName || "").trim().toLowerCase()
+      String(p.salle || "").trim().toLowerCase() === String(roomName || "").trim().toLowerCase() &&
+      String(p.lit || "").trim().toLowerCase() === String(bedName || "").trim().toLowerCase()
   ) || null;
 }
 
@@ -851,7 +892,7 @@ export function renderRoomsView() {
   let totalBeds = 0;
   let validatedBeds = 0;
 
-  const html = state.rooms
+  const html = (state.rooms || [])
     .map((room) => {
       const bedsHtml = (room.beds || [])
         .map((bed) => {
@@ -863,7 +904,7 @@ export function renderRoomsView() {
           if (state.roomFilter === "pending" && isValidated) return "";
           if (state.roomFilter === "done" && !isValidated) return "";
 
-          const labelText = `${room.name} ${bed.name} ${patient ? `${patient.nom || ""} ${patient.prenom || ""} ${patient.motif || ""}` : "libre"}`.toLowerCase();
+          const labelText = `${room.name || ""} ${bed.name || ""} ${patient ? `${patient.nom || ""} ${patient.prenom || ""} ${patient.motif || ""}` : "libre"}`.toLowerCase();
           if (search && !labelText.includes(search)) return "";
 
           const isSelected = state.selectedRoomId === room.id && state.selectedBedId === bed.id;
@@ -908,60 +949,55 @@ export function renderRoomsView() {
 
   container.innerHTML = html || `<div class="text-xs text-slate-400 text-center py-4">Aucune salle trouvée.</div>`;
 
-  if ($("rooms-stats-badge")) {
-    $("rooms-stats-badge").textContent = `${validatedBeds} / ${totalBeds} validés`;
-  }
-  if ($("rooms-progress-bar")) {
+  setText("rooms-stats-badge", `${validatedBeds} / ${totalBeds} validés`);
+  const progressBar = $("rooms-progress-bar");
+  if (progressBar) {
     const pct = totalBeds > 0 ? Math.round((validatedBeds / totalBeds) * 100) : 0;
-    $("rooms-progress-bar").style.width = `${pct}%`;
+    progressBar.style.width = `${pct}%`;
   }
 
   renderSelectedBedDetail();
 }
 
 function renderSelectedBedDetail() {
-  const room = state.rooms.find((r) => r.id === state.selectedRoomId) || state.rooms[0];
+  const room = (state.rooms || []).find((r) => r.id === state.selectedRoomId) || state.rooms?.[0];
   const bed = room?.beds?.find((b) => b.id === state.selectedBedId) || room?.beds?.[0];
 
-  const emptyEl = $("room-empty-state");
-  const freePanel = $("room-free-bed-panel");
-  const detailPanel = $("room-detail-panel");
-
   if (!room || !bed) {
-    emptyEl?.classList.remove("hidden");
-    freePanel?.classList.add("hidden");
-    detailPanel?.classList.add("hidden");
+    setHidden("room-empty-state", false);
+    setHidden("room-free-bed-panel", true);
+    setHidden("room-detail-panel", true);
     return;
   }
 
-  emptyEl?.classList.add("hidden");
+  setHidden("room-empty-state", true);
   const patient = getPatientForBed(room.name, bed.name);
 
   if (!patient) {
-    freePanel?.classList.remove("hidden");
-    detailPanel?.classList.add("hidden");
-    if ($("free-bed-title")) $("free-bed-title").textContent = `${room.name} — ${bed.name}`;
+    setHidden("room-free-bed-panel", false);
+    setHidden("room-detail-panel", true);
+    setText("free-bed-title", `${room.name} — ${bed.name}`);
 
     const existingSelect = $("free-bed-existing-patient");
     if (existingSelect) {
       existingSelect.innerHTML =
         `<option value="">-- Nouveau dossier patient sur ce lit --</option>` +
-        state.patients
+        (state.patients || [])
           .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(`${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient")} (${escapeHtml(p.motif || "Sans motif")})</option>`)
           .join("");
     }
     return;
   }
 
-  freePanel?.classList.add("hidden");
-  detailPanel?.classList.remove("hidden");
+  setHidden("room-free-bed-panel", true);
+  setHidden("room-detail-panel", false);
   state.currentPatientId = patient.id;
 
   const fullName = `${patient.nom || ""} ${patient.prenom || ""}`.trim() || "Patient";
-  if ($("room-ws-title")) $("room-ws-title").textContent = `${fullName} (${patient.age || "?"}, ${patient.sexe || "?"})`;
-  if ($("room-ws-motif")) $("room-ws-motif").textContent = patient.motif || "Motif non précisé";
-  if ($("room-ws-salle")) $("room-ws-salle").value = patient.salle || room.name;
-  if ($("room-ws-lit")) $("room-ws-lit").value = patient.lit || bed.name;
+  setText("room-ws-title", `${fullName} (${patient.age || "?"}, ${patient.sexe || "?"})`);
+  setText("room-ws-motif", patient.motif || "Motif non précisé");
+  setValue("room-ws-salle", patient.salle || room.name);
+  setValue("room-ws-lit", patient.lit || bed.name);
 
   const todayKey = getTodayDateKey(0);
   const isDone = bed.validatedDate === todayKey || (patient.evolutions || []).some((e) => e.dateKey === todayKey);
@@ -994,27 +1030,25 @@ function renderSelectedBedDetail() {
       : `<div class="text-xs text-slate-400 italic py-3">Aucune évolution enregistrée pour ce patient.</div>`;
   }
 
-  if ($("room-full-obs-text")) {
-    $("room-full-obs-text").textContent = patient.observationMedicale || buildObservationFromFormOrPatient(patient);
-  }
+  setText("room-full-obs-text", patient.observationMedicale || buildObservationFromFormOrPatient(patient));
 }
 
 export function prefillExistingPatientForBed() {
   const pid = $("free-bed-existing-patient")?.value;
   if (!pid) return;
-  const p = state.patients.find((item) => item.id === pid);
+  const p = (state.patients || []).find((item) => item.id === pid);
   if (!p) return;
-  if ($("free-bed-nom")) $("free-bed-nom").value = p.nom || "";
-  if ($("free-bed-prenom")) $("free-bed-prenom").value = p.prenom || "";
-  if ($("free-bed-age")) $("free-bed-age").value = p.age || "";
-  if ($("free-bed-sexe")) $("free-bed-sexe").value = p.sexe || "M";
-  if ($("free-bed-motif")) $("free-bed-motif").value = p.motif || "";
-  if ($("free-bed-notes")) $("free-bed-notes").value = p.hdm || "";
-  if ($("free-bed-cat")) $("free-bed-cat").value = p.traitement || "";
+  setValue("free-bed-nom", p.nom || "");
+  setValue("free-bed-prenom", p.prenom || "");
+  setValue("free-bed-age", p.age || "");
+  if ($("free-bed-sexe")) setValue("free-bed-sexe", p.sexe || "M");
+  setValue("free-bed-motif", p.motif || "");
+  setValue("free-bed-notes", p.hdm || "");
+  setValue("free-bed-cat", p.traitement || "");
 }
 
 export async function saveBedDraftPatient(openFullAfter = false) {
-  const room = state.rooms.find((r) => r.id === state.selectedRoomId) || state.rooms[0];
+  const room = (state.rooms || []).find((r) => r.id === state.selectedRoomId) || state.rooms?.[0];
   const bed = room?.beds?.find((b) => b.id === state.selectedBedId) || room?.beds?.[0];
   const existingId = $("free-bed-existing-patient")?.value;
 
@@ -1026,7 +1060,7 @@ export async function saveBedDraftPatient(openFullAfter = false) {
   const hdm = ($("free-bed-notes")?.value || "").trim();
   const traitement = ($("free-bed-cat")?.value || "").trim();
 
-  let patient = existingId ? state.patients.find((p) => p.id === existingId) : null;
+  let patient = existingId ? (state.patients || []).find((p) => p.id === existingId) : null;
   if (!patient) {
     patient = createEmptyPatient();
     state.patients.unshift(patient);
@@ -1055,7 +1089,7 @@ export async function saveBedDraftPatient(openFullAfter = false) {
 }
 
 export function openFullFormForSelectedBed() {
-  const room = state.rooms.find((r) => r.id === state.selectedRoomId) || state.rooms[0];
+  const room = (state.rooms || []).find((r) => r.id === state.selectedRoomId) || state.rooms?.[0];
   const bed = room?.beds?.find((b) => b.id === state.selectedBedId) || room?.beds?.[0];
   const existing = room && bed ? getPatientForBed(room.name, bed.name) : null;
   if (existing) {
@@ -1084,7 +1118,7 @@ export function openFreeBedPresentation() {
 }
 
 export async function saveRoomBedFromPanel() {
-  const patient = state.patients.find((p) => p.id === state.currentPatientId);
+  const patient = (state.patients || []).find((p) => p.id === state.currentPatientId);
   if (!patient) return;
   patient.salle = ($("room-ws-salle")?.value || "").trim();
   patient.lit = ($("room-ws-lit")?.value || "").trim();
@@ -1111,12 +1145,12 @@ export function openRoomPresentation() {
 
 export function copyRoomObservationAtoZ() {
   const txt = $("room-full-obs-text")?.textContent || "";
-  navigator.clipboard?.writeText(txt);
+  navigator.clipboard?.writeText?.(txt);
   showToast("Observation (A → Z) copiée");
 }
 
 export function exportRoomObservationWord() {
-  const patient = state.patients.find((p) => p.id === state.currentPatientId);
+  const patient = (state.patients || []).find((p) => p.id === state.currentPatientId);
   if (patient) fillFormFromPatient(patient);
   exportToWordDocx();
 }
@@ -1164,7 +1198,7 @@ export function startNewPatient() {
 }
 
 export function openPatientEditor(patientId, tab = "obs") {
-  const p = state.patients.find((item) => item.id === patientId);
+  const p = (state.patients || []).find((item) => item.id === patientId);
   if (!p) return;
   state.currentPatientId = p.id;
   fillFormFromPatient(p);
@@ -1173,49 +1207,43 @@ export function openPatientEditor(patientId, tab = "obs") {
 }
 
 function fillFormFromPatient(p) {
-  const setVal = (id, v) => {
-    const el = $(id);
-    if (el) el.value = v || "";
-  };
-
-  setVal("field-nom", p.nom);
-  setVal("field-prenom", p.prenom);
-  setVal("field-age", p.age);
-  setVal("field-sexe", p.sexe || "M");
-  setVal("field-etatcivil", p.etatcivil);
-  setVal("field-profession", p.profession);
-  setVal("field-nse", p.nse);
-  setVal("field-scolarite", p.scolarite);
-  setVal("field-religion", p.religion);
-  setVal("field-fratrie", p.fratrie);
-  setVal("field-origine", p.origine);
-  setVal("field-nationalite", p.nationalite || "Malagasy");
-  setVal("field-salle", p.salle);
-  setVal("field-lit", p.lit);
-  setVal("field-shared-group", p.sharedGroupId);
-  setVal("field-motif", p.motif);
-  setVal("field-hdm", p.hdm);
-  setVal("field-biographie", p.biographie);
-  setVal("field-paraclinique-demande", p.paracliniqueDemande);
-  setVal("field-paraclinique-attendus", p.paracliniqueAttendus);
-  setVal("field-traitement", p.traitement);
-  setVal("field-hypothese-diag", p.hypotheseDiag);
-  setVal("field-hypothese-pour", p.hypothesePour);
-  setVal("field-hypothese-contre", p.hypotheseContre);
-  setVal("field-obs-medicale", p.observationMedicale);
+  if (!p) return;
+  setValue("field-nom", p.nom);
+  setValue("field-prenom", p.prenom);
+  setValue("field-age", p.age);
+  if ($("field-sexe")) setValue("field-sexe", p.sexe || "M");
+  setValue("field-etatcivil", p.etatcivil);
+  setValue("field-profession", p.profession);
+  setValue("field-nse", p.nse);
+  setValue("field-scolarite", p.scolarite);
+  setValue("field-religion", p.religion);
+  setValue("field-fratrie", p.fratrie);
+  setValue("field-origine", p.origine);
+  setValue("field-nationalite", p.nationalite || "Malagasy");
+  setValue("field-salle", p.salle);
+  setValue("field-lit", p.lit);
+  if ($("field-shared-group")) setValue("field-shared-group", p.sharedGroupId);
+  setValue("field-motif", p.motif);
+  setValue("field-hdm", p.hdm);
+  setValue("field-biographie", p.biographie);
+  setValue("field-paraclinique-demande", p.paracliniqueDemande);
+  setValue("field-paraclinique-attendus", p.paracliniqueAttendus);
+  setValue("field-traitement", p.traitement);
+  setValue("field-hypothese-diag", p.hypotheseDiag);
+  setValue("field-hypothese-pour", p.hypothesePour);
+  setValue("field-hypothese-contre", p.hypotheseContre);
+  setValue("field-obs-medicale", p.observationMedicale);
 
   const fullName = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Nouveau Patient";
-  if ($("display-patient-name")) $("display-patient-name").textContent = fullName;
-  if ($("display-patient-info")) {
-    $("display-patient-info").textContent = `${p.age || "Âge ?"} • ${p.sexe || "?"} • ${p.motif || "Observation clinique"}`;
-  }
-  if ($("evo-count")) $("evo-count").textContent = String((p.evolutions || []).length);
+  setText("display-patient-name", fullName);
+  setText("display-patient-info", `${p.age || "Âge ?"} • ${p.sexe || "?"} • ${p.motif || "Observation clinique"}`);
+  setText("evo-count", String((p.evolutions || []).length));
 
   toggleGynecoBlock();
 }
 
 function collectPatientFromForm(existingId) {
-  const existing = state.patients.find((p) => p.id === existingId) || createEmptyPatient();
+  const existing = (state.patients || []).find((p) => p.id === existingId) || createEmptyPatient();
   const getVal = (id) => ($(id)?.value || "").trim();
 
   return {
@@ -1254,7 +1282,7 @@ export async function saveCurrentPatient(silent = false) {
   const updated = collectPatientFromForm(state.currentPatientId);
   if (!updated.observationMedicale) {
     updated.observationMedicale = buildObservationFromFormOrPatient(updated);
-    if ($("field-obs-medicale")) $("field-obs-medicale").value = updated.observationMedicale;
+    setValue("field-obs-medicale", updated.observationMedicale);
   }
 
   const idx = state.patients.findIndex((p) => p.id === updated.id);
@@ -1266,15 +1294,16 @@ export async function saveCurrentPatient(silent = false) {
   await syncPatientToCloud(updated);
   renderAll();
 
-  if ($("form-save-status-badge")) {
-    $("form-save-status-badge").textContent = "Enregistré";
-    $("form-save-status-badge").className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+  const badge = $("form-save-status-badge");
+  if (badge) {
+    badge.textContent = "Enregistré";
+    badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
   }
   if (!silent) showToast("Dossier patient enregistré");
 }
 
 export async function deletePatientById(patientId) {
-  state.patients = state.patients.filter((p) => p.id !== patientId);
+  state.patients = (state.patients || []).filter((p) => p.id !== patientId);
   if (state.currentPatientId === patientId) state.currentPatientId = null;
   if (state.managerPatientId === patientId) closeRecordsManager();
   saveLocalState();
@@ -1286,12 +1315,12 @@ export async function deletePatientById(patientId) {
 }
 
 export function renderPatientsList() {
+  setText("patient-count", String((state.patients || []).length));
   const container = $("patients-container");
-  if ($("patient-count")) $("patient-count").textContent = String(state.patients.length);
   if (!container) return;
 
   const q = ($("search-patient")?.value || "").trim().toLowerCase();
-  const filtered = state.patients.filter((p) => {
+  const filtered = (state.patients || []).filter((p) => {
     const blob = `${p.nom || ""} ${p.prenom || ""} ${p.motif || ""} ${p.age || ""} ${p.salle || ""} ${p.lit || ""}`.toLowerCase();
     return !q || blob.includes(q);
   });
@@ -1330,15 +1359,15 @@ export function renderPatientsList() {
 }
 
 export function openRecordsManager(patientId) {
-  const p = state.patients.find((item) => item.id === patientId);
+  const p = (state.patients || []).find((item) => item.id === patientId);
   if (!p) return;
   state.managerPatientId = p.id;
   state.editingEvoIndex = null;
-  $("mgr-evo-edit-box")?.classList.add("hidden");
+  setHidden("mgr-evo-edit-box", true);
+  setHidden("records-manager-panel", false);
 
-  $("records-manager-panel")?.classList.remove("hidden");
-  if ($("mgr-patient-title")) $("mgr-patient-title").textContent = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
-  if ($("mgr-patient-meta")) $("mgr-patient-meta").textContent = p.motif || "";
+  setText("mgr-patient-title", `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient");
+  setText("mgr-patient-meta", p.motif || "");
 
   const editObsBtn = $("mgr-edit-obs-btn");
   if (editObsBtn) editObsBtn.onclick = () => openPatientEditor(p.id, "obs");
@@ -1355,13 +1384,13 @@ export function openRecordsManager(patientId) {
 export function closeRecordsManager() {
   state.managerPatientId = null;
   state.editingEvoIndex = null;
-  $("records-manager-panel")?.classList.add("hidden");
+  setHidden("records-manager-panel", true);
 }
 
 function renderManagerEvolutions(patient) {
   const list = $("mgr-evolutions-list");
   if (!list) return;
-  const evos = patient.evolutions || [];
+  const evos = patient?.evolutions || [];
   if (!evos.length) {
     list.innerHTML = `<div class="text-xs text-slate-400">Aucune évolution enregistrée.</div>`;
     return;
@@ -1389,24 +1418,24 @@ function renderManagerEvolutions(patient) {
 }
 
 export function startEditEvolution(index) {
-  const p = state.patients.find((item) => item.id === state.managerPatientId);
+  const p = (state.patients || []).find((item) => item.id === state.managerPatientId);
   const ev = p?.evolutions?.[index];
   if (!ev) return;
   state.editingEvoIndex = index;
-  $("mgr-evo-edit-box")?.classList.remove("hidden");
-  if ($("mgr-edit-evo-jour")) $("mgr-edit-evo-jour").value = ev.jour || "";
-  if ($("mgr-edit-evo-resume")) $("mgr-edit-evo-resume").value = ev.resume || "";
-  if ($("mgr-edit-evo-pres")) $("mgr-edit-evo-pres").value = ev.presentation || "";
-  if ($("mgr-edit-evo-cat")) $("mgr-edit-evo-cat").value = ev.cat || "";
+  setHidden("mgr-evo-edit-box", false);
+  setValue("mgr-edit-evo-jour", ev.jour || "");
+  setValue("mgr-edit-evo-resume", ev.resume || "");
+  setValue("mgr-edit-evo-pres", ev.presentation || "");
+  setValue("mgr-edit-evo-cat", ev.cat || "");
 }
 
 export function cancelEditEvolution() {
   state.editingEvoIndex = null;
-  $("mgr-evo-edit-box")?.classList.add("hidden");
+  setHidden("mgr-evo-edit-box", true);
 }
 
 export async function saveEditedEvolution() {
-  const p = state.patients.find((item) => item.id === state.managerPatientId);
+  const p = (state.patients || []).find((item) => item.id === state.managerPatientId);
   if (!p || state.editingEvoIndex === null || !p.evolutions?.[state.editingEvoIndex]) return;
 
   p.evolutions[state.editingEvoIndex] = {
@@ -1425,7 +1454,7 @@ export async function saveEditedEvolution() {
 }
 
 export async function deleteEvolutionAt(index) {
-  const p = state.patients.find((item) => item.id === state.managerPatientId);
+  const p = (state.patients || []).find((item) => item.id === state.managerPatientId);
   if (!p || !Array.isArray(p.evolutions)) return;
   p.evolutions.splice(index, 1);
   saveLocalState();
@@ -1436,33 +1465,43 @@ export async function deleteEvolutionAt(index) {
 
 export function toggleGynecoBlock() {
   const sexe = $("field-sexe")?.value || "M";
-  $("atcd-gyneco-block")?.classList.toggle("hidden", sexe !== "F");
+  setHidden("atcd-gyneco-block", sexe !== "F");
 }
 
 export function toggleToxDetails() {
   const keys = ["alcool", "tabac", "cannabis", "medicaments"];
   keys.forEach((k) => {
     const chip = document.querySelector(`.atcd-tox-chip[data-tox-key="${k}"]`);
-    const card = $(`tox-card-${k}`);
-    if (card) card.classList.toggle("hidden", !chip?.checked);
+    setHidden(`tox-card-${k}`, !chip?.checked);
   });
   if (keys.some((k) => document.querySelector(`.atcd-tox-chip[data-tox-key="${k}"]`)?.checked)) {
-    if ($("atcd-tox-none")) $("atcd-tox-none").checked = false;
+    const noneCb = $("atcd-tox-none");
+    if (noneCb) noneCb.checked = false;
   }
 }
 
 export function checkToxNone(cb) {
   if (!cb?.checked) return;
-  document.querySelectorAll(".atcd-tox-chip").forEach((c) => (c.checked = false));
+  document.querySelectorAll(".atcd-tox-chip").forEach((c) => {
+    if (c) c.checked = false;
+  });
   toggleToxDetails();
 }
 
 export function checkPsyNone(cb) {
-  if (cb?.checked) document.querySelectorAll(".atcd-psy-chip").forEach((c) => (c.checked = false));
+  if (cb?.checked) {
+    document.querySelectorAll(".atcd-psy-chip").forEach((c) => {
+      if (c) c.checked = false;
+    });
+  }
 }
 
 export function checkMedNone(cb) {
-  if (cb?.checked) document.querySelectorAll(".atcd-med-chip").forEach((c) => (c.checked = false));
+  if (cb?.checked) {
+    document.querySelectorAll(".atcd-med-chip").forEach((c) => {
+      if (c) c.checked = false;
+    });
+  }
 }
 
 export function addGynecoTag(text) {
@@ -1475,7 +1514,7 @@ export function fillBioSectionField(inputId, text) {
   const el = $(inputId);
   if (!el) return;
   el.value = el.value.trim() ? `${el.value.trim()} ; ${text}` : text;
-  el.focus();
+  el.focus?.();
 }
 
 export function validateBioSectionToGlobal(label, inputId) {
@@ -1526,7 +1565,7 @@ export function addTag(text) {
   el.value = el.value.trim() ? `${el.value.trim()}, ${text.toLowerCase()}` : text;
   el.dispatchEvent(new Event("input", { bubbles: true }));
   el.dispatchEvent(new Event("change", { bubbles: true }));
-  el.focus();
+  el.focus?.();
 }
 
 export function addOmTag(textareaId, text) {
@@ -1540,7 +1579,7 @@ export function addOmTag(textareaId, text) {
   }
   el.dispatchEvent(new Event("input", { bubbles: true }));
   el.dispatchEvent(new Event("change", { bubbles: true }));
-  el.focus();
+  el.focus?.();
 }
 
 export function toggleAutoPsyOM(checkbox) {
@@ -1655,8 +1694,8 @@ export function suggestParacliniqueFromCourses() {
     attendus = "Bilan normal en faveur d'un trouble psychiatrique aigu primaire, ou anomalie métabolique/lésionnelle/comitiale orientant vers une étiologie organique.";
   }
 
-  if ($("field-paraclinique-demande")) $("field-paraclinique-demande").value = bilans;
-  if ($("field-paraclinique-attendus")) $("field-paraclinique-attendus").value = attendus;
+  setValue("field-paraclinique-demande", bilans);
+  setValue("field-paraclinique-attendus", attendus);
   showToast("Bilans paracliniques proposés");
 }
 
@@ -1665,16 +1704,19 @@ export function generateDiagnosticHypothesesSection() {
   const hdm = ($("field-hdm")?.value || "").trim();
   const psySummary = collectPsyOMSummary();
 
-  if ($("field-hypothese-diag") && !$("field-hypothese-diag").value.trim()) {
-    $("field-hypothese-diag").value = `Hypothèse principale à discuter selon l'évolution et les explorations : trouble en lien avec "${motif}" (diagnostics différentiels : cause organique/toxique ou autre trouble psychiatrique).`;
+  const diagEl = $("field-hypothese-diag");
+  if (diagEl && !diagEl.value.trim()) {
+    diagEl.value = `Hypothèse principale à discuter selon l'évolution et les explorations : trouble en lien avec "${motif}" (diagnostics différentiels : cause organique/toxique ou autre trouble psychiatrique).`;
   }
 
-  if ($("field-hypothese-pour") && !$("field-hypothese-pour").value.trim()) {
-    $("field-hypothese-pour").value = `En faveur de cette hypothèse, le tableau clinique associe le motif d'admission (${motif})${hdm ? `, une histoire de la maladie marquée par : ${hdm}` : ""}${psySummary ? `, ainsi que les éléments sémiologiques recueillis à l'examen initial (${psySummary.replace(/\n/g, " / ")})` : ""}.`;
+  const pourEl = $("field-hypothese-pour");
+  if (pourEl && !pourEl.value.trim()) {
+    pourEl.value = `En faveur de cette hypothèse, le tableau clinique associe le motif d'admission (${motif})${hdm ? `, une histoire de la maladie marquée par : ${hdm}` : ""}${psySummary ? `, ainsi que les éléments sémiologiques recueillis à l'examen initial (${psySummary.replace(/\n/g, " / ")})` : ""}.`;
   }
 
-  if ($("field-hypothese-contre") && !$("field-hypothese-contre").value.trim()) {
-    $("field-hypothese-contre").value = `À l'inverse, il convient de rester prudent tant que les explorations paracliniques complémentaires, l'anamnèse complète et l'évolution longitudinale ne sont pas consolidées. Une étiologie toxique, iatrogène, métabolique, infectieuse ou neurologique, de même qu'un diagnostic différentiel psychiatrique, ne peuvent être formellement écartés uniquement sur l'évaluation initiale.`;
+  const contreEl = $("field-hypothese-contre");
+  if (contreEl && !contreEl.value.trim()) {
+    contreEl.value = `À l'inverse, il convient de rester prudent tant que les explorations paracliniques complémentaires, l'anamnèse complète et l'évolution longitudinale ne sont pas consolidées. Une étiologie toxique, iatrogène, métabolique, infectieuse ou neurologique, de même qu'un diagnostic différentiel psychiatrique, ne peuvent être formellement écartés uniquement sur l'évaluation initiale.`;
   }
 
   showToast("Hypothèses diagnostiques générées");
@@ -1702,13 +1744,17 @@ function buildObservationFromFormOrPatient(fallbackPatient = null) {
   const hypContre = ($("field-hypothese-contre")?.value || fallbackPatient?.hypotheseContre || "").trim();
   const customExtraText = collectAllSectionsExtraFieldsText();
 
+  const etatCivil = ($("field-etatcivil")?.value || "").trim();
+  const profession = ($("field-profession")?.value || "").trim();
+  const origine = ($("field-origine")?.value || "").trim();
+
   const identiteLine = [
     `${nom} ${prenom}`.trim(),
     age,
     sexe ? `Sexe : ${sexe}` : "",
-    $("field-etatcivil")?.value ? `État civil : ${$("field-etatcivil").value.trim()}` : "",
-    $("field-profession")?.value ? `Profession : ${$("field-profession").value.trim()}` : "",
-    $("field-origine")?.value ? `Originaire de : ${$("field-origine").value.trim()}` : ""
+    etatCivil ? `État civil : ${etatCivil}` : "",
+    profession ? `Profession : ${profession}` : "",
+    origine ? `Originaire de : ${origine}` : ""
   ]
     .filter(Boolean)
     .join(" | ");
@@ -1747,17 +1793,21 @@ function buildObservationFromFormOrPatient(fallbackPatient = null) {
 
 export function generateObservationText() {
   const text = buildObservationFromFormOrPatient();
-  if ($("field-obs-medicale")) $("field-obs-medicale").value = text;
+  setValue("field-obs-medicale", text);
   showToast("Observation médicale générée");
 }
 
 export async function generateObservationWithAI() {
   const apiKey = ($("openrouter-api-key")?.value || "").trim();
-  if (apiKey) localStorage.setItem(STORAGE_KEYS.apiKey, apiKey);
+  if (apiKey) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.apiKey, apiKey);
+    } catch {}
+  }
 
   const rawObs = buildObservationFromFormOrPatient();
   if (!apiKey) {
-    if ($("field-obs-medicale")) $("field-obs-medicale").value = rawObs;
+    setValue("field-obs-medicale", rawObs);
     showToast("Clé API absente : rédaction locale appliquée");
     return;
   }
@@ -1802,22 +1852,22 @@ export async function generateObservationWithAI() {
       resultText = data?.choices?.[0]?.message?.content || "";
     }
 
-    if (resultText && $("field-obs-medicale")) {
-      $("field-obs-medicale").value = resultText.trim();
+    if (resultText) {
+      setValue("field-obs-medicale", resultText.trim());
       showToast("Observation générée par l'IA");
     } else {
-      if ($("field-obs-medicale")) $("field-obs-medicale").value = rawObs;
+      setValue("field-obs-medicale", rawObs);
       showToast("Réponse IA vide : rédaction locale appliquée");
     }
   } catch {
-    if ($("field-obs-medicale")) $("field-obs-medicale").value = rawObs;
+    setValue("field-obs-medicale", rawObs);
     showToast("Erreur réseau IA : rédaction locale appliquée");
   }
 }
 
 export function copyObservationForAI() {
   const txt = ($("field-obs-medicale")?.value || "").trim() || buildObservationFromFormOrPatient();
-  navigator.clipboard?.writeText(txt);
+  navigator.clipboard?.writeText?.(txt);
   showToast("Observation copiée pour l'IA");
 }
 
@@ -1849,14 +1899,14 @@ export async function exportToWordDocx() {
 export function toggleAutoPsyEvo(cb) {
   if (!cb?.checked) return;
   document.querySelectorAll(".evo-pres-chip, .evo-inst-chip, .evo-pens-chip, .evo-aff-chip").forEach((c) => {
-    c.checked = true;
+    if (c) c.checked = true;
   });
 }
 
 export function toggleAutoPhyEvo(cb) {
   if (!cb?.checked) return;
   document.querySelectorAll(".evo-phy-chip").forEach((c) => {
-    c.checked = true;
+    if (c) c.checked = true;
   });
 }
 
@@ -1865,18 +1915,18 @@ export function generateEvolutionText() {
   const resume = ($("evo-resume-text")?.value || "").trim();
   const psy = [
     ...getCheckedValues(".evo-pres-chip"),
-    $("evo-pres-free")?.value.trim(),
+    ($("evo-pres-free")?.value || "").trim(),
     ...getCheckedValues(".evo-inst-chip"),
-    $("evo-inst-free")?.value.trim(),
+    ($("evo-inst-free")?.value || "").trim(),
     ...getCheckedValues(".evo-pens-chip"),
-    $("evo-pens-free")?.value.trim(),
+    ($("evo-pens-free")?.value || "").trim(),
     ...getCheckedValues(".evo-aff-chip"),
-    $("evo-aff-free")?.value.trim()
+    ($("evo-aff-free")?.value || "").trim()
   ]
     .filter(Boolean)
     .join(" ; ");
 
-  const phy = [...getCheckedValues(".evo-phy-chip"), $("evo-phy-free")?.value.trim()].filter(Boolean).join(" ; ");
+  const phy = [...getCheckedValues(".evo-phy-chip"), ($("evo-phy-free")?.value || "").trim()].filter(Boolean).join(" ; ");
   const cat = ($("evo-cat-text")?.value || "").trim();
 
   const text = [
@@ -1888,7 +1938,7 @@ export function generateEvolutionText() {
     .filter(Boolean)
     .join("\n");
 
-  if ($("evo-presentation-text")) $("evo-presentation-text").value = text;
+  setValue("evo-presentation-text", text);
   showToast("Évolution générée");
 }
 
@@ -1898,13 +1948,13 @@ export function generateEvolutionWithAI() {
 }
 
 export async function addEvolutionEntry() {
-  const p = state.patients.find((item) => item.id === state.currentPatientId);
+  const p = (state.patients || []).find((item) => item.id === state.currentPatientId);
   if (!p) {
     showToast("Aucun patient sélectionné");
     return;
   }
 
-  if (!$("evo-presentation-text")?.value.trim()) {
+  if (!($("evo-presentation-text")?.value || "").trim()) {
     generateEvolutionText();
   }
 
@@ -1919,15 +1969,15 @@ export async function addEvolutionEntry() {
     author: getCurrentAuthorLabel()
   };
 
-  p.evolutions = p.evolutions || [];
+  p.evolutions = Array.isArray(p.evolutions) ? p.evolutions : [];
   p.evolutions.push(entry);
 
   const todayKey = getTodayDateKey(0);
-  state.rooms.forEach((r) => {
+  (state.rooms || []).forEach((r) => {
     (r.beds || []).forEach((b) => {
       if (
-        (p.salle || "").trim().toLowerCase() === r.name.trim().toLowerCase() &&
-        (p.lit || "").trim().toLowerCase() === b.name.trim().toLowerCase()
+        String(p.salle || "").trim().toLowerCase() === String(r.name || "").trim().toLowerCase() &&
+        String(p.lit || "").trim().toLowerCase() === String(b.name || "").trim().toLowerCase()
       ) {
         b.validatedDate = todayKey;
       }
@@ -1943,8 +1993,8 @@ export async function addEvolutionEntry() {
 
 export function renderEvolutionsList() {
   const list = $("evo-history-list");
-  const p = state.patients.find((item) => item.id === state.currentPatientId);
-  if ($("evo-count")) $("evo-count").textContent = String((p?.evolutions || []).length);
+  const p = (state.patients || []).find((item) => item.id === state.currentPatientId);
+  setText("evo-count", String((p?.evolutions || []).length));
   if (!list) return;
 
   const evos = [...(p?.evolutions || [])].reverse();
@@ -1971,17 +2021,17 @@ export function renderEvolutionsList() {
 
 export function copyEvolutionForAI() {
   const txt = ($("evo-presentation-text")?.value || "").trim();
-  navigator.clipboard?.writeText(txt);
+  navigator.clipboard?.writeText?.(txt);
   showToast("Évolution copiée pour l'IA");
 }
 
 export function refreshPresentationTab() {
-  const p = state.patients.find((item) => item.id === state.currentPatientId);
+  const p = (state.patients || []).find((item) => item.id === state.currentPatientId);
   if (!p) return;
 
   const fullName = `${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient";
-  if ($("pres-patient-title")) $("pres-patient-title").textContent = fullName;
-  if ($("pres-patient-meta")) $("pres-patient-meta").textContent = `${p.age || ""} ${p.sexe ? "• " + p.sexe : ""} ${p.motif ? "• " + p.motif : ""}`;
+  setText("pres-patient-title", fullName);
+  setText("pres-patient-meta", `${p.age || ""} ${p.sexe ? "• " + p.sexe : ""} ${p.motif ? "• " + p.motif : ""}`);
 
   const datesBar = $("evo-dates-bar");
   const cardsStream = $("evo-cards-stream");
@@ -1997,7 +2047,7 @@ export function refreshPresentationTab() {
     datesBar.innerHTML = dateKeys
       .map((dk) => {
         const active = dk === state.selectedEvoDateKey;
-        return `<button type="button" onclick="selectPresentationDate('${dk}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${
+        return `<button type="button" onclick="selectPresentationDate('${escapeJsArg(dk)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${
           active ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
         }">${escapeHtml(formatDateFr(dk))}</button>`;
       })
@@ -2022,12 +2072,8 @@ export function refreshPresentationTab() {
   }
 
   const matchingEvo = [...evos].reverse().find((e) => e.dateKey === state.selectedEvoDateKey) || evos[evos.length - 1];
-  if ($("pres-evo-output")) {
-    $("pres-evo-output").textContent = matchingEvo?.presentation || "Aucune évolution rédigée pour cette date.";
-  }
-  if ($("pres-obs-output")) {
-    $("pres-obs-output").textContent = p.observationMedicale || buildObservationFromFormOrPatient(p);
-  }
+  setText("pres-evo-output", matchingEvo?.presentation || "Aucune évolution rédigée pour cette date.");
+  setText("pres-obs-output", p.observationMedicale || buildObservationFromFormOrPatient(p));
 }
 
 export function selectPresentationDate(dateKey) {
@@ -2047,14 +2093,14 @@ export function jumpToTodayEvolution() {
 
 export function copyElementText(elementId) {
   const txt = $(elementId)?.textContent || "";
-  navigator.clipboard?.writeText(txt);
+  navigator.clipboard?.writeText?.(txt);
   showToast("Copié dans le presse-papiers");
 }
 
 export function copyPresentationFull() {
   const evo = $("pres-evo-output")?.textContent || "";
   const obs = $("pres-obs-output")?.textContent || "";
-  navigator.clipboard?.writeText(`${evo}\n\n---\n\n${obs}`);
+  navigator.clipboard?.writeText?.(`${evo}\n\n---\n\n${obs}`);
   showToast("Présentation complète copiée");
 }
 
@@ -2065,23 +2111,23 @@ function refreshGroupSelects() {
   if (groupSelect) {
     groupSelect.innerHTML =
       `<option value="">Privé (moi uniquement)</option>` +
-      state.groups.map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
+      (state.groups || []).map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
   }
 
   if (msgSelect) {
     msgSelect.innerHTML =
       `<option value="global">Général</option>` +
-      state.groups.map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
+      (state.groups || []).map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
   }
 }
 
 export function openGroupsModal() {
   renderGroupsModalList();
-  $("groups-modal")?.classList.remove("hidden");
+  setHidden("groups-modal", false);
 }
 
 export function closeGroupsModal() {
-  $("groups-modal")?.classList.add("hidden");
+  setHidden("groups-modal", true);
 }
 
 export async function handleCreateGroup() {
@@ -2109,8 +2155,8 @@ export async function handleCreateGroup() {
   saveLocalState();
   refreshGroupSelects();
   renderGroupsModalList();
-  if ($("new-group-name")) $("new-group-name").value = "";
-  if ($("new-group-emails")) $("new-group-emails").value = "";
+  setValue("new-group-name", "");
+  setValue("new-group-emails", "");
 
   if (db && uid && uid !== "local_user") {
     try { await setDoc(doc(db, "groups", grp.id), grp, { merge: true }); } catch {}
@@ -2121,7 +2167,7 @@ export async function handleCreateGroup() {
 function renderGroupsModalList() {
   const container = $("groups-list-container");
   if (!container) return;
-  if (!state.groups.length) {
+  if (!(state.groups || []).length) {
     container.innerHTML = `<div class="text-slate-400">Aucun groupe créé.</div>`;
     return;
   }
@@ -2160,38 +2206,45 @@ function subscribeToChannelMessages(channelId) {
   if (!box) return;
 
   if (typeof state.unsubscribeMessages === "function") {
-    state.unsubscribeMessages();
+    try { state.unsubscribeMessages(); } catch {}
     state.unsubscribeMessages = null;
   }
 
   if (!db) {
     const localKey = `medobs_msgs_${channelId}`;
-    const msgs = JSON.parse(localStorage.getItem(localKey) || "[]");
-    renderMessagesList(box, msgs);
+    const msgs = safeJsonParse(localStorage.getItem(localKey), []);
+    renderMessagesList(box, Array.isArray(msgs) ? msgs : []);
     return;
   }
 
-  const q = query(
-    collection(db, "messages"),
-    where("channelId", "==", channelId),
-    orderBy("createdAt", "asc"),
-    limit(80)
-  );
+  try {
+    const q = query(
+      collection(db, "messages"),
+      where("channelId", "==", channelId),
+      orderBy("createdAt", "asc"),
+      limit(80)
+    );
 
-  state.unsubscribeMessages = onSnapshot(q, (snap) => {
-    const msgs = snap.docs.map((d) => ({
-      ...d.data(),
-      timeStr: d.data().createdAt?.toDate
-        ? d.data().createdAt.toDate().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
-        : ""
-    }));
-    renderMessagesList(box, msgs);
-  });
+    state.unsubscribeMessages = onSnapshot(q, (snap) => {
+      const msgs = snap.docs.map((d) => ({
+        ...d.data(),
+        timeStr: d.data().createdAt?.toDate
+          ? d.data().createdAt.toDate().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+          : ""
+      }));
+      renderMessagesList(box, msgs);
+    }, (err) => {
+      console.warn("Erreur abonnement messages :", err);
+    });
+  } catch (err) {
+    console.warn("Requête messages impossible :", err);
+  }
 }
 
 function renderMessagesList(box, msgs) {
+  if (!box) return;
   const myUid = getActiveUserId();
-  if (!msgs.length) {
+  if (!msgs || !msgs.length) {
     box.innerHTML = `<div class="text-center text-slate-400 text-[11px] py-4">Aucun message pour le moment.</div>`;
     return;
   }
@@ -2225,27 +2278,35 @@ export async function sendMessengerMessage() {
 
   if (!db) {
     const localKey = `medobs_msgs_${channelId}`;
-    const msgs = JSON.parse(localStorage.getItem(localKey) || "[]");
-    msgs.push({
+    const msgs = safeJsonParse(localStorage.getItem(localKey), []);
+    const arr = Array.isArray(msgs) ? msgs : [];
+    arr.push({
       text,
       senderName,
       senderUid,
       timeStr: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
     });
-    localStorage.setItem(localKey, JSON.stringify(msgs));
-    renderMessagesList($("messenger-messages"), msgs);
-    input.value = "";
+    try {
+      localStorage.setItem(localKey, JSON.stringify(arr));
+    } catch {}
+    renderMessagesList($("messenger-messages"), arr);
+    if (input) input.value = "";
     return;
   }
 
-  await addDoc(collection(db, "messages"), {
-    channelId,
-    text,
-    senderName,
-    senderUid,
-    createdAt: serverTimestamp()
-  });
-  input.value = "";
+  try {
+    await addDoc(collection(db, "messages"), {
+      channelId,
+      text,
+      senderName,
+      senderUid,
+      createdAt: serverTimestamp()
+    });
+    if (input) input.value = "";
+  } catch (err) {
+    console.warn("Envoi message impossible :", err);
+    showToast("Impossible d'envoyer le message");
+  }
 }
 
 function renderAll() {
@@ -2351,12 +2412,18 @@ Object.assign(window, {
 });
 
 document.addEventListener("DOMContentLoaded", async () => {
-  loadLocalState();
-  refreshGroupSelects();
-  updateAccountHeaderUI(auth?.currentUser || null);
-  renderAll();
-  if (auth?.currentUser) {
-    await syncUserTemplatesFromCloud();
-    await syncAllSectionsCustomizationFromCloud();
+  try {
+    loadLocalState();
+    refreshGroupSelects();
+    if (typeof updateAccountHeaderUI === "function") {
+      updateAccountHeaderUI(auth?.currentUser || null);
+    }
+    renderAll();
+    if (auth?.currentUser) {
+      await syncUserTemplatesFromCloud();
+      await syncAllSectionsCustomizationFromCloud();
+    }
+  } catch (err) {
+    console.error("Erreur lors de l'initialisation de MedObs :", err);
   }
 });
