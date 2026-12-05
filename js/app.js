@@ -1,5 +1,5 @@
 // js/app.js — MedObs (Psychiatrie, Neurologie & Suivi Clinique)
-// Aligné sur firebase-auth_2.js (Firebase 10.8.0 + window.db / window.auth / window.patients / window.groups)
+// Aligné sur firebase-auth.js (Firebase 10.8.0 + window.db / window.auth / window.patients / window.groups)
 
 import {
   initMessenger,
@@ -126,22 +126,46 @@ function persistRoomsLocal() {
   localStorage.setItem("medobs_rooms_catalog", JSON.stringify(getRoomsCatalogRef()));
 }
 
+function resolveMemberIdsForGroup(groupId, ownerId) {
+  const uid = ownerId || window.auth?.currentUser?.uid || "local_user";
+  const set = new Set([uid]);
+  if (groupId) {
+    const groups = Array.isArray(window.groups) && window.groups.length ? window.groups : getMessengerGroups();
+    const grp = groups.find((g) => String(g.id) === String(groupId));
+    if (Array.isArray(grp?.members)) {
+      grp.members.forEach((m) => {
+        if (m) set.add(String(m));
+      });
+    }
+  }
+  return Array.from(set);
+}
+
 async function persistPatientEverywhere(patient) {
   const list = getPatientsListRef();
-  const idx = list.findIndex((p) => String(p.id) === String(patient.id));
-  if (idx >= 0) list[idx] = patient;
-  else list.unshift(patient);
+  const ownerId = patient.ownerId || window.auth?.currentUser?.uid || "local_user";
+  const normalizedPatient = {
+    ...patient,
+    ownerId,
+    memberIds: resolveMemberIdsForGroup(patient.sharedGroupId, ownerId)
+  };
+
+  const idx = list.findIndex((p) => String(p.id) === String(normalizedPatient.id));
+  if (idx >= 0) list[idx] = normalizedPatient;
+  else list.unshift(normalizedPatient);
 
   persistPatientsLocal();
 
   if (window.db && window.setDoc && window.doc) {
     try {
-      const payload = {
-        ...patient,
-        ownerId: patient.ownerId || window.auth?.currentUser?.uid || "local_user",
-        updatedAt: new Date().toISOString()
-      };
-      await window.setDoc(window.doc(window.db, "patients_medobs", String(patient.id)), payload, { merge: true });
+      await window.setDoc(
+        window.doc(window.db, "patients_medobs", String(normalizedPatient.id)),
+        {
+          ...normalizedPatient,
+          updatedAt: new Date().toISOString()
+        },
+        { merge: true }
+      );
     } catch (err) {
       console.warn("Erreur synchro Firestore patients_medobs :", err);
     }
@@ -291,7 +315,7 @@ export function applySelectedUserTemplate(targetTextareaId = "field-obs-medicale
   showToast(`Modèle "${tpl.name}" inséré`);
 }
 
-function renderUserTemplatesUI() {
+export function renderUserTemplatesUI() {
   const templates = editorState.userTemplates || [];
   if ($("user-templates-count")) {
     $("user-templates-count").textContent = `${templates.length} modèle(s)`;
@@ -302,7 +326,12 @@ function renderUserTemplatesUI() {
     select.innerHTML =
       `<option value="">-- Insérer un modèle de mon compte --</option>` +
       templates
-        .map((t) => `<option value="${escapeHtml(t.id)}">[${escapeHtml(String(t.category || "obs").toUpperCase())}] ${escapeHtml(t.name)}</option>`)
+        .map(
+          (t) =>
+            `<option value="${escapeHtml(t.id)}">[${escapeHtml(String(t.category || "obs").toUpperCase())}] ${escapeHtml(
+              t.name
+            )}</option>`
+        )
         .join("");
   }
 
@@ -319,7 +348,9 @@ function renderUserTemplatesUI() {
       (t) => `
       <div class="p-2 rounded-lg bg-slate-50 border flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <div class="font-bold text-slate-800 truncate">${escapeHtml(t.name)} <span class="text-[10px] font-semibold text-medical-700">(${escapeHtml(t.category || "obs")})</span></div>
+          <div class="font-bold text-slate-800 truncate">${escapeHtml(t.name)} <span class="text-[10px] font-semibold text-medical-700">(${escapeHtml(
+        t.category || "obs"
+      )})</span></div>
           <div class="text-[11px] text-slate-500 truncate">${escapeHtml(t.content || "")}</div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -662,7 +693,9 @@ function renderSelectedBedDetail() {
         patients
           .map(
             (p) =>
-              `<option value="${escapeHtml(p.id)}">${escapeHtml(`${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient")} (${escapeHtml(p.motif || "Sans motif")})</option>`
+              `<option value="${escapeHtml(p.id)}">${escapeHtml(`${p.nom || ""} ${p.prenom || ""}`.trim() || "Patient")} (${escapeHtml(
+                p.motif || "Sans motif"
+              )})</option>`
           )
           .join("");
     }
@@ -833,9 +866,11 @@ export function exportRoomObservationWord() {
 // 6. LISTE PATIENTS, CRÉATION, ÉDITION & SUPPRESSION
 // ============================================================================
 function createEmptyPatient() {
+  const ownerId = window.auth?.currentUser?.uid || "local_user";
   return {
     id: "pat-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-    ownerId: window.auth?.currentUser?.uid || "local_user",
+    ownerId,
+    memberIds: [ownerId],
     nom: "",
     prenom: "",
     age: "",
@@ -931,10 +966,14 @@ function collectPatientFromForm(existingId) {
   const list = getPatientsListRef();
   const existing = list.find((p) => String(p.id) === String(existingId)) || createEmptyPatient();
   const getVal = (id) => ($(id)?.value || "").trim();
+  const sharedGroupId = getVal("field-shared-group");
+  const ownerId = existing.ownerId || window.auth?.currentUser?.uid || "local_user";
 
   return {
     ...existing,
     id: existing.id,
+    ownerId,
+    memberIds: resolveMemberIdsForGroup(sharedGroupId, ownerId),
     nom: getVal("field-nom"),
     prenom: getVal("field-prenom"),
     age: getVal("field-age"),
@@ -949,7 +988,7 @@ function collectPatientFromForm(existingId) {
     nationalite: getVal("field-nationalite") || "Malagasy",
     salle: getVal("field-salle"),
     lit: getVal("field-lit"),
-    sharedGroupId: getVal("field-shared-group"),
+    sharedGroupId,
     motif: getVal("field-motif"),
     hdm: getVal("field-hdm"),
     biographie: getVal("field-biographie"),
@@ -1022,7 +1061,9 @@ export function renderPatientsList() {
       return `
         <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
-            <div class="font-bold text-sm text-slate-800">${escapeHtml(name)} <span class="text-xs font-normal text-slate-500">(${escapeHtml(p.age || "?")}, ${escapeHtml(p.sexe || "?")})</span></div>
+            <div class="font-bold text-sm text-slate-800">${escapeHtml(name)} <span class="text-xs font-normal text-slate-500">(${escapeHtml(
+        p.age || "?"
+      )}, ${escapeHtml(p.sexe || "?")})</span></div>
             <div class="text-xs text-slate-600 truncate">${escapeHtml(p.motif || "Motif non renseigné")}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">${loc ? escapeHtml(loc) + " • " : ""}${(p.evolutions || []).length} évolution(s)</div>
           </div>
@@ -1336,15 +1377,21 @@ export function suggestParacliniqueFromCourses() {
   const hdm = ($("field-hdm")?.value || "").toLowerCase();
   const text = `${motif} ${hdm}`;
 
-  let bilans = "NFS, plaquettes, VS/CRP, glycémie à jeun, ionogramme sanguin, urée/créatininémie, bilan hépatique (ASAT, ALAT, Gamma-GT), TSH/T3/T4, sérologie TPHA-VDRL, bandelette/ECBU.";
-  let attendus = "Éliminer une pathologie organique, métabolique, infectieuse ou toxique pouvant mimer ou décompenser un trouble psychiatrique.";
+  let bilans =
+    "NFS, plaquettes, VS/CRP, glycémie à jeun, ionogramme sanguin, urée/créatininémie, bilan hépatique (ASAT, ALAT, Gamma-GT), TSH/T3/T4, sérologie TPHA-VDRL, bandelette/ECBU.";
+  let attendus =
+    "Éliminer une pathologie organique, métabolique, infectieuse ou toxique pouvant mimer ou décompenser un trouble psychiatrique.";
 
   if (text.includes("alcool") || text.includes("éthyl") || text.includes("sevrage")) {
-    bilans = "NFS (VGM), bilan hépatique (ASAT, ALAT, Gamma-GT, TP), ionogramme sanguin, magnésémie, phosphorémie, glycémie, vitamine B1 si disponible.";
-    attendus = "Macrocytose ou élévation des Gamma-GT/ASAT en faveur d'une imprégnation éthylique chronique ; recherche de troubles hydro-électrolytiques ou hypoglycémie.";
+    bilans =
+      "NFS (VGM), bilan hépatique (ASAT, ALAT, Gamma-GT, TP), ionogramme sanguin, magnésémie, phosphorémie, glycémie, vitamine B1 si disponible.";
+    attendus =
+      "Macrocytose ou élévation des Gamma-GT/ASAT en faveur d'une imprégnation éthylique chronique ; recherche de troubles hydro-électrolytiques ou hypoglycémie.";
   } else if (text.includes("crise") || text.includes("convuls") || text.includes("confusion") || text.includes("agitation")) {
-    bilans = "Glycémie capillaire et veineuse, ionogramme sanguin (natrémie, calcémie), NFS, bilan rénal et hépatique, recherche de toxiques urinaires, EEG et TDM cérébral sans injection.";
-    attendus = "Bilan normal en faveur d'un trouble psychiatrique aigu primaire, ou anomalie métabolique/lésionnelle/comitiale orientant vers une étiologie organique.";
+    bilans =
+      "Glycémie capillaire et veineuse, ionogramme sanguin (natrémie, calcémie), NFS, bilan rénal et hépatique, recherche de toxiques urinaires, EEG et TDM cérébral sans injection.";
+    attendus =
+      "Bilan normal en faveur d'un trouble psychiatrique aigu primaire, ou anomalie métabolique/lésionnelle/comitiale orientant vers une étiologie organique.";
   }
 
   if ($("field-paraclinique-demande")) $("field-paraclinique-demande").value = bilans;
@@ -1362,7 +1409,9 @@ export function generateDiagnosticHypothesesSection() {
   }
 
   if ($("field-hypothese-pour") && !$("field-hypothese-pour").value.trim()) {
-    $("field-hypothese-pour").value = `En faveur de cette hypothèse, le tableau clinique associe le motif d'admission (${motif})${hdm ? `, une histoire de la maladie marquée par : ${hdm}` : ""}${psySummary ? `, ainsi que les éléments sémiologiques recueillis à l'examen initial (${psySummary.replace(/\n/g, " / ")})` : ""}.`;
+    $("field-hypothese-pour").value = `En faveur de cette hypothèse, le tableau clinique associe le motif d'admission (${motif})${
+      hdm ? `, une histoire de la maladie marquée par : ${hdm}` : ""
+    }${psySummary ? `, ainsi que les éléments sémiologiques recueillis à l'examen initial (${psySummary.replace(/\n/g, " / ")})` : ""}.`;
   }
 
   if ($("field-hypothese-contre") && !$("field-hypothese-contre").value.trim()) {
@@ -1441,15 +1490,17 @@ export async function generateObservationWithAI() {
   }
 
   try {
-    const modelSelection = ($("openrouter-model")?.value || "google|gemini-3.5-flash-lite").split("|");
+    const modelSelection = ($("openrouter-model")?.value || "google|gemini-2.5-flash").split("|");
     const provider = modelSelection[0];
-    const model = modelSelection[1] || "gemini-3.5-flash-lite";
+    const model = modelSelection[1] || "gemini-2.5-flash";
     const prompt = `Rédige cette observation psychiatrique de manière claire, structurée et professionnelle en français, sans inventer de données absentes :\n\n${rawObs}`;
 
     let resultText = "";
     if (provider === "google") {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(
+          apiKey
+        )}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1528,35 +1579,40 @@ export async function exportToWordDocx() {
 // 9. ÉVOLUTIONS JOURNALIÈRES & ONGLET PRÉSENTATION
 // ============================================================================
 export function toggleAutoPsyEvo(cb) {
-  if (!cb?.checked) return;
-  document.querySelectorAll(".evo-pres-chip, .evo-inst-chip, .evo-pens-chip, .evo-aff-chip").forEach((c) => {
-    c.checked = true;
+  const checked = Boolean(cb?.checked);
+  const defaults = {
+    "evo-inst-free": "Sommeil calme, appétit conservé.",
+    "evo-pens-free": "Orientation conservée, discours cohérent, pas d'hallucination signalée.",
+    "evo-aff-free": "Humeur stable, pas d'agitation ni d'idées suicidaires exprimées."
+  };
+  Object.entries(defaults).forEach(([id, sample]) => {
+    const el = $(id);
+    if (!el) return;
+    if (checked && !el.value.trim()) el.value = sample;
+    else if (!checked && el.value.trim() === sample) el.value = "";
   });
 }
 
 export function toggleAutoPhyEvo(cb) {
-  if (!cb?.checked) return;
-  document.querySelectorAll(".evo-phy-chip").forEach((c) => {
-    c.checked = true;
-  });
+  const checked = Boolean(cb?.checked);
+  const el = $("evo-phy-free");
+  if (!el) return;
+  const sample = "Constantes stables, examen somatique sans particularité.";
+  if (checked && !el.value.trim()) el.value = sample;
+  else if (!checked && el.value.trim() === sample) el.value = "";
 }
 
 export function generateEvolutionText() {
   const jour = ($("evo-jour-tag")?.value || "").trim() || "Évolution du jour";
   const resume = ($("evo-resume-text")?.value || "").trim();
   const psy = [
-    ...getCheckedValues(".evo-pres-chip"),
-    $("evo-pres-free")?.value.trim(),
-    ...getCheckedValues(".evo-inst-chip"),
     $("evo-inst-free")?.value.trim(),
-    ...getCheckedValues(".evo-pens-chip"),
     $("evo-pens-free")?.value.trim(),
-    ...getCheckedValues(".evo-aff-chip"),
     $("evo-aff-free")?.value.trim()
   ]
     .filter(Boolean)
     .join(" ; ");
-  const phy = [...getCheckedValues(".evo-phy-chip"), $("evo-phy-free")?.value.trim()].filter(Boolean).join(" ; ");
+  const phy = ($("evo-phy-free")?.value || "").trim();
   const cat = ($("evo-cat-text")?.value || "").trim();
 
   const text = [
@@ -1672,9 +1728,12 @@ export function refreshPresentationTab() {
 
   const fullName = `${patient.nom || ""} ${patient.prenom || ""}`.trim() || "Patient";
   if ($("pres-patient-title")) $("pres-patient-title").textContent = `${fullName} (${patient.age || "?"}, ${patient.sexe || "?"})`;
-  if ($("pres-patient-meta")) $("pres-patient-meta").textContent = `${patient.motif || "Observation"} • ${[patient.salle, patient.lit].filter(Boolean).join(" ")}`;
+  if ($("pres-patient-meta")) {
+    $("pres-patient-meta").textContent = `${patient.motif || "Observation"} • ${[patient.salle, patient.lit].filter(Boolean).join(" ")}`;
+  }
 
-  const obsText = ($("field-obs-medicale")?.value || "").trim() || patient.observationMedicale || buildObservationFromFormOrPatient(patient);
+  const obsText =
+    ($("field-obs-medicale")?.value || "").trim() || patient.observationMedicale || buildObservationFromFormOrPatient(patient);
   if ($("pres-obs-output")) $("pres-obs-output").textContent = obsText;
 
   const evos = patient.evolutions || [];
@@ -1806,6 +1865,7 @@ const windowExports = {
   deleteUserTemplate,
   resetAccountTemplates,
   applySelectedUserTemplate,
+  renderUserTemplatesList: renderUserTemplatesUI,
   openGroupsModal,
   closeGroupsModal,
   toggleMessengerBubble,
